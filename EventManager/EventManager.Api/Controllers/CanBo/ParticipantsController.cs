@@ -27,7 +27,8 @@ namespace EventManager.Api.Controllers.CanBo
         public async Task<IActionResult> GetEventsWithParticipantCounts()
         {
             var suKiens = await _context.SuKiens
-                .OrderBy(s => s.Id)
+                .OrderBy(s => s.ThoiGianBatDau ?? DateTime.MaxValue)
+                .ThenBy(s => s.Id)
                 .ToListAsync();
 
             var dangKyList = await _context.DangKySuKiens.ToListAsync();
@@ -55,7 +56,9 @@ namespace EventManager.Api.Controllers.CanBo
                     MaSuKien = sk.MaSuKien ?? $"SK{sk.Id:D3}",
                     TenSuKien = sk.TenSuKien ?? $"Sự kiện {sk.Id}",
                     DiaDiem = sk.DiaDiem,
-                    ThoiGianBatDau = sk.ThoiGianBatDau,
+                    ThoiGianBatDau = sk.ThoiGianBatDau.HasValue
+                        ? DateTime.SpecifyKind(sk.ThoiGianBatDau.Value, DateTimeKind.Utc)
+                        : null,
                     TongSoNguoi = skDk.Count,
                     DaDiemDanh = skDk.Count(d => d.TrangThai == "Đã tham gia"),
                     Vang = skDk.Count(d => d.TrangThai == "Vắng mặt"),
@@ -121,7 +124,9 @@ namespace EventManager.Api.Controllers.CanBo
                     SoDienThoai = sv?.SoDienThoai ?? string.Empty,
                     Lop = sv?.Lop ?? string.Empty,
                     TenDangNhap = dk.TenDangNhap,
-                    NgayDangKy = dk.NgayDangKy,
+                    NgayDangKy = dk.NgayDangKy.HasValue
+                        ? DateTime.SpecifyKind(dk.NgayDangKy.Value, DateTimeKind.Utc)
+                        : null,
                     DiemDanh = dd,
                     TrangThai = tt
                 });
