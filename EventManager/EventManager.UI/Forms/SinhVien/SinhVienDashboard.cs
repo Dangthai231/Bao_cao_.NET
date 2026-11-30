@@ -16,63 +16,61 @@ namespace EventManager.UI.Forms.SinhVien
             InitializeComponent();
             _session = session;
 
-            // Hiển thị tên + chữ cái đầu làm avatar trên thanh trên cùng
-            // Hiển thị tên tài khoản (vd: hocsinh01), giống bên Cán bộ
-            string displayName = !string.IsNullOrWhiteSpace(_session?.Username) ? _session.Username : "Sinh viên";
-            lblWelcome.Text = displayName;
-            lblAvatarLetter.Text = displayName.Trim().Substring(0, 1).ToUpper();
-            lblPageTitle.Text = $"Xin chào, {displayName} 👋";
+            // Ô tài khoản góc phải: hiện tên tài khoản (vd: hocsinh01)
+            lblWelcome.Text = !string.IsNullOrWhiteSpace(_session?.Username) ? _session.Username : "Sinh viên";
 
-            this.Size = new Size(1250, 750);
+            // Icon menu giống sidebar Admin (font Segoe MDL2 Assets)
+            SinhVienTheme.SetMenuIcon(btnEvents, "");          // Tìm kiếm
+            SinhVienTheme.SetMenuIcon(btnMyRegistrations, ""); // Lịch
+            SinhVienTheme.SetMenuIcon(btnProfile, "");         // Người dùng
 
-            // Trang trí (bo góc nút menu, avatar tròn, đường kẻ dưới thanh trên)
-            SinhVienTheme.RoundButtons(8, btnEvents, btnMyRegistrations, btnFeedback, btnProfile, btnLogout);
-            SinhVienTheme.MakeCircle(pnlAvatar);
-            pnlTopNav.Paint += (s, e) =>
-            {
-                using var pen = new Pen(SinhVienTheme.Border, 1);
-                e.Graphics.DrawLine(pen, 0, pnlTopNav.Height - 1, pnlTopNav.Width, pnlTopNav.Height - 1);
-            };
+            txtQuickSearch.KeyDown += txtQuickSearch_KeyDown;
 
             // Mở màn hình Tra cứu sự kiện mặc định
-            LoadUserControl(new ucTraCuuSuKien(_session), btnEvents);
+            ShowPage(btnEvents, new ucTraCuuSuKien(_session));
         }
 
         // --- Nhúng màn hình con vào pnlContent và tô sáng nút đang chọn ---
-        private void LoadUserControl(UserControl uc, Button activeButton)
+        private void ShowPage(Button menuButton, UserControl page)
         {
-            pnlContent.Controls.Clear();
-            uc.Dock = DockStyle.Fill;
-            pnlContent.Controls.Add(uc);
+            foreach (Control control in pnlMenu.Controls)
+                control.BackColor = SinhVienTheme.MenuItem;
+            menuButton.BackColor = SinhVienTheme.MenuActive;
+            lblPageTitle.Text = menuButton.Text;
 
-            foreach (var btn in new[] { btnEvents, btnMyRegistrations, btnFeedback, btnProfile })
-            {
-                bool active = btn == activeButton;
-                btn.BackColor = active ? SinhVienTheme.Primary : SinhVienTheme.Navy;
-                btn.ForeColor = active ? Color.White : SinhVienTheme.SidebarText;
-                btn.Font = new Font("Segoe UI", active ? 9.5F : 9.25F, active ? FontStyle.Bold : FontStyle.Regular);
-                btn.FlatAppearance.MouseOverBackColor = active ? SinhVienTheme.Primary : SinhVienTheme.NavyHover;
-            }
+            while (pnlContent.Controls.Count > 0)
+                pnlContent.Controls[0].Dispose();
+
+            page.Dock = DockStyle.Fill;
+            pnlContent.Controls.Add(page);
         }
 
         private void btnEvents_Click(object sender, EventArgs e)
         {
-            LoadUserControl(new ucTraCuuSuKien(_session), btnEvents);
+            ShowPage(btnEvents, new ucTraCuuSuKien(_session));
         }
 
         private void btnMyRegistrations_Click(object sender, EventArgs e)
         {
-            LoadUserControl(new ucSuKienCuaToi(_session), btnMyRegistrations);
-        }
-
-        private void btnFeedback_Click(object sender, EventArgs e)
-        {
-            LoadUserControl(new ucDanhGiaPhanHoi(_session), btnFeedback);
+            ShowPage(btnMyRegistrations, new ucSuKienCuaToi(_session));
         }
 
         private void btnProfile_Click(object sender, EventArgs e)
         {
-            LoadUserControl(new ucThongTinCaNhan(_session), btnProfile);
+            ShowPage(btnProfile, new ucThongTinCaNhan(_session));
+        }
+
+        // Ô tìm nhanh trên thanh trên cùng: mở Tra cứu sự kiện với từ khóa đã nhập
+        private void btnQuickSearch_Click(object sender, EventArgs e)
+        {
+            ShowPage(btnEvents, new ucTraCuuSuKien(_session, txtQuickSearch.Text.Trim()));
+        }
+
+        private void txtQuickSearch_KeyDown(object? sender, KeyEventArgs e)
+        {
+            if (e.KeyCode != Keys.Enter) return;
+            e.SuppressKeyPress = true;
+            btnQuickSearch.PerformClick();
         }
 
         // Ẩn/hiện sidebar
