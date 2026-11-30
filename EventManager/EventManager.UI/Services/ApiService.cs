@@ -70,7 +70,15 @@ namespace EventManager.UI.Services
             var response = await _httpClient.GetAsync("api/canbo/dashboard/summary");
             if (response.IsSuccessStatusCode)
                 return await response.Content.ReadFromJsonAsync<DashboardSummaryDto>();
-            return null;
+            throw new Exception(await ReadMessageAsync(response));
+        }
+
+        public async Task<List<CanBoDashboardEventDto>> GetCanBoAllEventsAsync()
+        {
+            var response = await _httpClient.GetAsync("api/canbo/dashboard/events");
+            if (response.IsSuccessStatusCode)
+                return await response.Content.ReadFromJsonAsync<List<CanBoDashboardEventDto>>() ?? new List<CanBoDashboardEventDto>();
+            throw new Exception(await ReadMessageAsync(response));
         }
 
         /// <summary>
