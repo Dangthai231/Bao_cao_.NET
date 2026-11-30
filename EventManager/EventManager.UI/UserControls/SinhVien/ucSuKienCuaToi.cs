@@ -2,7 +2,6 @@ using EventManager.UI.Models;
 using EventManager.UI.Services;
 using System;
 using System.Collections.Generic;
-using System.Drawing;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -21,10 +20,7 @@ namespace EventManager.UI.UserControls.SinhVien
         public ucSuKienCuaToi(UserSession session)
         {
             InitializeComponent();
-            SinhVienTheme.AttachCardBorder(cardTotal, cardUpcoming, cardAttended, cardAbsent, pnlGridCard);
-            SinhVienTheme.RoundButtons(6, btnRefresh, btnViewInfo, btnCancel);
-            foreach (var icon in new[] { lblTotalIcon, lblUpcomingIcon, lblAttendedIcon, lblAbsentIcon })
-                SinhVienTheme.MakeCircle(icon);
+            SinhVienTheme.UseStatusBadges(dgvRegistrations, colEventStatus, colConfirmation, colAttendance);
             _apiService = ApiService.Instance;
             _session = session;
 
@@ -39,7 +35,6 @@ namespace EventManager.UI.UserControls.SinhVien
 
             dgvRegistrations.AutoGenerateColumns = false;
             dgvRegistrations.CellDoubleClick += (s, e) => { if (e.RowIndex >= 0) btnViewInfo_Click(s, e); };
-            dgvRegistrations.CellFormatting += dgvRegistrations_CellFormatting;
             dgvRegistrations.SelectionChanged += (s, e) =>
                 btnCancel.Enabled = SelectedRegistration?.CanCancel == true;
 
@@ -80,7 +75,9 @@ namespace EventManager.UI.UserControls.SinhVien
             else if (cboFilter.SelectedIndex == 2) list = list.Where(r => r.ConfirmationStatus == "Đã hủy");
 
             dgvRegistrations.DataSource = null;
-            dgvRegistrations.DataSource = list.ToList();
+            var rows = list.ToList();
+            dgvRegistrations.DataSource = rows;
+            lblCount.Text = $"Hiển thị {rows.Count} đăng ký";
             btnCancel.Enabled = SelectedRegistration?.CanCancel == true;
         }
 
@@ -88,10 +85,10 @@ namespace EventManager.UI.UserControls.SinhVien
         private void UpdateStatistics()
         {
             var active = _registrations.Where(r => r.ConfirmationStatus != "Đã hủy").ToList();
-            lblTotal.Text = active.Count.ToString();
-            lblUpcoming.Text = active.Count(r => r.EventStatus == "Sắp diễn ra").ToString();
-            lblAttended.Text = active.Count(r => r.AttendanceStatus == "Đã điểm danh").ToString();
-            lblAbsent.Text = active.Count(r => r.AttendanceStatus == "Vắng").ToString();
+            lblTotal.SetValue(active.Count.ToString());
+            lblUpcoming.SetValue(active.Count(r => r.EventStatus == "Sắp diễn ra").ToString());
+            lblAttended.SetValue(active.Count(r => r.AttendanceStatus == "Đã điểm danh").ToString());
+            lblAbsent.SetValue(active.Count(r => r.AttendanceStatus == "Vắng").ToString());
         }
 
         // 1. Xem thông tin đăng ký
@@ -142,40 +139,6 @@ namespace EventManager.UI.UserControls.SinhVien
             catch (Exception ex)
             {
                 MessageBox.Show("Lỗi kết nối máy chủ: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-        }
-
-        // 3. Tô màu cột Trạng thái tham gia (điểm danh) và Trạng thái đăng ký
-        private void dgvRegistrations_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
-        {
-            if (e.Value == null) return;
-            var column = dgvRegistrations.Columns[e.ColumnIndex];
-            string value = e.Value.ToString();
-
-            if (column == colAttendance)
-            {
-                if (value == "Đã điểm danh")
-                {
-                    e.CellStyle.BackColor = Color.FromArgb(220, 252, 231);
-                    e.CellStyle.ForeColor = Color.FromArgb(22, 101, 52);
-                    e.CellStyle.Font = new Font(dgvRegistrations.Font, FontStyle.Bold);
-                }
-                else if (value == "Vắng")
-                {
-                    e.CellStyle.BackColor = Color.FromArgb(254, 226, 226);
-                    e.CellStyle.ForeColor = Color.FromArgb(153, 27, 27);
-                    e.CellStyle.Font = new Font(dgvRegistrations.Font, FontStyle.Bold);
-                }
-                else
-                {
-                    e.CellStyle.BackColor = Color.FromArgb(254, 249, 195);
-                    e.CellStyle.ForeColor = Color.FromArgb(133, 77, 14);
-                }
-            }
-            else if (column == colConfirmation && value == "Đã hủy")
-            {
-                e.CellStyle.ForeColor = Color.Gray;
-                e.CellStyle.Font = new Font(dgvRegistrations.Font, FontStyle.Strikeout);
             }
         }
     }

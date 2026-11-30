@@ -30,35 +30,16 @@ namespace EventManager.UI.UserControls.SinhVien
         {
             DataGridViewCellStyle headerStyle = new DataGridViewCellStyle();
             DataGridViewCellStyle cellStyle = new DataGridViewCellStyle();
+            DataGridViewCellStyle altStyle = new DataGridViewCellStyle();
             DataGridViewCellStyle dateStyle = new DataGridViewCellStyle();
-            pnlHeader = new Panel();
-            lblFilter = new Label();
-            cboFilter = new ComboBox();
-            lblSubtitle = new Label();
             lblTitle = new Label();
+            lblSubtitle = new Label();
             tlpCards = new TableLayoutPanel();
-            cardTotal = new Panel();
-            lblTotal = new Label();
-            lblTotalCaption = new Label();
-            lblTotalIcon = new Label();
-            cardUpcoming = new Panel();
-            lblUpcoming = new Label();
-            lblUpcomingCaption = new Label();
-            lblUpcomingIcon = new Label();
-            cardAttended = new Panel();
-            lblAttended = new Label();
-            lblAttendedCaption = new Label();
-            lblAttendedIcon = new Label();
-            cardAbsent = new Panel();
-            lblAbsent = new Label();
-            lblAbsentCaption = new Label();
-            lblAbsentIcon = new Label();
-            spCards = new Panel();
-            pnlActions = new Panel();
-            btnRefresh = new Button();
-            btnViewInfo = new Button();
-            btnCancel = new Button();
-            pnlGridCard = new Panel();
+            lblTotal = new SinhVienMetricLabel();
+            lblUpcoming = new SinhVienMetricLabel();
+            lblAttended = new SinhVienMetricLabel();
+            lblAbsent = new SinhVienMetricLabel();
+            pnlList = new Panel();
             dgvRegistrations = new DataGridView();
             colCode = new DataGridViewTextBoxColumn();
             colEvent = new DataGridViewTextBoxColumn();
@@ -67,73 +48,48 @@ namespace EventManager.UI.UserControls.SinhVien
             colEventStatus = new DataGridViewTextBoxColumn();
             colConfirmation = new DataGridViewTextBoxColumn();
             colAttendance = new DataGridViewTextBoxColumn();
-            pnlHeader.SuspendLayout();
+            tlpFilter = new TableLayoutPanel();
+            pnlShow = new Panel();
+            cboFilter = new ComboBox();
+            lblFilter = new Label();
+            lblFilterHint = new Label();
+            pnlListHeader = new Panel();
+            pnlListHeaderGap1 = new Panel();
+            pnlListHeaderGap2 = new Panel();
+            lblListTitle = new Label();
+            btnCancel = new Button();
+            btnViewInfo = new Button();
+            btnRefresh = new Button();
+            pnlFooter = new Panel();
+            lblCount = new Label();
             tlpCards.SuspendLayout();
-            cardTotal.SuspendLayout();
-            cardUpcoming.SuspendLayout();
-            cardAttended.SuspendLayout();
-            cardAbsent.SuspendLayout();
-            pnlActions.SuspendLayout();
-            pnlGridCard.SuspendLayout();
+            pnlList.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvRegistrations).BeginInit();
+            tlpFilter.SuspendLayout();
+            pnlShow.SuspendLayout();
+            pnlListHeader.SuspendLayout();
+            pnlFooter.SuspendLayout();
             SuspendLayout();
-            //
-            // pnlHeader
-            //
-            pnlHeader.Controls.Add(lblFilter);
-            pnlHeader.Controls.Add(cboFilter);
-            pnlHeader.Controls.Add(lblSubtitle);
-            pnlHeader.Controls.Add(lblTitle);
-            pnlHeader.Dock = DockStyle.Top;
-            pnlHeader.Location = new Point(24, 20);
-            pnlHeader.Name = "pnlHeader";
-            pnlHeader.Size = new Size(952, 62);
-            pnlHeader.TabIndex = 0;
-            //
-            // lblFilter
-            //
-            lblFilter.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            lblFilter.AutoSize = true;
-            lblFilter.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            lblFilter.ForeColor = Color.FromArgb(51, 65, 85);
-            lblFilter.Location = new Point(740, 16);
-            lblFilter.Name = "lblFilter";
-            lblFilter.Size = new Size(54, 15);
-            lblFilter.TabIndex = 2;
-            lblFilter.Text = "Hiển thị:";
-            //
-            // cboFilter
-            //
-            cboFilter.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            cboFilter.DropDownStyle = ComboBoxStyle.DropDownList;
-            cboFilter.FlatStyle = FlatStyle.Flat;
-            cboFilter.Font = new Font("Segoe UI", 9.5F);
-            cboFilter.Location = new Point(802, 12);
-            cboFilter.Name = "cboFilter";
-            cboFilter.Size = new Size(150, 25);
-            cboFilter.TabIndex = 3;
-            //
-            // lblSubtitle
-            //
-            lblSubtitle.AutoSize = true;
-            lblSubtitle.Font = new Font("Segoe UI", 9F);
-            lblSubtitle.ForeColor = Color.FromArgb(100, 116, 139);
-            lblSubtitle.Location = new Point(2, 36);
-            lblSubtitle.Name = "lblSubtitle";
-            lblSubtitle.Size = new Size(380, 15);
-            lblSubtitle.TabIndex = 1;
-            lblSubtitle.Text = "Xem thông tin đăng ký, hủy đăng ký và theo dõi trạng thái tham gia";
             //
             // lblTitle
             //
-            lblTitle.AutoSize = true;
-            lblTitle.Font = new Font("Segoe UI", 15F, FontStyle.Bold);
-            lblTitle.ForeColor = Color.FromArgb(15, 23, 42);
-            lblTitle.Location = new Point(0, 4);
+            lblTitle.Dock = DockStyle.Top;
+            lblTitle.Font = new Font("Segoe UI", 23F, FontStyle.Bold);
+            lblTitle.Location = new Point(24, 20);
             lblTitle.Name = "lblTitle";
-            lblTitle.Size = new Size(200, 28);
+            lblTitle.Size = new Size(1002, 44);
             lblTitle.TabIndex = 0;
             lblTitle.Text = "Sự kiện đã đăng ký";
+            //
+            // lblSubtitle
+            //
+            lblSubtitle.Dock = DockStyle.Top;
+            lblSubtitle.ForeColor = Color.FromArgb(75, 94, 119);
+            lblSubtitle.Location = new Point(24, 64);
+            lblSubtitle.Name = "lblSubtitle";
+            lblSubtitle.Size = new Size(1002, 26);
+            lblSubtitle.TabIndex = 1;
+            lblSubtitle.Text = "Xem thông tin đăng ký, hủy đăng ký và theo dõi trạng thái tham gia";
             //
             // tlpCards
             //
@@ -142,333 +98,125 @@ namespace EventManager.UI.UserControls.SinhVien
             tlpCards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
             tlpCards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
             tlpCards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
-            tlpCards.Controls.Add(cardTotal, 0, 0);
-            tlpCards.Controls.Add(cardUpcoming, 1, 0);
-            tlpCards.Controls.Add(cardAttended, 2, 0);
-            tlpCards.Controls.Add(cardAbsent, 3, 0);
+            tlpCards.Controls.Add(lblTotal, 0, 0);
+            tlpCards.Controls.Add(lblUpcoming, 1, 0);
+            tlpCards.Controls.Add(lblAttended, 2, 0);
+            tlpCards.Controls.Add(lblAbsent, 3, 0);
             tlpCards.Dock = DockStyle.Top;
-            tlpCards.Location = new Point(24, 82);
+            tlpCards.Location = new Point(24, 90);
             tlpCards.Name = "tlpCards";
             tlpCards.RowCount = 1;
             tlpCards.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            tlpCards.Size = new Size(952, 80);
-            tlpCards.TabIndex = 1;
-            //
-            // cardTotal
-            //
-            cardTotal.BackColor = Color.White;
-            cardTotal.Controls.Add(lblTotal);
-            cardTotal.Controls.Add(lblTotalCaption);
-            cardTotal.Controls.Add(lblTotalIcon);
-            cardTotal.Dock = DockStyle.Fill;
-            cardTotal.Location = new Point(0, 0);
-            cardTotal.Margin = new Padding(0, 0, 8, 0);
-            cardTotal.Name = "cardTotal";
-            cardTotal.Size = new Size(230, 80);
-            cardTotal.TabIndex = 0;
+            tlpCards.Size = new Size(1002, 96);
+            tlpCards.TabIndex = 2;
             //
             // lblTotal
             //
-            lblTotal.AutoSize = true;
-            lblTotal.Font = new Font("Segoe UI", 18F, FontStyle.Bold);
-            lblTotal.ForeColor = Color.FromArgb(15, 23, 42);
-            lblTotal.Location = new Point(66, 32);
+            lblTotal.BackColor = Color.White;
+            lblTotal.Dock = DockStyle.Fill;
+            lblTotal.ForeColor = Color.FromArgb(22, 99, 192);
+            lblTotal.Glyph = "";
+            lblTotal.Margin = new Padding(0, 4, 10, 10);
             lblTotal.Name = "lblTotal";
-            lblTotal.Size = new Size(28, 32);
-            lblTotal.TabIndex = 2;
-            lblTotal.Text = "0";
-            //
-            // lblTotalCaption
-            //
-            lblTotalCaption.AutoSize = true;
-            lblTotalCaption.Font = new Font("Segoe UI", 9F);
-            lblTotalCaption.ForeColor = Color.FromArgb(100, 116, 139);
-            lblTotalCaption.Location = new Point(68, 14);
-            lblTotalCaption.Name = "lblTotalCaption";
-            lblTotalCaption.Size = new Size(83, 15);
-            lblTotalCaption.TabIndex = 1;
-            lblTotalCaption.Text = "Đang đăng ký";
-            //
-            // lblTotalIcon
-            //
-            lblTotalIcon.BackColor = Color.FromArgb(239, 246, 255);
-            lblTotalIcon.Font = new Font("Segoe UI", 14F);
-            lblTotalIcon.ForeColor = Color.FromArgb(37, 99, 235);
-            lblTotalIcon.Location = new Point(14, 18);
-            lblTotalIcon.Name = "lblTotalIcon";
-            lblTotalIcon.Size = new Size(44, 44);
-            lblTotalIcon.TabIndex = 0;
-            lblTotalIcon.Text = "📋";
-            lblTotalIcon.TextAlign = ContentAlignment.MiddleCenter;
-            //
-            // cardUpcoming
-            //
-            cardUpcoming.BackColor = Color.White;
-            cardUpcoming.Controls.Add(lblUpcoming);
-            cardUpcoming.Controls.Add(lblUpcomingCaption);
-            cardUpcoming.Controls.Add(lblUpcomingIcon);
-            cardUpcoming.Dock = DockStyle.Fill;
-            cardUpcoming.Location = new Point(246, 0);
-            cardUpcoming.Margin = new Padding(8, 0, 8, 0);
-            cardUpcoming.Name = "cardUpcoming";
-            cardUpcoming.Size = new Size(222, 80);
-            cardUpcoming.TabIndex = 1;
+            lblTotal.TabIndex = 0;
+            lblTotal.Text = "Đang đăng ký\n0";
             //
             // lblUpcoming
             //
-            lblUpcoming.AutoSize = true;
-            lblUpcoming.Font = new Font("Segoe UI", 18F, FontStyle.Bold);
-            lblUpcoming.ForeColor = Color.FromArgb(15, 23, 42);
-            lblUpcoming.Location = new Point(66, 32);
+            lblUpcoming.BackColor = Color.White;
+            lblUpcoming.Dock = DockStyle.Fill;
+            lblUpcoming.ForeColor = Color.FromArgb(116, 76, 173);
+            lblUpcoming.Glyph = "";
+            lblUpcoming.Margin = new Padding(0, 4, 10, 10);
             lblUpcoming.Name = "lblUpcoming";
-            lblUpcoming.Size = new Size(28, 32);
-            lblUpcoming.TabIndex = 2;
-            lblUpcoming.Text = "0";
-            //
-            // lblUpcomingCaption
-            //
-            lblUpcomingCaption.AutoSize = true;
-            lblUpcomingCaption.Font = new Font("Segoe UI", 9F);
-            lblUpcomingCaption.ForeColor = Color.FromArgb(100, 116, 139);
-            lblUpcomingCaption.Location = new Point(68, 14);
-            lblUpcomingCaption.Name = "lblUpcomingCaption";
-            lblUpcomingCaption.Size = new Size(72, 15);
-            lblUpcomingCaption.TabIndex = 1;
-            lblUpcomingCaption.Text = "Sắp diễn ra";
-            //
-            // lblUpcomingIcon
-            //
-            lblUpcomingIcon.BackColor = Color.FromArgb(255, 247, 237);
-            lblUpcomingIcon.Font = new Font("Segoe UI", 14F);
-            lblUpcomingIcon.ForeColor = Color.FromArgb(234, 88, 12);
-            lblUpcomingIcon.Location = new Point(14, 18);
-            lblUpcomingIcon.Name = "lblUpcomingIcon";
-            lblUpcomingIcon.Size = new Size(44, 44);
-            lblUpcomingIcon.TabIndex = 0;
-            lblUpcomingIcon.Text = "🕒";
-            lblUpcomingIcon.TextAlign = ContentAlignment.MiddleCenter;
-            //
-            // cardAttended
-            //
-            cardAttended.BackColor = Color.White;
-            cardAttended.Controls.Add(lblAttended);
-            cardAttended.Controls.Add(lblAttendedCaption);
-            cardAttended.Controls.Add(lblAttendedIcon);
-            cardAttended.Dock = DockStyle.Fill;
-            cardAttended.Location = new Point(484, 0);
-            cardAttended.Margin = new Padding(8, 0, 8, 0);
-            cardAttended.Name = "cardAttended";
-            cardAttended.Size = new Size(222, 80);
-            cardAttended.TabIndex = 2;
+            lblUpcoming.TabIndex = 1;
+            lblUpcoming.Text = "Sắp diễn ra\n0";
             //
             // lblAttended
             //
-            lblAttended.AutoSize = true;
-            lblAttended.Font = new Font("Segoe UI", 18F, FontStyle.Bold);
-            lblAttended.ForeColor = Color.FromArgb(15, 23, 42);
-            lblAttended.Location = new Point(66, 32);
+            lblAttended.BackColor = Color.White;
+            lblAttended.Dock = DockStyle.Fill;
+            lblAttended.ForeColor = Color.FromArgb(10, 130, 89);
+            lblAttended.Glyph = "";
+            lblAttended.Margin = new Padding(0, 4, 10, 10);
             lblAttended.Name = "lblAttended";
-            lblAttended.Size = new Size(28, 32);
             lblAttended.TabIndex = 2;
-            lblAttended.Text = "0";
-            //
-            // lblAttendedCaption
-            //
-            lblAttendedCaption.AutoSize = true;
-            lblAttendedCaption.Font = new Font("Segoe UI", 9F);
-            lblAttendedCaption.ForeColor = Color.FromArgb(100, 116, 139);
-            lblAttendedCaption.Location = new Point(68, 14);
-            lblAttendedCaption.Name = "lblAttendedCaption";
-            lblAttendedCaption.Size = new Size(72, 15);
-            lblAttendedCaption.TabIndex = 1;
-            lblAttendedCaption.Text = "Đã tham gia";
-            //
-            // lblAttendedIcon
-            //
-            lblAttendedIcon.BackColor = Color.FromArgb(240, 253, 244);
-            lblAttendedIcon.Font = new Font("Segoe UI", 14F);
-            lblAttendedIcon.ForeColor = Color.FromArgb(22, 163, 74);
-            lblAttendedIcon.Location = new Point(14, 18);
-            lblAttendedIcon.Name = "lblAttendedIcon";
-            lblAttendedIcon.Size = new Size(44, 44);
-            lblAttendedIcon.TabIndex = 0;
-            lblAttendedIcon.Text = "✔️";
-            lblAttendedIcon.TextAlign = ContentAlignment.MiddleCenter;
-            //
-            // cardAbsent
-            //
-            cardAbsent.BackColor = Color.White;
-            cardAbsent.Controls.Add(lblAbsent);
-            cardAbsent.Controls.Add(lblAbsentCaption);
-            cardAbsent.Controls.Add(lblAbsentIcon);
-            cardAbsent.Dock = DockStyle.Fill;
-            cardAbsent.Location = new Point(722, 0);
-            cardAbsent.Margin = new Padding(8, 0, 0, 0);
-            cardAbsent.Name = "cardAbsent";
-            cardAbsent.Size = new Size(230, 80);
-            cardAbsent.TabIndex = 3;
+            lblAttended.Text = "Đã tham gia\n0";
             //
             // lblAbsent
             //
-            lblAbsent.AutoSize = true;
-            lblAbsent.Font = new Font("Segoe UI", 18F, FontStyle.Bold);
-            lblAbsent.ForeColor = Color.FromArgb(15, 23, 42);
-            lblAbsent.Location = new Point(66, 32);
+            lblAbsent.BackColor = Color.White;
+            lblAbsent.Dock = DockStyle.Fill;
+            lblAbsent.ForeColor = Color.FromArgb(178, 34, 34);
+            lblAbsent.Glyph = "";
+            lblAbsent.Margin = new Padding(0, 4, 0, 10);
             lblAbsent.Name = "lblAbsent";
-            lblAbsent.Size = new Size(28, 32);
-            lblAbsent.TabIndex = 2;
-            lblAbsent.Text = "0";
+            lblAbsent.TabIndex = 3;
+            lblAbsent.Text = "Vắng\n0";
             //
-            // lblAbsentCaption
+            // pnlList
             //
-            lblAbsentCaption.AutoSize = true;
-            lblAbsentCaption.Font = new Font("Segoe UI", 9F);
-            lblAbsentCaption.ForeColor = Color.FromArgb(100, 116, 139);
-            lblAbsentCaption.Location = new Point(68, 14);
-            lblAbsentCaption.Name = "lblAbsentCaption";
-            lblAbsentCaption.Size = new Size(34, 15);
-            lblAbsentCaption.TabIndex = 1;
-            lblAbsentCaption.Text = "Vắng";
-            //
-            // lblAbsentIcon
-            //
-            lblAbsentIcon.BackColor = Color.FromArgb(254, 242, 242);
-            lblAbsentIcon.Font = new Font("Segoe UI", 14F);
-            lblAbsentIcon.ForeColor = Color.FromArgb(220, 38, 38);
-            lblAbsentIcon.Location = new Point(14, 18);
-            lblAbsentIcon.Name = "lblAbsentIcon";
-            lblAbsentIcon.Size = new Size(44, 44);
-            lblAbsentIcon.TabIndex = 0;
-            lblAbsentIcon.Text = "✖";
-            lblAbsentIcon.TextAlign = ContentAlignment.MiddleCenter;
-            //
-            // spCards
-            //
-            spCards.Dock = DockStyle.Top;
-            spCards.Location = new Point(24, 162);
-            spCards.Name = "spCards";
-            spCards.Size = new Size(952, 14);
-            spCards.TabIndex = 2;
-            //
-            // pnlActions
-            //
-            pnlActions.Controls.Add(btnRefresh);
-            pnlActions.Controls.Add(btnViewInfo);
-            pnlActions.Controls.Add(btnCancel);
-            pnlActions.Dock = DockStyle.Bottom;
-            pnlActions.Location = new Point(24, 594);
-            pnlActions.Name = "pnlActions";
-            pnlActions.Size = new Size(952, 56);
-            pnlActions.TabIndex = 4;
-            //
-            // btnRefresh
-            //
-            btnRefresh.BackColor = Color.White;
-            btnRefresh.Cursor = Cursors.Hand;
-            btnRefresh.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
-            btnRefresh.FlatStyle = FlatStyle.Flat;
-            btnRefresh.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnRefresh.ForeColor = Color.FromArgb(51, 65, 85);
-            btnRefresh.Location = new Point(0, 12);
-            btnRefresh.Name = "btnRefresh";
-            btnRefresh.Size = new Size(110, 36);
-            btnRefresh.TabIndex = 0;
-            btnRefresh.Text = "🔄  Làm mới";
-            btnRefresh.UseVisualStyleBackColor = false;
-            //
-            // btnViewInfo
-            //
-            btnViewInfo.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            btnViewInfo.BackColor = Color.White;
-            btnViewInfo.Cursor = Cursors.Hand;
-            btnViewInfo.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
-            btnViewInfo.FlatStyle = FlatStyle.Flat;
-            btnViewInfo.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnViewInfo.ForeColor = Color.FromArgb(51, 65, 85);
-            btnViewInfo.Location = new Point(632, 12);
-            btnViewInfo.Name = "btnViewInfo";
-            btnViewInfo.Size = new Size(180, 36);
-            btnViewInfo.TabIndex = 1;
-            btnViewInfo.Text = "👁  Xem thông tin đăng ký";
-            btnViewInfo.UseVisualStyleBackColor = false;
-            //
-            // btnCancel
-            //
-            btnCancel.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            btnCancel.BackColor = Color.FromArgb(220, 38, 38);
-            btnCancel.Cursor = Cursors.Hand;
-            btnCancel.FlatAppearance.BorderSize = 0;
-            btnCancel.FlatAppearance.MouseOverBackColor = Color.FromArgb(185, 28, 28);
-            btnCancel.FlatStyle = FlatStyle.Flat;
-            btnCancel.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnCancel.ForeColor = Color.White;
-            btnCancel.Location = new Point(822, 12);
-            btnCancel.Name = "btnCancel";
-            btnCancel.Size = new Size(130, 36);
-            btnCancel.TabIndex = 2;
-            btnCancel.Text = "✖  Hủy đăng ký";
-            btnCancel.UseVisualStyleBackColor = false;
-            //
-            // pnlGridCard
-            //
-            pnlGridCard.BackColor = Color.White;
-            pnlGridCard.Controls.Add(dgvRegistrations);
-            pnlGridCard.Dock = DockStyle.Fill;
-            pnlGridCard.Location = new Point(24, 176);
-            pnlGridCard.Name = "pnlGridCard";
-            pnlGridCard.Padding = new Padding(1, 1, 1, 1);
-            pnlGridCard.Size = new Size(952, 418);
-            pnlGridCard.TabIndex = 3;
+            pnlList.BackColor = Color.White;
+            pnlList.Controls.Add(dgvRegistrations);
+            pnlList.Controls.Add(tlpFilter);
+            pnlList.Controls.Add(pnlListHeader);
+            pnlList.Dock = DockStyle.Fill;
+            pnlList.Location = new Point(24, 186);
+            pnlList.Name = "pnlList";
+            pnlList.Padding = new Padding(14);
+            pnlList.Size = new Size(1002, 412);
+            pnlList.TabIndex = 3;
             //
             // dgvRegistrations
             //
             dgvRegistrations.AllowUserToAddRows = false;
             dgvRegistrations.AllowUserToDeleteRows = false;
             dgvRegistrations.AllowUserToResizeRows = false;
+            altStyle.BackColor = Color.FromArgb(242, 246, 250);
+            dgvRegistrations.AlternatingRowsDefaultCellStyle = altStyle;
             dgvRegistrations.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvRegistrations.BackgroundColor = Color.White;
             dgvRegistrations.BorderStyle = BorderStyle.None;
             dgvRegistrations.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
-            dgvRegistrations.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
             headerStyle.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            headerStyle.BackColor = Color.FromArgb(248, 250, 252);
-            headerStyle.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            headerStyle.ForeColor = Color.FromArgb(71, 85, 105);
-            headerStyle.Padding = new Padding(8, 0, 0, 0);
-            headerStyle.SelectionBackColor = Color.FromArgb(248, 250, 252);
-            headerStyle.SelectionForeColor = Color.FromArgb(71, 85, 105);
+            headerStyle.BackColor = Color.FromArgb(237, 243, 250);
+            headerStyle.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            headerStyle.ForeColor = Color.FromArgb(20, 40, 72);
+            headerStyle.Padding = new Padding(8, 3, 8, 3);
+            headerStyle.SelectionBackColor = Color.FromArgb(225, 237, 252);
+            headerStyle.SelectionForeColor = Color.FromArgb(20, 40, 72);
             headerStyle.WrapMode = DataGridViewTriState.True;
             dgvRegistrations.ColumnHeadersDefaultCellStyle = headerStyle;
-            dgvRegistrations.ColumnHeadersHeight = 42;
-            dgvRegistrations.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+            dgvRegistrations.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dgvRegistrations.Columns.AddRange(new DataGridViewColumn[] { colCode, colEvent, colStartDate, colLocation, colEventStatus, colConfirmation, colAttendance });
             cellStyle.Alignment = DataGridViewContentAlignment.MiddleLeft;
             cellStyle.BackColor = Color.White;
-            cellStyle.Font = new Font("Segoe UI", 9F);
-            cellStyle.ForeColor = Color.FromArgb(30, 41, 59);
-            cellStyle.Padding = new Padding(8, 0, 0, 0);
-            cellStyle.SelectionBackColor = Color.FromArgb(239, 246, 255);
-            cellStyle.SelectionForeColor = Color.FromArgb(15, 23, 42);
+            cellStyle.Font = new Font("Segoe UI", 10F);
+            cellStyle.ForeColor = Color.FromArgb(28, 46, 70);
+            cellStyle.Padding = new Padding(8, 2, 8, 2);
+            cellStyle.SelectionBackColor = Color.FromArgb(225, 237, 252);
+            cellStyle.SelectionForeColor = Color.FromArgb(20, 40, 72);
             cellStyle.WrapMode = DataGridViewTriState.False;
             dgvRegistrations.DefaultCellStyle = cellStyle;
             dgvRegistrations.Dock = DockStyle.Fill;
             dgvRegistrations.EnableHeadersVisualStyles = false;
-            dgvRegistrations.GridColor = Color.FromArgb(241, 245, 249);
-            dgvRegistrations.Location = new Point(1, 1);
+            dgvRegistrations.GridColor = Color.FromArgb(227, 234, 243);
+            dgvRegistrations.Location = new Point(14, 138);
             dgvRegistrations.MultiSelect = false;
             dgvRegistrations.Name = "dgvRegistrations";
             dgvRegistrations.ReadOnly = true;
             dgvRegistrations.RowHeadersVisible = false;
-            dgvRegistrations.RowTemplate.Height = 40;
+            dgvRegistrations.RowTemplate.Height = 39;
             dgvRegistrations.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvRegistrations.Size = new Size(950, 416);
-            dgvRegistrations.TabIndex = 0;
+            dgvRegistrations.Size = new Size(974, 260);
+            dgvRegistrations.TabIndex = 2;
             //
             // colCode
             //
             colCode.DataPropertyName = "ParticipantCode";
             colCode.FillWeight = 60F;
             colCode.HeaderText = "Mã ĐK";
+            colCode.MinimumWidth = 70;
             colCode.Name = "colCode";
             colCode.ReadOnly = true;
             //
@@ -477,6 +225,7 @@ namespace EventManager.UI.UserControls.SinhVien
             colEvent.DataPropertyName = "EventTitle";
             colEvent.FillWeight = 170F;
             colEvent.HeaderText = "Sự kiện";
+            colEvent.MinimumWidth = 82;
             colEvent.Name = "colEvent";
             colEvent.ReadOnly = true;
             //
@@ -485,22 +234,26 @@ namespace EventManager.UI.UserControls.SinhVien
             colStartDate.DataPropertyName = "StartDate";
             dateStyle.Format = "dd/MM/yyyy HH:mm";
             colStartDate.DefaultCellStyle = dateStyle;
-            colStartDate.HeaderText = "Thời gian";
+            colStartDate.FillWeight = 105F;
+            colStartDate.HeaderText = "Bắt đầu";
+            colStartDate.MinimumWidth = 82;
             colStartDate.Name = "colStartDate";
             colStartDate.ReadOnly = true;
             //
             // colLocation
             //
             colLocation.DataPropertyName = "Location";
-            colLocation.FillWeight = 130F;
+            colLocation.FillWeight = 120F;
             colLocation.HeaderText = "Địa điểm";
+            colLocation.MinimumWidth = 82;
             colLocation.Name = "colLocation";
             colLocation.ReadOnly = true;
             //
             // colEventStatus
             //
             colEventStatus.DataPropertyName = "EventStatus";
-            colEventStatus.HeaderText = "Tình trạng sự kiện";
+            colEventStatus.HeaderText = "Sự kiện";
+            colEventStatus.MinimumWidth = 82;
             colEventStatus.Name = "colEventStatus";
             colEventStatus.ReadOnly = true;
             //
@@ -508,76 +261,209 @@ namespace EventManager.UI.UserControls.SinhVien
             //
             colConfirmation.DataPropertyName = "ConfirmationStatus";
             colConfirmation.HeaderText = "Đăng ký";
+            colConfirmation.MinimumWidth = 82;
             colConfirmation.Name = "colConfirmation";
             colConfirmation.ReadOnly = true;
             //
             // colAttendance
             //
             colAttendance.DataPropertyName = "AttendanceStatus";
-            colAttendance.HeaderText = "Trạng thái tham gia";
+            colAttendance.FillWeight = 115F;
+            colAttendance.HeaderText = "Tham gia";
+            colAttendance.MinimumWidth = 82;
             colAttendance.Name = "colAttendance";
             colAttendance.ReadOnly = true;
             //
+            // tlpFilter
+            //
+            tlpFilter.BackColor = Color.FromArgb(243, 247, 252);
+            tlpFilter.ColumnCount = 2;
+            tlpFilter.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 260F));
+            tlpFilter.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            tlpFilter.Controls.Add(pnlShow, 0, 0);
+            tlpFilter.Controls.Add(lblFilterHint, 1, 0);
+            tlpFilter.Dock = DockStyle.Top;
+            tlpFilter.Location = new Point(14, 62);
+            tlpFilter.Name = "tlpFilter";
+            tlpFilter.Padding = new Padding(12, 10, 12, 8);
+            tlpFilter.RowCount = 1;
+            tlpFilter.RowStyles.Add(new RowStyle(SizeType.Absolute, 58F));
+            tlpFilter.Size = new Size(974, 76);
+            tlpFilter.TabIndex = 1;
+            //
+            // pnlShow
+            //
+            pnlShow.Controls.Add(cboFilter);
+            pnlShow.Controls.Add(lblFilter);
+            pnlShow.Dock = DockStyle.Fill;
+            pnlShow.Margin = new Padding(0, 0, 10, 0);
+            pnlShow.Name = "pnlShow";
+            pnlShow.TabIndex = 0;
+            //
+            // cboFilter
+            //
+            cboFilter.AccessibleName = "Hiển thị";
+            cboFilter.BackColor = Color.White;
+            cboFilter.Dock = DockStyle.Top;
+            cboFilter.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboFilter.ForeColor = Color.FromArgb(28, 46, 70);
+            cboFilter.Name = "cboFilter";
+            cboFilter.TabIndex = 1;
+            //
+            // lblFilter
+            //
+            lblFilter.Dock = DockStyle.Top;
+            lblFilter.ForeColor = Color.FromArgb(65, 88, 116);
+            lblFilter.Name = "lblFilter";
+            lblFilter.Size = new Size(100, 21);
+            lblFilter.TabIndex = 0;
+            lblFilter.Text = "Hiển thị";
+            //
+            // lblFilterHint
+            //
+            lblFilterHint.Dock = DockStyle.Fill;
+            lblFilterHint.ForeColor = Color.FromArgb(75, 94, 119);
+            lblFilterHint.Name = "lblFilterHint";
+            lblFilterHint.Padding = new Padding(0, 21, 0, 0);
+            lblFilterHint.TabIndex = 1;
+            lblFilterHint.Text = "Chọn một dòng để xem thông tin hoặc hủy đăng ký (chỉ hủy được trước khi sự kiện bắt đầu).";
+            lblFilterHint.TextAlign = ContentAlignment.MiddleLeft;
+            //
+            // pnlListHeader
+            //
+            pnlListHeader.Controls.Add(lblListTitle);
+            pnlListHeader.Controls.Add(btnRefresh);
+            pnlListHeader.Controls.Add(pnlListHeaderGap1);
+            pnlListHeader.Controls.Add(btnViewInfo);
+            pnlListHeader.Controls.Add(pnlListHeaderGap2);
+            pnlListHeader.Controls.Add(btnCancel);
+            pnlListHeader.Dock = DockStyle.Top;
+            pnlListHeader.Location = new Point(14, 14);
+            pnlListHeader.Name = "pnlListHeader";
+            pnlListHeader.Padding = new Padding(0, 0, 0, 10);
+            pnlListHeader.Size = new Size(974, 48);
+            pnlListHeader.TabIndex = 0;
+            //
+            // pnlListHeaderGap1
+            //
+            pnlListHeaderGap1.Dock = DockStyle.Right;
+            pnlListHeaderGap1.Name = "pnlListHeaderGap1";
+            pnlListHeaderGap1.Size = new Size(10, 38);
+            pnlListHeaderGap1.TabIndex = 9;
+            //
+            // pnlListHeaderGap2
+            //
+            pnlListHeaderGap2.Dock = DockStyle.Right;
+            pnlListHeaderGap2.Name = "pnlListHeaderGap2";
+            pnlListHeaderGap2.Size = new Size(10, 38);
+            pnlListHeaderGap2.TabIndex = 9;
+            //
+            // lblListTitle
+            //
+            lblListTitle.Dock = DockStyle.Fill;
+            lblListTitle.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
+            lblListTitle.Name = "lblListTitle";
+            lblListTitle.TabIndex = 0;
+            lblListTitle.Text = "Danh sách đăng ký";
+            lblListTitle.TextAlign = ContentAlignment.MiddleLeft;
+            //
+            // btnCancel
+            //
+            btnCancel.BackColor = Color.FromArgb(178, 34, 34);
+            btnCancel.Cursor = Cursors.Hand;
+            btnCancel.FlatAppearance.BorderSize = 0;
+            btnCancel.FlatAppearance.MouseOverBackColor = Color.FromArgb(145, 28, 28);
+            btnCancel.FlatStyle = FlatStyle.Flat;
+            btnCancel.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            btnCancel.ForeColor = Color.White;
+            btnCancel.Dock = DockStyle.Right;
+            btnCancel.Name = "btnCancel";
+            btnCancel.Size = new Size(140, 36);
+            btnCancel.TabIndex = 0;
+            btnCancel.Text = "Hủy đăng ký";
+            btnCancel.UseVisualStyleBackColor = false;
+            //
+            // btnViewInfo
+            //
+            btnViewInfo.BackColor = Color.White;
+            btnViewInfo.Cursor = Cursors.Hand;
+            btnViewInfo.FlatAppearance.BorderColor = Color.FromArgb(219, 228, 239);
+            btnViewInfo.FlatStyle = FlatStyle.Flat;
+            btnViewInfo.Dock = DockStyle.Right;
+            btnViewInfo.Name = "btnViewInfo";
+            btnViewInfo.Size = new Size(160, 36);
+            btnViewInfo.TabIndex = 1;
+            btnViewInfo.Text = "Xem thông tin đăng ký";
+            btnViewInfo.UseVisualStyleBackColor = false;
+            //
+            // btnRefresh
+            //
+            btnRefresh.BackColor = Color.White;
+            btnRefresh.Cursor = Cursors.Hand;
+            btnRefresh.FlatAppearance.BorderColor = Color.FromArgb(219, 228, 239);
+            btnRefresh.FlatStyle = FlatStyle.Flat;
+            btnRefresh.Dock = DockStyle.Right;
+            btnRefresh.Name = "btnRefresh";
+            btnRefresh.Size = new Size(100, 36);
+            btnRefresh.TabIndex = 2;
+            btnRefresh.Text = "Làm mới";
+            btnRefresh.UseVisualStyleBackColor = false;
+            //
+            // pnlFooter
+            //
+            pnlFooter.Controls.Add(lblCount);
+            pnlFooter.Dock = DockStyle.Bottom;
+            pnlFooter.Location = new Point(24, 598);
+            pnlFooter.Name = "pnlFooter";
+            pnlFooter.Padding = new Padding(14, 0, 14, 0);
+            pnlFooter.Size = new Size(1002, 40);
+            pnlFooter.TabIndex = 4;
+            //
+            // lblCount
+            //
+            lblCount.Dock = DockStyle.Fill;
+            lblCount.ForeColor = Color.FromArgb(75, 94, 119);
+            lblCount.Name = "lblCount";
+            lblCount.TabIndex = 0;
+            lblCount.Text = "Hiển thị 0 đăng ký";
+            lblCount.TextAlign = ContentAlignment.MiddleLeft;
+            //
             // ucSuKienCuaToi
             //
-            AutoScaleDimensions = new SizeF(7F, 15F);
+            AutoScaleDimensions = new SizeF(7F, 17F);
             AutoScaleMode = AutoScaleMode.Font;
-            BackColor = Color.FromArgb(248, 250, 252);
-            Controls.Add(pnlGridCard);
-            Controls.Add(pnlActions);
-            Controls.Add(spCards);
+            BackColor = Color.FromArgb(242, 246, 250);
+            Controls.Add(pnlList);
             Controls.Add(tlpCards);
-            Controls.Add(pnlHeader);
+            Controls.Add(lblSubtitle);
+            Controls.Add(lblTitle);
+            Controls.Add(pnlFooter);
+            Font = new Font("Segoe UI", 10F);
+            ForeColor = Color.FromArgb(28, 46, 70);
             Name = "ucSuKienCuaToi";
-            Padding = new Padding(24, 20, 24, 14);
-            Size = new Size(1000, 664);
-            pnlHeader.ResumeLayout(false);
-            pnlHeader.PerformLayout();
+            Padding = new Padding(24, 20, 24, 12);
+            Size = new Size(1050, 650);
             tlpCards.ResumeLayout(false);
-            cardTotal.ResumeLayout(false);
-            cardTotal.PerformLayout();
-            cardUpcoming.ResumeLayout(false);
-            cardUpcoming.PerformLayout();
-            cardAttended.ResumeLayout(false);
-            cardAttended.PerformLayout();
-            cardAbsent.ResumeLayout(false);
-            cardAbsent.PerformLayout();
-            pnlActions.ResumeLayout(false);
-            pnlGridCard.ResumeLayout(false);
+            pnlList.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)dgvRegistrations).EndInit();
+            tlpFilter.ResumeLayout(false);
+            pnlShow.ResumeLayout(false);
+            pnlListHeader.ResumeLayout(false);
+            pnlListHeader.PerformLayout();
+            pnlFooter.ResumeLayout(false);
             ResumeLayout(false);
         }
 
         #endregion
 
-        private Panel pnlHeader;
         private Label lblTitle;
         private Label lblSubtitle;
-        private Label lblFilter;
-        private ComboBox cboFilter;
         private TableLayoutPanel tlpCards;
-        private Panel cardTotal;
-        private Label lblTotalIcon;
-        private Label lblTotalCaption;
-        private Label lblTotal;
-        private Panel cardUpcoming;
-        private Label lblUpcomingIcon;
-        private Label lblUpcomingCaption;
-        private Label lblUpcoming;
-        private Panel cardAttended;
-        private Label lblAttendedIcon;
-        private Label lblAttendedCaption;
-        private Label lblAttended;
-        private Panel cardAbsent;
-        private Label lblAbsentIcon;
-        private Label lblAbsentCaption;
-        private Label lblAbsent;
-        private Panel spCards;
-        private Panel pnlActions;
-        private Button btnRefresh;
-        private Button btnViewInfo;
-        private Button btnCancel;
-        private Panel pnlGridCard;
+        private SinhVienMetricLabel lblTotal;
+        private SinhVienMetricLabel lblUpcoming;
+        private SinhVienMetricLabel lblAttended;
+        private SinhVienMetricLabel lblAbsent;
+        private Panel pnlList;
         private DataGridView dgvRegistrations;
         private DataGridViewTextBoxColumn colCode;
         private DataGridViewTextBoxColumn colEvent;
@@ -586,5 +472,19 @@ namespace EventManager.UI.UserControls.SinhVien
         private DataGridViewTextBoxColumn colEventStatus;
         private DataGridViewTextBoxColumn colConfirmation;
         private DataGridViewTextBoxColumn colAttendance;
+        private TableLayoutPanel tlpFilter;
+        private Panel pnlShow;
+        private ComboBox cboFilter;
+        private Label lblFilter;
+        private Label lblFilterHint;
+        private Panel pnlListHeader;
+        private Label lblListTitle;
+        private Panel pnlListHeaderGap1;
+        private Panel pnlListHeaderGap2;
+        private Button btnCancel;
+        private Button btnViewInfo;
+        private Button btnRefresh;
+        private Panel pnlFooter;
+        private Label lblCount;
     }
 }
