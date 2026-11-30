@@ -85,7 +85,9 @@ namespace EventManager.UI.Forms.SinhVien
                 MessageBoxButtons.YesNo, MessageBoxIcon.Question);
             if (result == DialogResult.Yes)
             {
-                this.Close(); // Đóng Dashboard → LoginForm sẽ đóng theo (do FormClosed event)
+                // Giống bên Admin: LoginForm là form chính, đóng Dashboard sẽ thoát luôn app.
+                // Khởi động lại ứng dụng để quay về màn hình đăng nhập (phiên cũ bị bỏ).
+                Application.Restart();
             }
         }
     }
