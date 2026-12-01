@@ -481,7 +481,8 @@ namespace EventManager.Api.Migrations
                         .HasColumnType("longtext");
 
                     b.Property<string>("NotificationCode")
-                        .HasColumnType("longtext");
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
 
                     b.Property<string>("ReviewNote")
                         .HasColumnType("longtext");
@@ -502,6 +503,9 @@ namespace EventManager.Api.Migrations
                         .HasColumnType("longtext");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("NotificationCode")
+                        .IsUnique();
 
                     b.ToTable("Notifications");
 

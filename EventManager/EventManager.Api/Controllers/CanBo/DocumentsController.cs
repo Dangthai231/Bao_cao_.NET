@@ -23,6 +23,7 @@ namespace EventManager.Api.Controllers.CanBo
 
         // --- 1. API LẤY DANH SÁCH TÀI LIỆU TỪ DB ---
         [HttpGet]
+        [Permission("Quản lý tài liệu sự kiện")]
         public async Task<IActionResult> GetDocuments()
         {
             // Dùng Entity Framework để lấy tất cả dữ liệu từ bảng Documents trong Database
@@ -48,6 +49,7 @@ namespace EventManager.Api.Controllers.CanBo
 
         // --- 2. API XÓA TÀI LIỆU THỰC TẾ TRONG DB ---
         [HttpDelete("{id}")]
+        [Permission("Quản lý tài liệu sự kiện")]
         public async Task<IActionResult> DeleteDocument(int id)
         {
             // Tìm tài liệu trong Database theo ID
@@ -59,6 +61,13 @@ namespace EventManager.Api.Controllers.CanBo
                 return NotFound(new { message = "Không tìm thấy tài liệu để xóa!" });
             }
 
+            // Chỉ người tải lên hoặc Admin được xóa tài liệu
+            if (!User.IsInRole(AuthHelper.Admin) &&
+                !string.Equals(doc.UploadedBy, CurrentUsername(), StringComparison.OrdinalIgnoreCase))
+            {
+                return StatusCode(403, new { message = "Bạn chỉ được xóa tài liệu do chính mình tải lên!" });
+            }
+
             // Xóa dòng dữ liệu đó khỏi Database
             _context.Documents.Remove(doc);
 
@@ -67,10 +76,15 @@ namespace EventManager.Api.Controllers.CanBo
 
             return Ok(new { message = $"Đã xóa thành công tài liệu: {doc.FileName}" });
         }
+        private string CurrentUsername() =>
+            User.FindFirst(System.Security.Claims.ClaimTypes.Name)?.Value
+            ?? User.FindFirst("unique_name")?.Value ?? string.Empty;
+
         private const int MaxFileBytes = 10 * 1024 * 1024; // 10 MB
 
         // --- 3. API TẢI LÊN: lưu cả nội dung file vào CSDL (không cần thư mục lưu trữ riêng) ---
         [HttpPost]
+        [Permission("Quản lý tài liệu sự kiện")]
         public async Task<IActionResult> UploadDocument([FromBody] DocumentDto request)
         {
             if (request == null || string.IsNullOrWhiteSpace(request.FileName))
@@ -91,10 +105,11 @@ namespace EventManager.Api.Controllers.CanBo
             {
                 FileName = System.IO.Path.GetFileName(request.FileName),
                 FileType = request.FileType,
-                FileSize = request.FileSize,
+                // Kích thước tính từ nội dung thật, không tin giá trị client gửi
+                FileSize = data.Length >= 1024 * 1024 ? $"{data.Length / 1024.0 / 1024.0:0.##} MB" : $"{Math.Max(1, data.Length / 1024)} KB",
                 UploadDate = DateTime.Now,
                 // Người tải lên lấy từ tài khoản đang đăng nhập (JWT)
-                UploadedBy = User.Identity?.Name ?? User.FindFirst("unique_name")?.Value ?? "Cán bộ",
+                UploadedBy = string.IsNullOrEmpty(CurrentUsername()) ? "Cán bộ" : CurrentUsername(),
                 FileData = data,
                 ContentType = "application/octet-stream"
             };
@@ -105,6 +120,7 @@ namespace EventManager.Api.Controllers.CanBo
 
         // --- 4. API TẢI VỀ: trả nội dung file đã lưu ---
         [HttpGet("{id}/download")]
+        [Permission("Quản lý tài liệu sự kiện")]
         public async Task<IActionResult> DownloadDocument(int id)
         {
             var doc = await _context.Documents.AsNoTracking().FirstOrDefaultAsync(d => d.Id == id);

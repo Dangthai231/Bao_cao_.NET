@@ -29,6 +29,7 @@ namespace EventManager.Api.Controllers.SinhVien
 
         // GET: api/sinhvien/registrations?userId=3 - Danh sách sự kiện mình đã đăng ký
         [HttpGet]
+        [Permission("Xem thông tin đăng ký", "Xem trạng thái tham gia", "Hủy đăng ký sự kiện")]
         public async Task<IActionResult> GetMyRegistrations(int userId)
         {
             var now = DateTime.Now;
@@ -45,6 +46,7 @@ namespace EventManager.Api.Controllers.SinhVien
 
         // GET: api/sinhvien/registrations/5?userId=3 - Xem thông tin đăng ký
         [HttpGet("{id}")]
+        [Permission("Xem thông tin đăng ký", "Xem trạng thái tham gia")]
         public async Task<IActionResult> GetRegistration(int id, int userId)
         {
             var p = await _context.Participants.FirstOrDefaultAsync(x => x.Id == id && x.UserId == userId);
@@ -64,6 +66,7 @@ namespace EventManager.Api.Controllers.SinhVien
 
         // POST: api/sinhvien/registrations - Đăng ký tham gia sự kiện
         [HttpPost]
+        [Permission("Đăng ký tham gia sự kiện")]
         public async Task<IActionResult> Register([FromBody] RegisterEventRequest request)
         {
             if (request == null)
@@ -154,6 +157,7 @@ namespace EventManager.Api.Controllers.SinhVien
 
         // PUT: api/sinhvien/registrations/5/cancel?userId=3 - Hủy đăng ký
         [HttpPut("{id}/cancel")]
+        [Permission("Hủy đăng ký sự kiện")]
         public async Task<IActionResult> Cancel(int id, int userId)
         {
             await using var transaction = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);

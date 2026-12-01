@@ -39,6 +39,7 @@ namespace EventManager.Api.Controllers.CanBo
 
         // GET: api/canbo/plans - Kế hoạch do cán bộ đang đăng nhập lập, kèm kết quả duyệt
         [HttpGet]
+        [Permission("Lập kế hoạch sự kiện", "Chỉnh sửa kế hoạch", "Gửi kế hoạch xét duyệt")]
         public async Task<IActionResult> GetMyPlans()
         {
             int me = AuthHelper.GetUserId(User);
@@ -79,6 +80,7 @@ namespace EventManager.Api.Controllers.CanBo
 
         // POST: api/canbo/plans - Gửi kế hoạch mới cho Admin duyệt
         [HttpPost]
+        [Permission("Lập kế hoạch sự kiện", "Gửi kế hoạch xét duyệt")]
         public async Task<IActionResult> Create([FromBody] PlanRequest request)
         {
             string? error = Validate(request);
@@ -93,6 +95,7 @@ namespace EventManager.Api.Controllers.CanBo
 
         // PUT: api/canbo/plans/5 - Sửa kế hoạch đang chờ duyệt / bị từ chối (gửi lại để duyệt)
         [HttpPut("{id:int}")]
+        [Permission("Chỉnh sửa kế hoạch")]
         public async Task<IActionResult> Update(int id, [FromBody] PlanRequest request)
         {
             var plan = await _context.Plans.FirstOrDefaultAsync(p => p.Id == id && p.CreatedById == AuthHelper.GetUserId(User));
@@ -103,15 +106,30 @@ namespace EventManager.Api.Controllers.CanBo
             string? error = Validate(request);
             if (error != null) return BadRequest(new { message = error });
 
-            Copy(request, plan);
-            plan.Status = Pending;
-            plan.ReviewNote = null;
-            await _context.SaveChangesAsync();
+            // Cập nhật có điều kiện trạng thái trong cùng 1 câu lệnh: nếu Admin vừa duyệt/từ chối
+            // thì không ghi đè (tránh kế hoạch đã duyệt bị đưa về "Chờ duyệt").
+            var data = new Plan();
+            Copy(request, data);
+            int updated = await _context.Plans
+                .Where(p => p.Id == id && (p.Status == Pending || p.Status == Rejected))
+                .ExecuteUpdateAsync(s => s
+                    .SetProperty(p => p.PlanName, data.PlanName)
+                    .SetProperty(p => p.Objective, data.Objective)
+                    .SetProperty(p => p.Description, data.Description)
+                    .SetProperty(p => p.Location, data.Location)
+                    .SetProperty(p => p.StartDate, data.StartDate)
+                    .SetProperty(p => p.EndDate, data.EndDate)
+                    .SetProperty(p => p.Budget, data.Budget)
+                    .SetProperty(p => p.Status, Pending)
+                    .SetProperty(p => p.ReviewNote, (string?)null));
+            if (updated == 0)
+                return Conflict(new { message = "Kế hoạch vừa được Admin xử lý, không thể sửa. Vui lòng tải lại." });
             return Ok(new { message = "Đã cập nhật và gửi lại kế hoạch cho Admin duyệt!" });
         }
 
         // DELETE: api/canbo/plans/5 - Rút kế hoạch chưa được duyệt
         [HttpDelete("{id:int}")]
+        [Permission("Chỉnh sửa kế hoạch")]
         public async Task<IActionResult> Delete(int id)
         {
             var plan = await _context.Plans.FirstOrDefaultAsync(p => p.Id == id && p.CreatedById == AuthHelper.GetUserId(User));
@@ -119,8 +137,11 @@ namespace EventManager.Api.Controllers.CanBo
             if (plan.Status != Pending && plan.Status != Rejected)
                 return Conflict(new { message = $"Kế hoạch đã \"{plan.Status}\", không thể xóa." });
 
-            _context.Plans.Remove(plan);
-            await _context.SaveChangesAsync();
+            int deleted = await _context.Plans
+                .Where(p => p.Id == id && (p.Status == Pending || p.Status == Rejected))
+                .ExecuteDeleteAsync();
+            if (deleted == 0)
+                return Conflict(new { message = "Kế hoạch vừa được Admin xử lý, không thể xóa. Vui lòng tải lại." });
             return Ok(new { message = "Đã xóa kế hoạch!" });
         }
     }

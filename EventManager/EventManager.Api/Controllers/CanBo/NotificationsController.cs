@@ -78,38 +78,11 @@ namespace EventManager.Api.Controllers.CanBo
 
             try
             {
-                // Tự động sinh mã NotificationCode nếu chưa có (TB001, TB002, ...)
-                string code = request.NotificationCode ?? string.Empty;
-                if (string.IsNullOrWhiteSpace(code))
-                {
-                    int maxNum = 0;
-                    var existingCodes = await _context.Notifications
-                        .Select(n => n.NotificationCode)
-                        .Where(c => c != null && c.StartsWith("TB"))
-                        .ToListAsync();
-
-                    foreach (var c in existingCodes)
-                    {
-                        if (c != null && c.Length > 2 && int.TryParse(c.Substring(2), out int num))
-                        {
-                            if (num > maxNum) maxNum = num;
-                        }
-                    }
-
-                    var maxId = await _context.Notifications.AnyAsync()
-                        ? await _context.Notifications.MaxAsync(n => n.Id)
-                        : 0;
-                    if (maxId > maxNum) maxNum = maxId;
-
-                    code = $"TB{(maxNum + 1):D3}";
-                }
-
                 var contentText = request.Content ?? string.Empty;
                 var messageText = string.IsNullOrWhiteSpace(contentText) ? request.Title : contentText;
 
                 var newNotification = new Notification
                 {
-                    NotificationCode = code,
                     Title = request.Title.Trim(),
                     Content = contentText,
                     Message = messageText,
@@ -120,10 +93,10 @@ namespace EventManager.Api.Controllers.CanBo
                     CreatedById = AuthHelper.GetUserId(User)
                 };
 
-                _context.Notifications.Add(newNotification);
-                await _context.SaveChangesAsync();
+                // Mã thông báo luôn do hệ thống sinh để tránh trùng
+                await NotificationRules.AddWithNewCodeAsync(_context, newNotification);
 
-                return Ok(new { message = "Tạo thông báo thành công!", notificationCode = code });
+                return Ok(new { message = "Tạo thông báo thành công!", notificationCode = newNotification.NotificationCode });
             }
             catch (Exception ex)
             {

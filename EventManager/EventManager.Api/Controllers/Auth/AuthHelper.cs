@@ -41,9 +41,37 @@ namespace EventManager.Api.Controllers.Auth
 
         internal static IQueryable<CongViec> ManagedTasks(AppDbContext context, ClaimsPrincipal user)
         {
+            // Xem được: công việc thuộc sự kiện mình phụ trách hoặc được phân công cho mình.
+            // Công việc chưa gắn sự kiện chỉ người được phân công (và Admin) thấy.
+            if (user.IsInRole(Admin)) return context.CongViecs;
+            int userId = GetUserId(user);
+            var events = ManagedEvents(context, user);
+            return context.CongViecs.Where(t => t.NhanSuId == userId ||
+                (t.SuKienId != null && events.Any(e => e.Id == t.SuKienId)));
+        }
+
+        /// <summary>Sửa/xóa/phân công lại: chỉ Admin hoặc cán bộ phụ trách sự kiện của công việc.</summary>
+        internal static IQueryable<CongViec> EditableTasks(AppDbContext context, ClaimsPrincipal user)
+        {
             if (user.IsInRole(Admin)) return context.CongViecs;
             var events = ManagedEvents(context, user);
-            return context.CongViecs.Where(t => t.SuKienId == null || events.Any(e => e.Id == t.SuKienId));
+            return context.CongViecs.Where(t => t.SuKienId != null && events.Any(e => e.Id == t.SuKienId));
+        }
+
+        /// <summary>Quyền chi tiết của tài khoản: null = chưa phân quyền riêng (dùng toàn bộ chức năng)</summary>
+        internal static async Task<List<string>?> GrantedPermissionsAsync(AppDbContext context, ClaimsPrincipal user)
+        {
+            int userId = GetUserId(user);
+            var granted = await context.AdminPermissions.AsNoTracking()
+                .Where(p => p.UserId == userId).Select(p => p.Permission).ToListAsync();
+            return granted.Count == 0 ? null : granted;
+        }
+
+        internal static async Task<bool> HasAnyPermissionAsync(AppDbContext context, ClaimsPrincipal user, params string[] anyOf)
+        {
+            if (user.IsInRole(Admin)) return true;
+            var granted = await GrantedPermissionsAsync(context, user);
+            return granted == null || anyOf.Any(granted.Contains);
         }
 
         public static bool IsStudent(string? role) => NormalizeRole(role) == SinhVien;

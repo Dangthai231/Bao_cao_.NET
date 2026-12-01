@@ -53,6 +53,7 @@ namespace EventManager.Api.Controllers.CanBo
         //    Lấy từ bảng Events + Participants dùng chung (cùng nguồn với Admin và Sinh viên)
         // =========================================================================
         [HttpGet("events")]
+        [Permission("Quản lý người tham gia", "Quản lý điểm danh", "Tra cứu kết quả điểm danh")]
         public async Task<IActionResult> GetEventsWithParticipantCounts()
         {
             var events = await AccessibleEvents().AsNoTracking()
@@ -82,6 +83,7 @@ namespace EventManager.Api.Controllers.CanBo
         // 2. GET: api/canbo/participants/by-event?suKienId=1&search=&diemDanh=
         // =========================================================================
         [HttpGet("by-event")]
+        [Permission("Quản lý người tham gia", "Quản lý điểm danh", "Tra cứu kết quả điểm danh")]
         public async Task<IActionResult> GetParticipantsByEvent(
             [FromQuery] long? suKienId,
             [FromQuery] string? search,
@@ -135,8 +137,13 @@ namespace EventManager.Api.Controllers.CanBo
         }
 
         // Ghi điểm danh vào bảng Participants -> Sinh viên thấy ngay ở "Sự kiện đã đăng ký"
-        private static string? ApplyAttendance(Models.Participant p, string? diemDanh)
+        private static string? ApplyAttendance(Models.Participant p, string? diemDanh, Models.Event? ev)
         {
+            // Điểm danh theo đúng sự kiện: không điểm danh sự kiện đã hủy hoặc chưa đến giờ (mở trước 30 phút)
+            if (ev == null || ev.Status == "Cancelled")
+                return "Sự kiện đã bị hủy, không thể điểm danh!";
+            if (diemDanh != NotYet && DateTime.Now < ev.StartDate.AddMinutes(-30))
+                return $"Sự kiện chưa diễn ra (bắt đầu {ev.StartDate:dd/MM/yyyy HH:mm}), chưa thể điểm danh!";
             if (p.ConfirmationStatus == Cancelled)
                 return "Sinh viên đã hủy đăng ký, không thể điểm danh!";
             if (diemDanh is not (Present or Absent or "Vắng mặt" or NotYet))
@@ -151,6 +158,7 @@ namespace EventManager.Api.Controllers.CanBo
         // 3. PUT: api/canbo/participants/attendance/{dangKyId} - Điểm danh 1 sinh viên
         // =========================================================================
         [HttpPut("attendance/{dangKyId}")]
+        [Permission("Quản lý điểm danh")]
         public async Task<IActionResult> UpdateAttendanceSingle(long dangKyId, [FromBody] UpdateAttendanceItemDto request)
         {
             await using var transaction = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
@@ -158,7 +166,7 @@ namespace EventManager.Api.Controllers.CanBo
             if (p == null)
                 return NotFound(new { message = "Không tìm thấy thông tin đăng ký!" });
 
-            string? error = ApplyAttendance(p, request.DiemDanh);
+            string? error = ApplyAttendance(p, request.DiemDanh, await _context.Events.FindAsync(p.EventId));
             if (error != null) return BadRequest(new { message = error });
 
             await _context.SaveChangesAsync();
@@ -170,6 +178,7 @@ namespace EventManager.Api.Controllers.CanBo
         // 4. PUT: api/canbo/participants/attendance/batch - Lưu điểm danh hàng loạt
         // =========================================================================
         [HttpPut("attendance/batch")]
+        [Permission("Quản lý điểm danh")]
         public async Task<IActionResult> UpdateAttendanceBatch([FromBody] List<UpdateAttendanceItemDto> requests)
         {
             if (requests == null || requests.Count == 0)
@@ -182,11 +191,13 @@ namespace EventManager.Api.Controllers.CanBo
                 return NotFound(new { message = "Có lượt đăng ký nằm ngoài phạm vi phụ trách." });
             if (ids.Count != requests.Count)
                 return BadRequest(new { message = "Danh sách có lượt đăng ký trùng." });
+            var eventIds = regs.Select(r => r.EventId).Distinct().ToList();
+            var events = await _context.Events.Where(e => eventIds.Contains(e.Id)).ToDictionaryAsync(e => e.Id);
             int updatedCount = 0;
             foreach (var req in requests)
             {
                 var p = regs.FirstOrDefault(x => x.Id == req.DangKyId);
-                string? error = ApplyAttendance(p!, req.DiemDanh);
+                string? error = ApplyAttendance(p!, req.DiemDanh, events.GetValueOrDefault(p!.EventId));
                 if (error != null) return BadRequest(new { message = error });
                 updatedCount++;
             }
@@ -199,6 +210,7 @@ namespace EventManager.Api.Controllers.CanBo
         // 5. LEGACY ENDPOINTS (Giữ lại để tương thích ngược)
         // =========================================================================
         [HttpGet]
+        [Permission("Quản lý người tham gia", "Quản lý điểm danh", "Tra cứu kết quả điểm danh")]
         public async Task<IActionResult> GetParticipants()
         {
             var participants = await AccessibleParticipants()
@@ -222,6 +234,7 @@ namespace EventManager.Api.Controllers.CanBo
         }
 
         [HttpPut("{code}/attendance")]
+        [Permission("Quản lý điểm danh")]
         public async Task<IActionResult> UpdateAttendance(string code, [FromBody] UpdateAttendanceLegacyRequest request)
         {
             if (string.IsNullOrWhiteSpace(code) || request == null)
@@ -248,7 +261,7 @@ namespace EventManager.Api.Controllers.CanBo
             if (status != Present && status != Absent && status != "Vắng mặt" && status != NotYet)
                 return BadRequest(new { message = "Trạng thái điểm danh không hợp lệ!" });
 
-            string? error = ApplyAttendance(p, status);
+            string? error = ApplyAttendance(p, status, await _context.Events.FindAsync(p.EventId));
             if (error != null) return BadRequest(new { message = error });
 
             await _context.SaveChangesAsync();

@@ -47,6 +47,9 @@ namespace EventManager.Api.Data
             modelBuilder.Entity<Plan>()
                 .HasOne<User>().WithMany().HasForeignKey(p => p.CreatedById).OnDelete(DeleteBehavior.SetNull);
             modelBuilder.Entity<Document>().Property(d => d.FileData).HasColumnType("longblob");
+            // Mã thông báo (TBxxx) không được trùng, kể cả khi nhiều người tạo cùng lúc
+            modelBuilder.Entity<Notification>().Property(n => n.NotificationCode).HasMaxLength(50);
+            modelBuilder.Entity<Notification>().HasIndex(n => n.NotificationCode).IsUnique();
             // Mỗi sinh viên chỉ đăng ký 1 lần cho 1 sự kiện
             modelBuilder.Entity<Participant>().HasIndex(p => new { p.EventId, p.UserId }).IsUnique();
             modelBuilder.Entity<Participant>()

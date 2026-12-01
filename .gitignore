@@ -10,3 +10,10 @@ appsettings.Development.json
 # Bí mật cục bộ (mật khẩu MySQL, JWT key) - KHÔNG đưa lên Git
 # ==========================================
 appsettings.Local.json
+
+# Công cụ / file tạm cục bộ
+.vscode/
+.idea/
+*.log
+.postman/
+TestResults/
