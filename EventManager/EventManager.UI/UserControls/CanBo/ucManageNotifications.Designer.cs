@@ -77,7 +77,6 @@ namespace EventManager.UI.UserControls.CanBo
             btnNew = new Button();
             btnDelete = new Button();
             btnUpdate = new Button();
-            btnSaveDraft = new Button();
             btnSend = new Button();
             pnlFormBody = new Panel();
             pnlReviewNote = new Panel();
@@ -218,7 +217,7 @@ namespace EventManager.UI.UserControls.CanBo
             pnlKpiDraft.Name = "pnlKpiDraft";
             lblKpiDraftTitle.Name = "lblKpiDraftTitle";
             lblKpiDraftValue.Name = "lblKpiDraftValue";
-            ConfigureKpiCard(pnlKpiDraft, lblKpiDraftTitle, lblKpiDraftValue, "Nháp / Từ chối", new Padding(4, 2, 0, 2));
+            ConfigureKpiCard(pnlKpiDraft, lblKpiDraftTitle, lblKpiDraftValue, "Từ chối / Đã gỡ", new Padding(4, 2, 0, 2));
 
             tlpKpi.Controls.Add(pnlKpiTotal, 0, 0);
             tlpKpi.Controls.Add(pnlKpiPublished, 1, 0);
@@ -313,7 +312,7 @@ namespace EventManager.UI.UserControls.CanBo
             btnTabMine = CreateTabButton("btnTabMine", "Của tôi (0)");
             btnTabPublished = CreateTabButton("btnTabPublished", "Đã đăng (0)");
             btnTabPending = CreateTabButton("btnTabPending", "Chờ duyệt (0)");
-            btnTabDraft = CreateTabButton("btnTabDraft", "Nháp / Từ chối (0)");
+            btnTabDraft = CreateTabButton("btnTabDraft", "Từ chối / Đã gỡ (0)");
             btnTabReceived = CreateTabButton("btnTabReceived", "Nhận được (0)");
 
             pnlTabIndicator.Name = "pnlTabIndicator";
@@ -501,15 +500,13 @@ namespace EventManager.UI.UserControls.CanBo
             }
 
             // Added in RightToLeft order so visual order left->right is:
-            // Soạn mới | Xóa | Cập nhật | Lưu nháp | Gửi thông báo
+            // Soạn mới | Rút | Cập nhật | Gửi thông báo
             SetupActionBtn(btnSend, "btnSend", "Gửi thông báo", 108, Color.FromArgb(37, 99, 235), Color.White);
-            SetupActionBtn(btnSaveDraft, "btnSaveDraft", "Lưu nháp", 78, Color.White, Color.FromArgb(51, 65, 85));
             SetupActionBtn(btnUpdate, "btnUpdate", "Cập nhật", 78, Color.White, Color.FromArgb(51, 65, 85));
-            SetupActionBtn(btnDelete, "btnDelete", "Xóa", 56, Color.FromArgb(220, 38, 38), Color.White);
+            SetupActionBtn(btnDelete, "btnDelete", "Rút", 56, Color.FromArgb(220, 38, 38), Color.White);
             SetupActionBtn(btnNew, "btnNew", "Soạn mới", 78, Color.White, Color.FromArgb(51, 65, 85));
 
             flpButtons.Controls.Add(btnSend);
-            flpButtons.Controls.Add(btnSaveDraft);
             flpButtons.Controls.Add(btnUpdate);
             flpButtons.Controls.Add(btnDelete);
             flpButtons.Controls.Add(btnNew);
@@ -598,12 +595,9 @@ namespace EventManager.UI.UserControls.CanBo
             cboTargetAudience.Font = new Font("Segoe UI", 9.5F);
             cboTargetAudience.Items.AddRange(new object[]
             {
-                "Tất cả người tham gia",
+                "Tất cả",
                 "Sinh viên",
-                "Cán bộ sự kiện",
-                "Ban tổ chức",
-                "Đại biểu",
-                "Khách mời"
+                "Cán bộ"
             });
             cboTargetAudience.SelectedIndex = 0;
             pnlAudienceCombo.Controls.Add(cboTargetAudience);
@@ -814,7 +808,6 @@ namespace EventManager.UI.UserControls.CanBo
         private Button btnNew;
         private Button btnDelete;
         private Button btnUpdate;
-        private Button btnSaveDraft;
         private Button btnSend;
         private Panel pnlFormBody;
         private Panel pnlReviewNote;

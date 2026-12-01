@@ -1,3 +1,4 @@
+using EventManager.Api.Controllers.SinhVien;
 using EventManager.Api.Data;
 using EventManager.Api.DTOs;
 using Microsoft.AspNetCore.Authorization;
@@ -36,8 +37,8 @@ namespace EventManager.Api.Controllers.Admin
             var report = new AdminReportDto
             {
                 Registered = participants.Count,
-                Attended = participants.Count(p => p.Attended || p.AttendanceStatus == "Có mặt" || p.AttendanceStatus == "Đã điểm danh"),
-                Absent = participants.Count(p => p.AttendanceStatus == "Vắng mặt" || p.AttendanceStatus == "Vắng"),
+                Attended = participants.Count(p => SinhVienHelper.GetAttendanceStatus(p) == SinhVienHelper.AttendancePresent),
+                Absent = participants.Count(p => SinhVienHelper.GetAttendanceStatus(p) == SinhVienHelper.AttendanceAbsent),
                 AverageRating = ratings.Count == 0 ? 0 : Math.Round(ratings.Average(), 1)
             };
 

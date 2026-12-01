@@ -12,7 +12,6 @@ namespace EventManager.Api.Controllers.Admin
 {
     /// <summary>
     /// Use case "Quản lý thông báo": tạo, cập nhật, duyệt, đăng, gỡ và tra cứu thông báo.
-    /// Luồng trạng thái: Chờ duyệt (hoặc "Đã gửi" từ Cán bộ) → Đã duyệt / Từ chối → Đã đăng → Đã gỡ
     /// </summary>
     [Route("api/admin/notifications")]
     [ApiController]
@@ -32,20 +31,18 @@ namespace EventManager.Api.Controllers.Admin
             var query = _context.Notifications.AsNoTracking().AsQueryable();
             if (!string.IsNullOrWhiteSpace(q))
                 query = query.Where(n => (n.Title != null && n.Title.Contains(q)) || (n.NotificationCode != null && n.NotificationCode.Contains(q)));
-            if (!string.IsNullOrWhiteSpace(status))
-                query = query.Where(n => n.Status == status);
 
             var list = await query.OrderByDescending(n => n.SendDate).ToListAsync();
             var names = await _context.Users.AsNoTracking().ToDictionaryAsync(u => u.Id, u => u.FullName ?? u.Username);
 
-            var result = list.Select(n => new AdminNotificationDto
+            var result = list.Where(n => string.IsNullOrWhiteSpace(status) || NotificationRules.DisplayStatus(n.Status) == status).Select(n => new AdminNotificationDto
             {
                 Id = n.Id,
                 NotificationCode = string.IsNullOrWhiteSpace(n.NotificationCode) ? $"TB{n.Id:D3}" : n.NotificationCode,
                 Title = string.IsNullOrWhiteSpace(n.Title) ? n.Message : n.Title,
                 Content = n.Content,
-                TargetAudience = n.TargetAudience,
-                Status = n.Status,
+                TargetAudience = NotificationRules.Audience(n.TargetAudience),
+                Status = NotificationRules.DisplayStatus(n.Status),
                 SendDate = n.SendDate,
                 CreatorName = names.ContainsKey(n.CreatedById) ? names[n.CreatedById] : null,
                 ReviewNote = n.ReviewNote
@@ -53,7 +50,7 @@ namespace EventManager.Api.Controllers.Admin
             return Ok(result);
         }
 
-        // POST: api/admin/notifications - Tạo thông báo (trạng thái Chờ duyệt)
+        // POST: api/admin/notifications - Tạo thông báo và đăng ngay
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] AdminNotificationRequest request)
         {
@@ -63,7 +60,7 @@ namespace EventManager.Api.Controllers.Admin
             var notification = new Notification
             {
                 NotificationCode = await NextCodeAsync(),
-                Status = AdminHelper.StatusPending,
+                Status = AdminHelper.NotifPublished,
                 CreatedById = CurrentUserId,
                 SendDate = DateTime.Now,
                 SentAt = DateTime.Now
@@ -75,21 +72,19 @@ namespace EventManager.Api.Controllers.Admin
             return Success($"Tạo thông báo {notification.NotificationCode} thành công!");
         }
 
-        // PUT: api/admin/notifications/5 - Cập nhật thông báo (sau khi sửa phải duyệt lại)
+        // PUT: api/admin/notifications/5 - Cập nhật thông báo
         [HttpPut("{id:int}")]
         public async Task<IActionResult> Update(int id, [FromBody] AdminNotificationRequest request)
         {
             await using var transaction = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
             var notification = await _context.Notifications.FindAsync(id);
             if (notification == null) return Missing();
-            if (notification.Status == AdminHelper.NotifPublished || notification.Status == AdminHelper.NotifRemoved)
+            if (NotificationRules.DisplayStatus(notification.Status) == AdminHelper.NotifRemoved)
                 return WrongState(notification.Status);
             if (string.IsNullOrWhiteSpace(request.Title) || string.IsNullOrWhiteSpace(request.Content))
                 return Invalid("Vui lòng nhập tiêu đề và nội dung thông báo.");
 
             Apply(notification, request);
-            notification.Status = AdminHelper.StatusPending;
-            notification.ReviewNote = null;
 
             await _context.SaveChangesAsync();
             await transaction.CommitAsync();
@@ -103,35 +98,22 @@ namespace EventManager.Api.Controllers.Admin
             await using var transaction = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
             var notification = await _context.Notifications.FindAsync(id);
             if (notification == null) return Missing();
-            if (!AdminHelper.PendingNotificationStatuses.Contains(notification.Status ?? ""))
+            if (NotificationRules.DisplayStatus(notification.Status) != AdminHelper.StatusPending)
                 return WrongState(notification.Status);
             if (!request.Approved && string.IsNullOrWhiteSpace(request.Reason))
                 return Invalid("Vui lòng nhập lý do từ chối.");
 
-            notification.Status = AdminHelper.ReviewStatus(request.Approved);
-            notification.ReviewNote = request.Reason;
+            notification.Status = request.Approved ? AdminHelper.NotifPublished : AdminHelper.StatusRejected;
+            notification.ReviewNote = request.Approved ? null : request.Reason?.Trim();
+            if (request.Approved)
+            {
+                notification.SendDate = DateTime.Now;
+                notification.SentAt = notification.SendDate;
+            }
 
             await _context.SaveChangesAsync();
             await transaction.CommitAsync();
-            return Success(request.Approved ? "Đã duyệt thông báo." : "Đã từ chối thông báo.");
-        }
-
-        // PUT: api/admin/notifications/5/publish - Đăng thông báo đã duyệt
-        [HttpPut("{id:int}/publish")]
-        public async Task<IActionResult> Publish(int id)
-        {
-            await using var transaction = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
-            var notification = await _context.Notifications.FindAsync(id);
-            if (notification == null) return Missing();
-            if (notification.Status != AdminHelper.StatusApproved) return WrongState(notification.Status);
-
-            notification.Status = AdminHelper.NotifPublished;
-            notification.SendDate = DateTime.Now;
-            notification.SentAt = DateTime.Now;
-
-            await _context.SaveChangesAsync();
-            await transaction.CommitAsync();
-            return Success("Đăng thông báo thành công!");
+            return Success(request.Approved ? "Đã đăng thông báo." : "Đã từ chối thông báo.");
         }
 
         // PUT: api/admin/notifications/5/withdraw - Gỡ thông báo đã đăng
@@ -154,7 +136,7 @@ namespace EventManager.Api.Controllers.Admin
             notification.Title = request.Title.Trim();
             notification.Content = request.Content.Trim();
             notification.Message = notification.Content;
-            notification.TargetAudience = string.IsNullOrWhiteSpace(request.TargetAudience) ? "Tất cả người tham gia" : request.TargetAudience;
+            notification.TargetAudience = NotificationRules.Audience(request.TargetAudience);
         }
 
         /// <summary>Sinh mã TBxxx tiếp theo, cùng cách đánh mã với phân hệ Cán bộ</summary>
