@@ -52,4 +52,21 @@ namespace EventManager.UI.Models
         public Dictionary<string, int> EventsByMonth { get; set; } = new();
         public Dictionary<string, int> ParticipantsByMonth { get; set; } = new();
     }
+
+    /// <summary>Kế hoạch sự kiện do Cán bộ lập, gửi Admin duyệt (api/canbo/plans)</summary>
+    public class CanBoPlanDto
+    {
+        public int Id { get; set; }
+        public string PlanName { get; set; } = string.Empty;
+        public string Objective { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
+        public string Location { get; set; } = string.Empty;
+        public DateTime StartDate { get; set; } = DateTime.Today;
+        public DateTime EndDate { get; set; } = DateTime.Today;
+        public decimal Budget { get; set; }
+        public string Status { get; set; } = string.Empty;
+        public string ReviewNote { get; set; }
+        public int? EventId { get; set; }
+        public string EventTitle { get; set; } = string.Empty;
+    }
 }

@@ -1,3 +1,5 @@
+using EventManager.Api.Controllers.Auth;
+using Microsoft.AspNetCore.Authorization;
 using EventManager.Api.Data;
 using EventManager.Api.DTOs.SinhVien;
 using Microsoft.AspNetCore.Mvc;
@@ -12,8 +14,9 @@ namespace EventManager.Api.Controllers.SinhVien
     /// Use case "Quản lý thông tin cá nhân": xem và cập nhật thông tin
     /// </summary>
     [Route("api/sinhvien/profile")]
+    [Authorize(Roles = AuthHelper.SinhVien)]
     [ApiController]
-    public class ProfileController : ControllerBase
+    public class ProfileController : SinhVienControllerBase
     {
         private readonly AppDbContext _context;
 

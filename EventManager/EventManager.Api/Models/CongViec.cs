@@ -20,6 +20,7 @@ namespace EventManager.Api.Models
         [Column("mo_ta")]
         public string? MoTa { get; set; }
 
+        /// <summary>Id sự kiện trong bảng Events (đã thống nhất, không dùng bảng su_kien cũ nữa).</summary>
         [Column("su_kien_id")]
         public long? SuKienId { get; set; }
 
@@ -28,6 +29,10 @@ namespace EventManager.Api.Models
 
         [Column("nhan_su")]
         public string? NhanSu { get; set; }
+
+        /// <summary>Id tài khoản cán bộ được phân công (bảng Users). NhanSu giữ tên để hiển thị.</summary>
+        [Column("nhan_su_id")]
+        public int? NhanSuId { get; set; }
 
         [Column("muc_do_uu_tien")]
         public string? MucDoUuTien { get; set; } // "Cao", "Trung bình", "Thấp"

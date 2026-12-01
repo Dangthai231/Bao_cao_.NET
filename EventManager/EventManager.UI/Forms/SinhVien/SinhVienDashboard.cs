@@ -22,6 +22,7 @@ namespace EventManager.UI.Forms.SinhVien
             // Icon menu giống sidebar Admin (font Segoe MDL2 Assets)
             SinhVienTheme.SetMenuIcon(btnEvents, "");          // Tìm kiếm
             SinhVienTheme.SetMenuIcon(btnMyRegistrations, ""); // Lịch
+            SinhVienTheme.SetMenuIcon(btnNotifications, "");  // Chuông
             SinhVienTheme.SetMenuIcon(btnProfile, "");         // Người dùng
 
             txtQuickSearch.KeyDown += txtQuickSearch_KeyDown;
@@ -53,6 +54,11 @@ namespace EventManager.UI.Forms.SinhVien
         private void btnMyRegistrations_Click(object sender, EventArgs e)
         {
             ShowPage(btnMyRegistrations, new ucSuKienCuaToi(_session));
+        }
+
+        private void btnNotifications_Click(object sender, EventArgs e)
+        {
+            ShowPage(btnNotifications, new ucThongBao());
         }
 
         private void btnProfile_Click(object sender, EventArgs e)

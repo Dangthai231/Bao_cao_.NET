@@ -1,3 +1,5 @@
+using EventManager.Api.Controllers.Auth;
+using Microsoft.AspNetCore.Authorization;
 using EventManager.Api.Data;
 using EventManager.Api.DTOs.SinhVien;
 using EventManager.Api.Models;
@@ -13,8 +15,9 @@ namespace EventManager.Api.Controllers.SinhVien
     /// Use case "Đánh giá và phản hồi sự kiện"
     /// </summary>
     [Route("api/sinhvien/feedbacks")]
+    [Authorize(Roles = AuthHelper.SinhVien)]
     [ApiController]
-    public class FeedbacksController : ControllerBase
+    public class FeedbacksController : SinhVienControllerBase
     {
         private readonly AppDbContext _context;
 

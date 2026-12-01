@@ -1,3 +1,5 @@
+using EventManager.Api.Controllers.Auth;
+using Microsoft.AspNetCore.Authorization;
 using EventManager.Api.Data;
 using EventManager.Api.DTOs;
 using EventManager.Api.Models;
@@ -10,6 +12,7 @@ using System.Threading.Tasks;
 namespace EventManager.Api.Controllers.CanBo
 {
     [Route("api/canbo/tasks")]
+    [Authorize(Roles = AuthHelper.CanBo + "," + AuthHelper.Admin)]
     [ApiController]
     public class TasksController : ControllerBase
     {
@@ -96,56 +99,59 @@ namespace EventManager.Api.Controllers.CanBo
         [HttpGet("events")]
         public async Task<IActionResult> GetEvents()
         {
-            // Lấy từ bảng su_kien nếu có, nếu rỗng thì lấy từ events
-            var suKiens = await _context.SuKiens
-                .Select(s => new TaskEventOptionDto
+            // Lấy từ bảng Events dùng chung (cùng danh sách sự kiện với Admin và Sinh viên).
+            // Sự kiện Admin đã phân công cho cán bộ đang đăng nhập được đưa lên đầu và ghi chú "(bạn phụ trách)".
+            int me = AuthHelper.GetUserId(User);
+            var events = await _context.Events.AsNoTracking()
+                .Where(e => e.Status != "Cancelled")
+                .OrderByDescending(e => e.ManagerId == me)
+                .ThenByDescending(e => e.StartDate)
+                .Select(e => new TaskEventOptionDto
                 {
-                    Id = s.Id,
-                    TenSuKien = s.TenSuKien ?? $"Sự kiện #{s.Id}"
+                    Id = e.Id,
+                    TenSuKien = e.ManagerId == me ? e.Title + " (bạn phụ trách)" : e.Title
                 })
                 .ToListAsync();
-
-            if (suKiens.Count == 0)
-            {
-                suKiens = await _context.Events
-                    .Select(e => new TaskEventOptionDto
-                    {
-                        Id = e.Id,
-                        TenSuKien = e.Title
-                    })
-                    .ToListAsync();
-            }
-
-            return Ok(suKiens);
+            return Ok(events);
         }
 
         // --- 4. LẤY DANH SÁCH CÁN BỘ / NHÂN SỰ CHO DROPDOWN PHÂN CÔNG ---
         [HttpGet("users")]
         public async Task<IActionResult> GetUsers()
         {
-            var taiKhoans = await _context.TaiKhoans
-                .Where(t => t.VaiTro == "CAN_BO" || t.VaiTro == "ADMIN" || t.VaiTro == "CanBo")
-                .Select(t => new TaskUserOptionDto
+            // Cán bộ đang hoạt động trong bảng Users (Admin tạo / khóa tài khoản là danh sách đổi theo)
+            var users = await _context.Users.AsNoTracking()
+                .Where(u => u.IsActive && (u.Role == AuthHelper.CanBo || u.Role == AuthHelper.Admin))
+                .OrderBy(u => u.FullName)
+                .Select(u => new TaskUserOptionDto
                 {
-                    DisplayText = $"{t.HoTen} ({t.TenDangNhap})",
-                    Username = t.TenDangNhap ?? "",
-                    FullName = t.HoTen ?? ""
+                    DisplayText = $"{u.FullName} ({u.Username})",
+                    Username = u.Username,
+                    FullName = u.FullName ?? u.Username
                 })
                 .ToListAsync();
+            return Ok(users);
+        }
 
-            if (taiKhoans.Count == 0)
-            {
-                taiKhoans = await _context.Users
-                    .Select(u => new TaskUserOptionDto
-                    {
-                        DisplayText = $"{u.FullName} ({u.Username})",
-                        Username = u.Username,
-                        FullName = u.FullName
-                    })
-                    .ToListAsync();
-            }
+        // Tìm tài khoản được phân công từ chuỗi "Họ tên (username)" hoặc username
+        private async Task<Models.User?> FindStaffAsync(string? nhanSu)
+        {
+            if (string.IsNullOrWhiteSpace(nhanSu)) return null;
+            string text = nhanSu.Trim();
+            string username = text;
+            int open = text.LastIndexOf('('), close = text.LastIndexOf(')');
+            if (open >= 0 && close > open) username = text.Substring(open + 1, close - open - 1).Trim();
+            return await _context.Users.FirstOrDefaultAsync(u => u.Username == username || u.FullName == text);
+        }
 
-            return Ok(taiKhoans);
+        // Giữ tiến độ và trạng thái luôn khớp nhau
+        private static void NormalizeProgress(CongViec t)
+        {
+            t.TienDo = Math.Clamp(t.TienDo, 0, 100);
+            if (t.TrangThai == "Hoàn thành") t.TienDo = 100;
+            else if (t.TienDo == 100) t.TrangThai = "Hoàn thành";
+            else if (t.TienDo > 0 && (string.IsNullOrWhiteSpace(t.TrangThai) || t.TrangThai == "Chưa bắt đầu")) t.TrangThai = "Đang thực hiện";
+            else if (string.IsNullOrWhiteSpace(t.TrangThai)) t.TrangThai = "Chưa bắt đầu";
         }
 
         // --- 5. LẤY CHI TIẾT 1 CÔNG VIỆC ---
@@ -199,11 +205,13 @@ namespace EventManager.Api.Controllers.CanBo
 
             // Lấy tên sự kiện nếu chưa có
             string? tenSuKien = request.TenSuKien;
-            if (string.IsNullOrWhiteSpace(tenSuKien) && request.SuKienId.HasValue)
+            if (request.SuKienId.HasValue)
             {
-                var sk = await _context.SuKiens.FindAsync(request.SuKienId.Value);
-                if (sk != null) tenSuKien = sk.TenSuKien;
+                var ev = await _context.Events.FindAsync((int)request.SuKienId.Value);
+                if (ev == null) return BadRequest(new { message = "Sự kiện không tồn tại!" });
+                tenSuKien = ev.Title;
             }
+            var staff = await FindStaffAsync(request.NhanSu);
 
             var congViec = new CongViec
             {
@@ -213,16 +221,14 @@ namespace EventManager.Api.Controllers.CanBo
                 SuKienId = request.SuKienId,
                 TenSuKien = tenSuKien,
                 NhanSu = request.NhanSu?.Trim(),
+                NhanSuId = staff?.Id,
                 MucDoUuTien = string.IsNullOrWhiteSpace(request.MucDoUuTien) ? "Trung bình" : request.MucDoUuTien,
                 HanChot = request.HanChot,
                 TienDo = Math.Clamp(request.TienDo, 0, 100),
                 TrangThai = string.IsNullOrWhiteSpace(request.TrangThai) ? "Chưa bắt đầu" : request.TrangThai,
                 NgayTao = DateTime.Now
             };
-
-            // Nếu tiến độ 100% thì tự đổi trạng thái thành Hoàn thành
-            if (congViec.TienDo == 100)
-                congViec.TrangThai = "Hoàn thành";
+            NormalizeProgress(congViec);
 
             _context.CongViecs.Add(congViec);
             await _context.SaveChangesAsync();
@@ -238,27 +244,28 @@ namespace EventManager.Api.Controllers.CanBo
             if (task == null)
                 return NotFound(new { message = "Không tìm thấy công việc để cập nhật!" });
 
+            if (string.IsNullOrWhiteSpace(request.TenCongViec))
+                return BadRequest(new { message = "Tên công việc không được để trống!" });
+
             task.TenCongViec = request.TenCongViec.Trim();
             task.MoTa = request.MoTa?.Trim();
             task.SuKienId = request.SuKienId;
 
-            string? tenSuKien = request.TenSuKien;
-            if (string.IsNullOrWhiteSpace(tenSuKien) && request.SuKienId.HasValue)
+            if (request.SuKienId.HasValue)
             {
-                var sk = await _context.SuKiens.FindAsync(request.SuKienId.Value);
-                if (sk != null) tenSuKien = sk.TenSuKien;
+                var ev = await _context.Events.FindAsync((int)request.SuKienId.Value);
+                if (ev == null) return BadRequest(new { message = "Sự kiện không tồn tại!" });
+                task.TenSuKien = ev.Title;
             }
-            if (!string.IsNullOrWhiteSpace(tenSuKien))
-                task.TenSuKien = tenSuKien;
+            else task.TenSuKien = null;
 
             task.NhanSu = request.NhanSu?.Trim();
+            task.NhanSuId = (await FindStaffAsync(request.NhanSu))?.Id;
             task.MucDoUuTien = string.IsNullOrWhiteSpace(request.MucDoUuTien) ? "Trung bình" : request.MucDoUuTien;
             task.HanChot = request.HanChot;
             task.TienDo = Math.Clamp(request.TienDo, 0, 100);
             task.TrangThai = request.TrangThai;
-
-            if (task.TienDo == 100 && task.TrangThai != "Hoàn thành")
-                task.TrangThai = "Hoàn thành";
+            NormalizeProgress(task);
 
             await _context.SaveChangesAsync();
 
@@ -273,7 +280,12 @@ namespace EventManager.Api.Controllers.CanBo
             if (task == null)
                 return NotFound(new { message = "Không tìm thấy công việc!" });
 
+            var staff = await FindStaffAsync(request.NhanSu);
+            if (!string.IsNullOrWhiteSpace(request.NhanSu) && (staff == null || !staff.IsActive))
+                return BadRequest(new { message = "Nhân sự không tồn tại hoặc đã bị khóa!" });
+
             task.NhanSu = request.NhanSu?.Trim();
+            task.NhanSuId = staff?.Id;
             await _context.SaveChangesAsync();
 
             return Ok(new { message = "Phân công nhân sự thành công!" });
