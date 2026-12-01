@@ -182,6 +182,7 @@ namespace EventManager.UI.UserControls.SinhVien
             grpInfo.Controls.Add(tlpInfo);
             grpInfo.Controls.Add(pnlInfoHeader);
             grpInfo.Dock = DockStyle.Fill;
+            grpInfo.AutoScroll = true;
             grpInfo.Margin = new Padding(0, 0, 10, 0);
             grpInfo.Name = "grpInfo";
             grpInfo.Padding = new Padding(14);
@@ -207,7 +208,9 @@ namespace EventManager.UI.UserControls.SinhVien
             tlpInfo.Controls.Add(txtEmail, 1, 5);
             tlpInfo.Controls.Add(lblPhone, 0, 6);
             tlpInfo.Controls.Add(txtPhone, 0, 7);
-            tlpInfo.Dock = DockStyle.Fill;
+            tlpInfo.Dock = DockStyle.Top;
+            tlpInfo.AutoSize = true;
+            tlpInfo.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             tlpInfo.Name = "tlpInfo";
             tlpInfo.Padding = new Padding(0, 4, 0, 0);
             tlpInfo.RowCount = 9;

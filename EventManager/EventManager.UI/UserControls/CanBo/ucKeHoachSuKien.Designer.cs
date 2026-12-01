@@ -121,6 +121,7 @@ namespace EventManager.UI.UserControls.CanBo
             pnlForm.Controls.Add(tlpForm);
             pnlForm.Controls.Add(lblFormTitle);
             pnlForm.Dock = DockStyle.Fill;
+            pnlForm.AutoScroll = true;
             pnlForm.Margin = new Padding(0, 0, 10, 0);
             pnlForm.Name = "pnlForm";
             pnlForm.Padding = new Padding(14);
@@ -146,7 +147,9 @@ namespace EventManager.UI.UserControls.CanBo
             tlpForm.Controls.Add(lblDescription, 0, 10);
             tlpForm.Controls.Add(txtDescription, 0, 11);
             tlpForm.Controls.Add(pnlFormButtons, 0, 12);
-            tlpForm.Dock = DockStyle.Fill;
+            tlpForm.Dock = DockStyle.Top;
+            tlpForm.AutoSize = true;
+            tlpForm.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             tlpForm.Name = "tlpForm";
             tlpForm.RowCount = 13;
             tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 24F));
