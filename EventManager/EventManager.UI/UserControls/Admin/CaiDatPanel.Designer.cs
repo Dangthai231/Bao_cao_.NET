@@ -1,110 +1,145 @@
-using System;
-using System.Drawing;
+﻿using System.Drawing;
 using System.Windows.Forms;
 
 namespace EventManager.UI.UserControls.Admin
 {
+#nullable enable
     partial class CaiDatPanel
     {
         private void InitializeComponent()
         {
-            lblTieuDe = new Label();
-            lblMatKhauCu = new Label();
-            lblMatKhauMoi = new Label();
-            lblNhapLai = new Label();
-            lblGhiChu = new Label();
-            txtMatKhauCu = new TextBox();
-            txtMatKhauMoi = new TextBox();
-            txtNhapLai = new TextBox();
-            btnDoiMatKhau = new Button();
             SuspendLayout();
-            lblTieuDe.Name = "lblTieuDe";
-            lblMatKhauCu.Name = "lblMatKhauCu";
-            lblMatKhauMoi.Name = "lblMatKhauMoi";
-            lblNhapLai.Name = "lblNhapLai";
-            lblGhiChu.Name = "lblGhiChu";
-            txtMatKhauCu.Name = "txtMatKhauCu";
-            txtMatKhauMoi.Name = "txtMatKhauMoi";
-            txtNhapLai.Name = "txtNhapLai";
-            btnDoiMatKhau.Name = "btnDoiMatKhau";
-            BackColor = Color.FromArgb(242, 246, 250);
-            Font = new Font("Segoe UI", 10F);
-            Size=new Size(900,600);
-            lblTieuDe.Text="Cài đặt - Đổi mật khẩu";
-            lblTieuDe.Font = new Font("Segoe UI", 23F, FontStyle.Bold);
-            lblTieuDe.Location=new Point(24,24);
-            lblTieuDe.AutoSize=true;
-            lblMatKhauCu.Text="Mật khẩu hiện tại";
-            lblMatKhauCu.Location = new Point(24, 80);
-            lblMatKhauCu.AutoSize=true;
-            txtMatKhauCu.Location = new Point(24, 104);
-            txtMatKhauCu.Width = 340;
-            txtMatKhauCu.UseSystemPasswordChar=true;
-            lblMatKhauMoi.Text="Mật khẩu mới";
-            lblMatKhauMoi.Location = new Point(24, 144);
-            lblMatKhauMoi.AutoSize=true;
-            txtMatKhauMoi.Location = new Point(24, 168);
-            txtMatKhauMoi.Width = 340;
-            txtMatKhauMoi.UseSystemPasswordChar=true;
-            lblNhapLai.Text="Nhập lại mật khẩu";
-            lblNhapLai.Location = new Point(24, 208);
-            lblNhapLai.AutoSize=true;
-            txtNhapLai.Location = new Point(24, 232);
-            txtNhapLai.Width = 340;
-            txtNhapLai.UseSystemPasswordChar=true;
-            btnDoiMatKhau.Text="Lưu mật khẩu";
-            btnDoiMatKhau.Location = new Point(24, 270);
-            btnDoiMatKhau.Size=new Size(150,36);
-            lblGhiChu.Text="Thông tin hệ thống\r\nHệ thống quản lý sự kiện - BCH LCĐ CNS\r\nTrường Đại học Điện lực\r\n.NET 10 / MySQL";
-            lblGhiChu.Location = new Point(24, 334);
-            lblGhiChu.AutoSize=true;
-            Controls.Add(lblTieuDe);
-            Controls.Add(lblMatKhauCu);
-            Controls.Add(lblMatKhauMoi);
-            Controls.Add(lblNhapLai);
-            Controls.Add(txtMatKhauCu);
-            Controls.Add(txtMatKhauMoi);
-            Controls.Add(txtNhapLai);
-            Controls.Add(btnDoiMatKhau);
-            Controls.Add(lblGhiChu);
-            AutoScaleDimensions = new SizeF(7F, 17F);
-            AutoScaleMode = AutoScaleMode.Font;
-            ForeColor = Color.FromArgb(28, 46, 70);
-            btnDoiMatKhau.FlatStyle = FlatStyle.Flat;
-            btnDoiMatKhau.FlatAppearance.BorderSize = 0;
-            btnDoiMatKhau.FlatAppearance.BorderColor = Color.FromArgb(219, 228, 239);
-            btnDoiMatKhau.FlatAppearance.MouseOverBackColor = Color.FromArgb(43, 75, 119);
-            btnDoiMatKhau.BackColor = Color.FromArgb(20, 40, 72);
-            btnDoiMatKhau.ForeColor = Color.White;
-            btnDoiMatKhau.UseVisualStyleBackColor = false;
-            btnDoiMatKhau.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            btnDoiMatKhau.Cursor = Cursors.Hand;
-            txtMatKhauCu.ForeColor = Color.FromArgb(28, 46, 70);
-            txtMatKhauCu.BackColor = Color.White;
-            txtMatKhauCu.BorderStyle = BorderStyle.FixedSingle;
-            txtMatKhauMoi.ForeColor = Color.FromArgb(28, 46, 70);
-            txtMatKhauMoi.BackColor = Color.White;
-            txtMatKhauMoi.BorderStyle = BorderStyle.FixedSingle;
-            txtNhapLai.ForeColor = Color.FromArgb(28, 46, 70);
-            txtNhapLai.BackColor = Color.White;
-            txtNhapLai.BorderStyle = BorderStyle.FixedSingle;
-            lblMatKhauCu.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            lblMatKhauMoi.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            lblNhapLai.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            lblGhiChu.ForeColor = Color.FromArgb(75, 94, 119);
+            BackColor = Color.FromArgb(243, 246, 249);
+            ForeColor = Color.FromArgb(12, 42, 77);
+            Font = new Font("Segoe UI", 11F);
+            AutoScaleDimensions = new SizeF(96F, 96F);
+            AutoScaleMode = AutoScaleMode.Dpi;
+            AutoScroll = true;
             Name = "CaiDatPanel";
-            ResumeLayout(false);
-            PerformLayout();
+            Size = new Size(1177, 611);
+
+            var content = new Panel
+            {
+                Dock = DockStyle.Top,
+                Size = new Size(1177, 611),
+                Padding = new Padding(26, 137, 11, 15)
+            };
+            Controls.Add(content);
+            var cards = new TableLayoutPanel
+            {
+                ColumnCount = 3,
+                RowCount = 1,
+                Dock = DockStyle.Fill,
+                Margin = Padding.Empty
+            };
+            cards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 51.11F));
+            cards.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 15));
+            cards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 48.89F));
+            cards.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+
+            var passwordCard = CreateCard(575);
+            var systemCard = CreateCard(550);
+            cards.Controls.Add(passwordCard, 0, 0);
+            cards.Controls.Add(systemCard, 2, 0);
+            content.Controls.Add(cards);
+
+            AddLabel(content, "Cài đặt", 26, 44, new Font("Segoe UI", 22F, FontStyle.Bold));
+            AddLabel(content, "Bảo mật tài khoản và thông tin hệ thống", 26, 97)
+                .ForeColor = Color.FromArgb(75, 116, 160);
+
+            var headingFont = new Font("Segoe UI", 17F, FontStyle.Bold);
+            AddLabel(passwordCard, "Đổi mật khẩu", 25, 27, headingFont);
+            AddLabel(passwordCard, "Mật khẩu có ít nhất 6 ký tự", 25, 70);
+            txtMatKhauCu = AddPasswordField(passwordCard, "Mật khẩu hiện tại", 102, 137, 0);
+            txtMatKhauMoi = AddPasswordField(passwordCard, "Mật khẩu mới", 190, 224, 1);
+            txtNhapLai = AddPasswordField(passwordCard, "Nhập lại mật khẩu mới", 278, 312, 2);
+
+            btnDoiMatKhau = new Button
+            {
+                Text = "Cập nhật mật khẩu",
+                Location = new Point(passwordCard.ClientSize.Width - 197, 397),
+                Size = new Size(172, 37),
+                Anchor = AnchorStyles.Top | AnchorStyles.Right,
+                FlatStyle = FlatStyle.Flat,
+                BackColor = Color.FromArgb(21, 96, 185),
+                ForeColor = Color.White,
+                UseVisualStyleBackColor = false,
+                Cursor = Cursors.Hand,
+                TabIndex = 3
+            };
+            btnDoiMatKhau.FlatAppearance.BorderSize = 0;
+            passwordCard.Controls.Add(btnDoiMatKhau);
+
+            AddLabel(systemCard, "Thông tin hệ thống", 25, 39, headingFont);
+            AddLabel(systemCard, "Tài khoản đăng nhập", 25, 107);
+            lblTaiKhoan = AddLabel(systemCard, "", 25, 167, new Font("Segoe UI", 11F, FontStyle.Bold));
+            AddLabel(systemCard, "Vai trò: Quản trị viên", 25, 226);
+            AddLabel(systemCard, "Máy chủ API", 25, 285);
+            lblMayChu = AddLabel(systemCard, "", 25, 344);
+            AddLabel(systemCard, "BCH Liên chi đoàn CNS – ĐH Điện lực", 25, 402);
+
+            ResumeLayout(true);
         }
 
-        private Label lblTieuDe;
-        private Label lblMatKhauCu;
-        private Label lblMatKhauMoi;
-        private Label lblNhapLai;
-        private Label lblGhiChu;
-        private TextBox txtMatKhauCu;
-        private TextBox txtMatKhauMoi;
-        private TextBox txtNhapLai;
-        private Button btnDoiMatKhau;
+        private static Panel CreateCard(int width) => new Panel
+        {
+            Size = new Size(width, 459),
+            Dock = DockStyle.Fill,
+            Margin = Padding.Empty,
+            BackColor = Color.White
+        };
+
+        private static Label AddLabel(Control parent, string text, int x, int y, Font? font = null)
+        {
+            var label = new Label
+            {
+                Text = text,
+                AutoSize = true,
+                Location = new Point(x, y),
+                Margin = Padding.Empty
+            };
+            if (font != null)
+                label.Font = font;
+
+            parent.Controls.Add(label);
+            label.BringToFront();
+            return label;
+        }
+
+        private static TextBox AddPasswordField(Panel card, string caption, int labelTop, int fieldTop, int tabIndex)
+        {
+            AddLabel(card, caption, 25, labelTop);
+            var border = new Panel
+            {
+                BackColor = Color.White,
+                Location = new Point(25, fieldTop),
+                Size = new Size(card.ClientSize.Width - 50, 40),
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+                TabIndex = tabIndex
+            };
+            border.Paint += (_, e) => ControlPaint.DrawBorder(
+                e.Graphics, border.ClientRectangle, Color.FromArgb(168, 173, 182), ButtonBorderStyle.Solid);
+
+            var input = new TextBox
+            {
+                AccessibleName = caption,
+                BorderStyle = BorderStyle.None,
+                Font = card.Font,
+                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+                UseSystemPasswordChar = true
+            };
+            input.SetBounds(9, (border.Height - input.PreferredHeight) / 2, border.Width - 18, input.PreferredHeight);
+            border.Click += (_, _) => input.Focus();
+            border.Controls.Add(input);
+            card.Controls.Add(border);
+            return input;
+        }
+
+        private Label lblTaiKhoan = null!;
+        private Label lblMayChu = null!;
+        private TextBox txtMatKhauCu = null!;
+        private TextBox txtMatKhauMoi = null!;
+        private TextBox txtNhapLai = null!;
+        private Button btnDoiMatKhau = null!;
     }
 }

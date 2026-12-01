@@ -1,4 +1,4 @@
-## 👥 Giới thiệu thành viên nhóm
+# Quản lý sự kiện
 
 | Vai trò | Họ và tên |
 | :--- | :--- |

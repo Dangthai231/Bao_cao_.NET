@@ -66,7 +66,7 @@ namespace EventManager.UI.Forms.Admin
             btnTaiKhoan.Click += (s, e) => ShowPage(btnTaiKhoan, new QuanLyTaiKhoanPanel());
             btnPhanQuyen.Click += (s, e) => ShowPage(btnPhanQuyen, new PhanQuyenPanel(session.UserId));
             btnBaoCao.Click += (s, e) => ShowPage(btnBaoCao, new BaoCaoPanel());
-            btnCaiDat.Click += (s, e) => ShowPage(btnCaiDat, new CaiDatPanel());
+            btnCaiDat.Click += (s, e) => ShowPage(btnCaiDat, new CaiDatPanel(session));
 
             txtTimKiemChung.KeyDown += txtTimKiemChung_KeyDown;
             btnTimKiemChung.Click += async (_, _) => await TimKiemAsync();
