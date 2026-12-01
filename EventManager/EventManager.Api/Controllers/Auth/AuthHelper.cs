@@ -60,10 +60,21 @@ namespace EventManager.Api.Controllers.Auth
             if (principal.Identity?.IsAuthenticated == true)
             {
                 int userId = AuthHelper.GetUserId(principal);
-                bool active = await _context.Users.AnyAsync(u => u.Id == userId && u.IsActive);
-                if (!active)
+                var user = await _context.Users.AsNoTracking()
+                    .Where(u => u.Id == userId)
+                    .Select(u => new { u.IsActive, u.Role })
+                    .FirstOrDefaultAsync();
+                if (user == null || !user.IsActive)
                 {
                     context.Result = new ObjectResult(new { message = "Tài khoản đã bị khóa hoặc không còn tồn tại. Vui lòng đăng nhập lại." }) { StatusCode = 401 };
+                    return;
+                }
+
+                // Admin vừa đổi vai trò: JWT cũ vẫn mang vai trò cũ -> buộc đăng nhập lại để lấy quyền mới
+                string tokenRole = principal.FindFirstValue(ClaimTypes.Role) ?? "";
+                if (tokenRole != AuthHelper.NormalizeRole(user.Role))
+                {
+                    context.Result = new ObjectResult(new { message = "Vai trò tài khoản đã thay đổi. Vui lòng đăng nhập lại." }) { StatusCode = 401 };
                     return;
                 }
             }
