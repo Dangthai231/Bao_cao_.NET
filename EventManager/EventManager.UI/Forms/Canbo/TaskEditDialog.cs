@@ -59,7 +59,7 @@ namespace EventManager.UI.Forms.Canbo
 
             var lblHeaderTitle = new Label
             {
-                Text = _existingTask == null ? "📋  Lập kế hoạch công việc" : $"✏️  Chỉnh sửa công việc: {_existingTask.MaCv}",
+                Text = _existingTask == null ? "Lập kế hoạch công việc" : $"Chỉnh sửa công việc: {_existingTask.MaCv}",
                 Font = new Font("Segoe UI", 12F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(15, 23, 42),
                 AutoSize = true,
@@ -165,7 +165,7 @@ namespace EventManager.UI.Forms.Canbo
 
             btnSave = new Button
             {
-                Text = _existingTask == null ? "➕ Tạo công việc" : "💾 Lưu thay đổi",
+                Text = _existingTask == null ? "+ Tạo công việc" : "Lưu thay đổi",
                 Location = new Point(445, 560),
                 Size = new Size(100, 36),
                 FlatStyle = FlatStyle.Flat,

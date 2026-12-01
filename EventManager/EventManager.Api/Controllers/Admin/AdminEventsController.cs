@@ -116,14 +116,12 @@ namespace EventManager.Api.Controllers.Admin
 
             var tasks = new List<AdminTaskDto>();
 
-            // 1. Công việc của phân hệ Cán bộ (bảng cong_viec).
-            //    Bảng này gắn với bảng su_kien riêng, nên ghép với sự kiện theo tên sự kiện.
+            // 1. Công việc của phân hệ Cán bộ (bảng cong_viec), gắn với sự kiện qua su_kien_id = Events.Id
             bool legacyTasksUnavailable = false;
             try
             {
                 var congViecs = await _context.CongViecs.AsNoTracking()
-                    .Where(c => c.TenSuKien == ev.Title || _context.SuKiens.Any(
-                        s => s.Id == c.SuKienId && s.TenSuKien == ev.Title))
+                    .Where(c => c.SuKienId == ev.Id)
                     .Select(c => new { c.TenCongViec, c.TrangThai, c.NhanSu, c.TienDo, c.HanChot })
                     .ToListAsync();
                 foreach (var c in congViecs)
@@ -227,7 +225,8 @@ namespace EventManager.Api.Controllers.Admin
                     StartDate = plan.StartDate,
                     EndDate = plan.EndDate == default ? null : plan.EndDate,
                     Status = "Ongoing",
-                    CreatedById = CurrentUserId
+                    CreatedById = CurrentUserId,
+                    ManagerId = plan.CreatedById // Cán bộ lập kế hoạch phụ trách luôn sự kiện
                 };
                 _context.Events.Add(ev);
                 await _context.SaveChangesAsync(); // lưu để có ev.Id

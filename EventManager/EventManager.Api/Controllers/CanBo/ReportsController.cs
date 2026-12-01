@@ -1,3 +1,5 @@
+using EventManager.Api.Controllers.Auth;
+using Microsoft.AspNetCore.Authorization;
 using EventManager.Api.Data;
 using EventManager.Api.DTOs.Reports;
 using Microsoft.AspNetCore.Mvc;
@@ -9,6 +11,7 @@ using System.Threading.Tasks;
 namespace EventManager.Api.Controllers.CanBo
 {
     [Route("api/canbo/reports")]
+    [Authorize(Roles = AuthHelper.CanBo + "," + AuthHelper.Admin)]
     [ApiController]
     public class ReportsController : ControllerBase
     {
@@ -56,7 +59,7 @@ namespace EventManager.Api.Controllers.CanBo
             var eventIds = allEvents.Select(e => e.Id).ToList();
 
             var participants = await _context.Participants
-                .Where(p => eventIds.Contains(p.EventId))
+                .Where(p => eventIds.Contains(p.EventId) && p.ConfirmationStatus != "Đã hủy") // bỏ lượt đã hủy
                 .Select(p => new { p.EventId, p.Attended, p.RegisteredAt })
                 .ToListAsync();
 

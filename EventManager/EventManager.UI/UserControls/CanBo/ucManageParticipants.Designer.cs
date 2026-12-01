@@ -2,15 +2,8 @@ namespace EventManager.UI.UserControls.CanBo
 {
     partial class ucQuanLyNguoiThamGia
     {
-        /// <summary> 
-        /// Required designer variable.
-        /// </summary>
         private System.ComponentModel.IContainer components = null;
 
-        /// <summary> 
-        /// Clean up any resources being used.
-        /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -20,259 +13,430 @@ namespace EventManager.UI.UserControls.CanBo
             base.Dispose(disposing);
         }
 
-        #region Component Designer generated code
-
-        /// <summary> 
-        /// Required method for Designer support - do not modify 
-        /// the contents of this method with the code editor.
-        /// </summary>
         private void InitializeComponent()
         {
-            label1 = new Label();
-            label2 = new Label();
-            txtSearchParticipants = new TextBox();
-            btnSearch = new Button();
-            btnClearSearch = new Button();
-            dgvParticipants = new GroupBox();
-            lblTotalParticipants = new Label();
-            lblPresent = new Label();
-            lblAbsent = new Label();
-            lblNotCheckedIn = new Label();
-            dataGridView1 = new DataGridView();
-            Column1 = new DataGridViewTextBoxColumn();
-            Column2 = new DataGridViewTextBoxColumn();
-            Column3 = new DataGridViewTextBoxColumn();
-            Column4 = new DataGridViewTextBoxColumn();
-            Column5 = new DataGridViewTextBoxColumn();
-            Column6 = new DataGridViewComboBoxColumn();
-            Column7 = new DataGridViewTextBoxColumn();
-            btnViewDetails = new Button();
-            btnCheckIn = new Button();
-            btnRefresh = new Button();
-            dgvParticipants.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)dataGridView1).BeginInit();
+            pnlHeader = new System.Windows.Forms.Panel();
+            lblTitle = new System.Windows.Forms.Label();
+            lblSubtitle = new System.Windows.Forms.Label();
+
+            pnlCards = new System.Windows.Forms.TableLayoutPanel();
+            cardTotalEvents = new System.Windows.Forms.Panel();
+            cardTotalParticipants = new System.Windows.Forms.Panel();
+            cardAttended = new System.Windows.Forms.Panel();
+            cardNotCheckedIn = new System.Windows.Forms.Panel();
+
+            pnlMainSplit = new System.Windows.Forms.TableLayoutPanel();
+            pnlEventsCard = new System.Windows.Forms.Panel();
+            pnlEventsHeader = new System.Windows.Forms.Panel();
+            lblEventsHeader = new System.Windows.Forms.Label();
+            pnlEventList = new System.Windows.Forms.Panel();
+
+            pnlParticipantsCard = new System.Windows.Forms.Panel();
+            pnlRightHeader = new System.Windows.Forms.Panel();
+            lblSelectedEventTitle = new System.Windows.Forms.Label();
+            lblEventStats = new System.Windows.Forms.Label();
+            pnlSearchBox = new System.Windows.Forms.Panel();
+            txtSearch = new System.Windows.Forms.TextBox();
+            btnRefresh = new System.Windows.Forms.Button();
+
+            pnlGridHost = new System.Windows.Forms.Panel();
+            dgvParticipants = new System.Windows.Forms.DataGridView();
+            colMaSv = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            colHoTen = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            colEmail = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            colSoDienThoai = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            colDiemDanh = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            colTrangThai = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            colThaoTac = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            lblEmptyState = new System.Windows.Forms.Label();
+
+            pnlRightFooter = new System.Windows.Forms.Panel();
+            lblPendingStatus = new System.Windows.Forms.Label();
+            btnSaveAttendance = new System.Windows.Forms.Button();
+
+            pnlHeader.SuspendLayout();
+            pnlCards.SuspendLayout();
+            pnlMainSplit.SuspendLayout();
+            pnlEventsCard.SuspendLayout();
+            pnlEventsHeader.SuspendLayout();
+            pnlParticipantsCard.SuspendLayout();
+            pnlRightHeader.SuspendLayout();
+            pnlSearchBox.SuspendLayout();
+            pnlGridHost.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)dgvParticipants).BeginInit();
+            pnlRightFooter.SuspendLayout();
             SuspendLayout();
-            // 
-            // label1
-            // 
-            label1.AutoSize = true;
-            label1.Location = new Point(25, 21);
-            label1.Name = "label1";
-            label1.Size = new Size(201, 15);
-            label1.TabIndex = 0;
-            label1.Text = "QUẢN LÝ NGƯỜI THAM GIA SỰ KIỆN";
-            // 
-            // label2
-            // 
-            label2.AutoSize = true;
-            label2.Location = new Point(26, 52);
-            label2.Name = "label2";
-            label2.Size = new Size(57, 15);
-            label2.TabIndex = 1;
-            label2.Text = "Tìm kiếm";
-            // 
-            // txtSearchParticipants
-            // 
-            txtSearchParticipants.Location = new Point(89, 44);
-            txtSearchParticipants.Name = "txtSearchParticipants";
-            txtSearchParticipants.Size = new Size(229, 23);
-            txtSearchParticipants.TabIndex = 3;
-            // 
-            // btnSearch
-            // 
-            btnSearch.Location = new Point(341, 44);
-            btnSearch.Name = "btnSearch";
-            btnSearch.Size = new Size(125, 23);
-            btnSearch.TabIndex = 4;
-            btnSearch.Text = "Tìm kiếm";
-            btnSearch.UseVisualStyleBackColor = true;
-            // 
-            // btnClearSearch
-            // 
-            btnClearSearch.Location = new Point(482, 44);
-            btnClearSearch.Name = "btnClearSearch";
-            btnClearSearch.Size = new Size(109, 23);
-            btnClearSearch.TabIndex = 5;
-            btnClearSearch.Text = "Hủy tìm kiếm";
-            btnClearSearch.UseVisualStyleBackColor = true;
-            // 
-            // dgvParticipants
-            // 
-            dgvParticipants.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            dgvParticipants.Controls.Add(dataGridView1);
-            dgvParticipants.Location = new Point(25, 80);
-            dgvParticipants.Name = "dgvParticipants";
-            dgvParticipants.Size = new Size(1025, 450);
-            dgvParticipants.TabIndex = 6;
-            dgvParticipants.TabStop = false;
-            dgvParticipants.Text = "Danh sách người tham gia";
-            // 
-            // lblTotalParticipants
-            // 
-            lblTotalParticipants.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            lblTotalParticipants.AutoSize = true;
-            lblTotalParticipants.Location = new Point(694, 44);
-            lblTotalParticipants.Name = "lblTotalParticipants";
-            lblTotalParticipants.Size = new Size(38, 15);
-            lblTotalParticipants.TabIndex = 7;
-            lblTotalParticipants.Text = "Tổng:";
-            // 
-            // lblPresent
-            // 
-            lblPresent.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            lblPresent.AutoSize = true;
-            lblPresent.Location = new Point(761, 44);
-            lblPresent.Name = "lblPresent";
-            lblPresent.Size = new Size(46, 15);
-            lblPresent.TabIndex = 8;
-            lblPresent.Text = "Có mặt";
-            // 
-            // lblAbsent
-            // 
-            lblAbsent.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            lblAbsent.AutoSize = true;
-            lblAbsent.Location = new Point(835, 44);
-            lblAbsent.Name = "lblAbsent";
-            lblAbsent.Size = new Size(61, 15);
-            lblAbsent.TabIndex = 9;
-            lblAbsent.Text = "Vắng mặt:";
-            // 
-            // lblNotCheckedIn
-            // 
-            lblNotCheckedIn.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            lblNotCheckedIn.AutoSize = true;
-            lblNotCheckedIn.Location = new Point(919, 44);
-            lblNotCheckedIn.Name = "lblNotCheckedIn";
-            lblNotCheckedIn.Size = new Size(98, 15);
-            lblNotCheckedIn.TabIndex = 10;
-            lblNotCheckedIn.Text = "Chưa điểm danh:";
-            // 
-            // dataGridView1
-            // 
-            dataGridView1.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            dataGridView1.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            dataGridView1.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dataGridView1.Columns.AddRange(new DataGridViewColumn[] { Column1, Column2, Column3, Column4, Column5, Column6, Column7 });
-            dataGridView1.Location = new Point(15, 25);
-            dataGridView1.Name = "dataGridView1";
-            dataGridView1.Size = new Size(995, 410);
-            dataGridView1.TabIndex = 0;
-            // 
-            // Column1
-            // 
-            Column1.HeaderText = "Mã";
-            Column1.Name = "Column1";
-            // 
-            // Column2
-            // 
-            Column2.HeaderText = "Họ tên";
-            Column2.Name = "Column2";
-            // 
-            // Column3
-            // 
-            Column3.HeaderText = "Email";
-            Column3.Name = "Column3";
-            // 
-            // Column4
-            // 
-            Column4.HeaderText = "Số điện thoại";
-            Column4.Name = "Column4";
-            // 
-            // Column5
-            // 
-            Column5.HeaderText = "Vai trò";
-            Column5.Name = "Column5";
-            // 
-            // Column6
-            // 
-            Column6.HeaderText = "Điểm danh";
-            Column6.Name = "Column6";
-            Column6.Items.AddRange(new object[] { "Đã điểm danh", "Vắng", "Chưa điểm danh" });
-            Column6.DisplayStyle = DataGridViewComboBoxDisplayStyle.ComboBox;
-            Column6.FlatStyle = FlatStyle.Flat;
-            // 
-            // Column7
-            // 
-            Column7.HeaderText = "Trạng thái";
-            Column7.Name = "Column7";
-            // 
-            // btnViewDetails
-            // 
-            btnViewDetails.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-            btnViewDetails.Location = new Point(25, 545);
-            btnViewDetails.Name = "btnViewDetails";
-            btnViewDetails.Size = new Size(160, 32);
-            btnViewDetails.TabIndex = 11;
-            btnViewDetails.Text = "Xem chi tiết";
-            btnViewDetails.UseVisualStyleBackColor = true;
-            // 
-            // btnCheckIn
-            // 
-            btnCheckIn.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-            btnCheckIn.Location = new Point(205, 545);
-            btnCheckIn.Name = "btnCheckIn";
-            btnCheckIn.Size = new Size(160, 32);
-            btnCheckIn.TabIndex = 12;
-            btnCheckIn.Text = "Lưu điểm danh";
-            btnCheckIn.UseVisualStyleBackColor = true;
-            // 
-            // btnRefresh
-            // 
-            btnRefresh.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-            btnRefresh.Location = new Point(385, 545);
+
+            // ── pnlHeader ──
+            pnlHeader.BackColor = System.Drawing.Color.Transparent;
+            pnlHeader.Dock = System.Windows.Forms.DockStyle.Top;
+            pnlHeader.Height = 60;
+            pnlHeader.Name = "pnlHeader";
+            pnlHeader.Padding = new System.Windows.Forms.Padding(0, 0, 0, 8);
+            pnlHeader.Controls.Add(lblTitle);
+            pnlHeader.Controls.Add(lblSubtitle);
+
+            lblTitle.AutoSize = true;
+            lblTitle.Font = new System.Drawing.Font("Segoe UI", 15.5F, System.Drawing.FontStyle.Bold);
+            lblTitle.ForeColor = System.Drawing.Color.FromArgb(15, 23, 42);
+            lblTitle.Location = new System.Drawing.Point(0, 0);
+            lblTitle.Name = "lblTitle";
+            lblTitle.Text = "Quản lý người tham gia";
+
+            lblSubtitle.AutoSize = true;
+            lblSubtitle.Font = new System.Drawing.Font("Segoe UI", 9F);
+            lblSubtitle.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);
+            lblSubtitle.Location = new System.Drawing.Point(2, 30);
+            lblSubtitle.Name = "lblSubtitle";
+            lblSubtitle.Text = "Điểm danh và quản lý sinh viên theo từng sự kiện";
+
+            // ── pnlCards (4 KPI Cards) ──
+            pnlCards.BackColor = System.Drawing.Color.Transparent;
+            pnlCards.ColumnCount = 4;
+            pnlCards.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
+            pnlCards.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
+            pnlCards.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
+            pnlCards.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
+            pnlCards.Dock = System.Windows.Forms.DockStyle.Top;
+            pnlCards.Height = 80;
+            pnlCards.Name = "pnlCards";
+            pnlCards.RowCount = 1;
+            pnlCards.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            pnlCards.Padding = new System.Windows.Forms.Padding(0, 4, 0, 8);
+            pnlCards.Controls.Add(cardTotalEvents, 0, 0);
+            pnlCards.Controls.Add(cardTotalParticipants, 1, 0);
+            pnlCards.Controls.Add(cardAttended, 2, 0);
+            pnlCards.Controls.Add(cardNotCheckedIn, 3, 0);
+
+            cardTotalEvents.Dock = System.Windows.Forms.DockStyle.Fill;
+            cardTotalEvents.Margin = new System.Windows.Forms.Padding(0, 0, 9, 0);
+            cardTotalEvents.Name = "cardTotalEvents";
+
+            cardTotalParticipants.Dock = System.Windows.Forms.DockStyle.Fill;
+            cardTotalParticipants.Margin = new System.Windows.Forms.Padding(4, 0, 5, 0);
+            cardTotalParticipants.Name = "cardTotalParticipants";
+
+            cardAttended.Dock = System.Windows.Forms.DockStyle.Fill;
+            cardAttended.Margin = new System.Windows.Forms.Padding(5, 0, 4, 0);
+            cardAttended.Name = "cardAttended";
+
+            cardNotCheckedIn.Dock = System.Windows.Forms.DockStyle.Fill;
+            cardNotCheckedIn.Margin = new System.Windows.Forms.Padding(9, 0, 0, 0);
+            cardNotCheckedIn.Name = "cardNotCheckedIn";
+
+            // ── pnlMainSplit (Master-Detail) ──
+            pnlMainSplit.BackColor = System.Drawing.Color.Transparent;
+            pnlMainSplit.ColumnCount = 2;
+            pnlMainSplit.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 258F));
+            pnlMainSplit.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            pnlMainSplit.Dock = System.Windows.Forms.DockStyle.Fill;
+            pnlMainSplit.Name = "pnlMainSplit";
+            pnlMainSplit.RowCount = 1;
+            pnlMainSplit.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            pnlMainSplit.Controls.Add(pnlEventsCard, 0, 0);
+            pnlMainSplit.Controls.Add(pnlParticipantsCard, 1, 0);
+
+            // ── Left Card: Danh sách sự kiện ──
+            pnlEventsCard.BackColor = System.Drawing.Color.White;
+            pnlEventsCard.Dock = System.Windows.Forms.DockStyle.Fill;
+            pnlEventsCard.Margin = new System.Windows.Forms.Padding(0, 0, 10, 0);
+            pnlEventsCard.Name = "pnlEventsCard";
+            pnlEventsCard.Padding = new System.Windows.Forms.Padding(1);
+            pnlEventsCard.Controls.Add(pnlEventList);
+            pnlEventsCard.Controls.Add(pnlEventsHeader);
+
+            pnlEventsHeader.BackColor = System.Drawing.Color.White;
+            pnlEventsHeader.Dock = System.Windows.Forms.DockStyle.Top;
+            pnlEventsHeader.Name = "pnlEventsHeader";
+            pnlEventsHeader.Size = new System.Drawing.Size(269, 46);
+            pnlEventsHeader.Controls.Add(lblEventsHeader);
+
+            lblEventsHeader.AutoSize = true;
+            lblEventsHeader.Font = new System.Drawing.Font("Segoe UI", 10.75F, System.Drawing.FontStyle.Bold);
+            lblEventsHeader.ForeColor = System.Drawing.Color.FromArgb(15, 23, 42);
+            lblEventsHeader.Location = new System.Drawing.Point(14, 13);
+            lblEventsHeader.Name = "lblEventsHeader";
+            lblEventsHeader.Text = "Danh sách sự kiện";
+
+            pnlEventList.AutoScroll = true;
+            pnlEventList.BackColor = System.Drawing.Color.White;
+            pnlEventList.Dock = System.Windows.Forms.DockStyle.Fill;
+            pnlEventList.Name = "pnlEventList";
+            pnlEventList.Padding = new System.Windows.Forms.Padding(12, 2, 12, 12);
+
+            // ── Right Card: Danh sách người tham gia theo sự kiện ──
+            pnlParticipantsCard.BackColor = System.Drawing.Color.White;
+            pnlParticipantsCard.Dock = System.Windows.Forms.DockStyle.Fill;
+            pnlParticipantsCard.Margin = new System.Windows.Forms.Padding(0);
+            pnlParticipantsCard.Name = "pnlParticipantsCard";
+            pnlParticipantsCard.Padding = new System.Windows.Forms.Padding(1);
+            pnlParticipantsCard.Controls.Add(pnlGridHost);
+            pnlParticipantsCard.Controls.Add(pnlRightFooter);
+            pnlParticipantsCard.Controls.Add(pnlRightHeader);
+
+            pnlRightHeader.BackColor = System.Drawing.Color.White;
+            pnlRightHeader.Dock = System.Windows.Forms.DockStyle.Top;
+            pnlRightHeader.Name = "pnlRightHeader";
+            pnlRightHeader.Size = new System.Drawing.Size(677, 68);
+            pnlRightHeader.Controls.Add(lblSelectedEventTitle);
+            pnlRightHeader.Controls.Add(lblEventStats);
+            pnlRightHeader.Controls.Add(pnlSearchBox);
+            pnlRightHeader.Controls.Add(btnRefresh);
+
+            lblSelectedEventTitle.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+            lblSelectedEventTitle.AutoEllipsis = true;
+            lblSelectedEventTitle.Font = new System.Drawing.Font("Segoe UI", 11.25F, System.Drawing.FontStyle.Bold);
+            lblSelectedEventTitle.ForeColor = System.Drawing.Color.FromArgb(15, 23, 42);
+            lblSelectedEventTitle.Location = new System.Drawing.Point(16, 12);
+            lblSelectedEventTitle.Name = "lblSelectedEventTitle";
+            lblSelectedEventTitle.Size = new System.Drawing.Size(344, 24);
+            lblSelectedEventTitle.Text = "Chọn sự kiện để xem danh sách";
+
+            lblEventStats.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+            lblEventStats.AutoEllipsis = true;
+            lblEventStats.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            lblEventStats.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);
+            lblEventStats.Location = new System.Drawing.Point(16, 39);
+            lblEventStats.Name = "lblEventStats";
+            lblEventStats.Size = new System.Drawing.Size(344, 18);
+            lblEventStats.Text = "Tổng: 0  |  Đã điểm danh: 0  |  Vắng: 0  |  Chưa: 0";
+
+            pnlSearchBox.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
+            pnlSearchBox.BackColor = System.Drawing.Color.White;
+            pnlSearchBox.Cursor = System.Windows.Forms.Cursors.IBeam;
+            pnlSearchBox.Location = new System.Drawing.Point(368, 17);
+            pnlSearchBox.Name = "pnlSearchBox";
+            pnlSearchBox.Size = new System.Drawing.Size(192, 34);
+            pnlSearchBox.Controls.Add(txtSearch);
+
+            txtSearch.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+            txtSearch.BackColor = System.Drawing.Color.White;
+            txtSearch.BorderStyle = System.Windows.Forms.BorderStyle.None;
+            txtSearch.Font = new System.Drawing.Font("Segoe UI", 9F);
+            txtSearch.ForeColor = System.Drawing.Color.FromArgb(30, 41, 59);
+            txtSearch.Location = new System.Drawing.Point(30, 9);
+            txtSearch.Name = "txtSearch";
+            txtSearch.PlaceholderText = "Tìm theo tên, mã SV...";
+            txtSearch.Size = new System.Drawing.Size(152, 16);
+
+            btnRefresh.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
+            btnRefresh.BackColor = System.Drawing.Color.White;
+            btnRefresh.Cursor = System.Windows.Forms.Cursors.Hand;
+            btnRefresh.FlatAppearance.BorderSize = 0;
+            btnRefresh.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            btnRefresh.Font = new System.Drawing.Font("Segoe UI", 8.75F, System.Drawing.FontStyle.Bold);
+            btnRefresh.ForeColor = System.Drawing.Color.FromArgb(51, 65, 85);
+            btnRefresh.Location = new System.Drawing.Point(568, 17);
             btnRefresh.Name = "btnRefresh";
-            btnRefresh.Size = new Size(160, 32);
-            btnRefresh.TabIndex = 13;
-            btnRefresh.Text = "Làm mới";
-            btnRefresh.UseVisualStyleBackColor = true;
-            // 
-            // ucQuanLyNguoiThamGia
-            // 
-            AutoScaleDimensions = new SizeF(7F, 15F);
-            AutoScaleMode = AutoScaleMode.Font;
-            Controls.Add(btnRefresh);
-            Controls.Add(btnCheckIn);
-            Controls.Add(btnViewDetails);
-            Controls.Add(lblNotCheckedIn);
-            Controls.Add(lblAbsent);
-            Controls.Add(lblPresent);
-            Controls.Add(lblTotalParticipants);
-            Controls.Add(dgvParticipants);
-            Controls.Add(btnClearSearch);
-            Controls.Add(btnSearch);
-            Controls.Add(txtSearchParticipants);
-            Controls.Add(label2);
-            Controls.Add(label1);
+            btnRefresh.Size = new System.Drawing.Size(92, 34);
+            btnRefresh.Text = "";
+            btnRefresh.UseVisualStyleBackColor = false;
+
+            // ── pnlGridHost & DataGridView ──
+            pnlGridHost.BackColor = System.Drawing.Color.White;
+            pnlGridHost.Dock = System.Windows.Forms.DockStyle.Fill;
+            pnlGridHost.Name = "pnlGridHost";
+            pnlGridHost.Padding = new System.Windows.Forms.Padding(8, 4, 8, 4);
+            pnlGridHost.Controls.Add(lblEmptyState);
+            pnlGridHost.Controls.Add(dgvParticipants);
+
+            dgvParticipants.AllowUserToAddRows = false;
+            dgvParticipants.AllowUserToDeleteRows = false;
+            dgvParticipants.AllowUserToResizeRows = false;
+            dgvParticipants.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            dgvParticipants.BackgroundColor = System.Drawing.Color.White;
+            dgvParticipants.BorderStyle = System.Windows.Forms.BorderStyle.None;
+            dgvParticipants.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.SingleHorizontal;
+            dgvParticipants.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None;
+            dgvParticipants.ColumnHeadersHeight = 38;
+            dgvParticipants.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+            dgvParticipants.Dock = System.Windows.Forms.DockStyle.Fill;
+            dgvParticipants.EnableHeadersVisualStyles = false;
+            dgvParticipants.GridColor = System.Drawing.Color.FromArgb(241, 245, 249);
+            dgvParticipants.MultiSelect = false;
+            dgvParticipants.Name = "dgvParticipants";
+            dgvParticipants.ReadOnly = true;
+            dgvParticipants.RowHeadersVisible = false;
+            dgvParticipants.RowTemplate.Height = 46;
+            dgvParticipants.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+
+            dgvParticipants.ColumnHeadersDefaultCellStyle = new System.Windows.Forms.DataGridViewCellStyle
+            {
+                Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft,
+                BackColor = System.Drawing.Color.FromArgb(248, 250, 252),
+                Font = new System.Drawing.Font("Segoe UI", 8.5F, System.Drawing.FontStyle.Bold),
+                ForeColor = System.Drawing.Color.FromArgb(71, 85, 105),
+                Padding = new System.Windows.Forms.Padding(5, 0, 2, 0),
+                SelectionBackColor = System.Drawing.Color.FromArgb(248, 250, 252),
+                SelectionForeColor = System.Drawing.Color.FromArgb(71, 85, 105)
+            };
+
+            dgvParticipants.DefaultCellStyle = new System.Windows.Forms.DataGridViewCellStyle
+            {
+                Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft,
+                BackColor = System.Drawing.Color.White,
+                Font = new System.Drawing.Font("Segoe UI", 8.5F),
+                ForeColor = System.Drawing.Color.FromArgb(30, 41, 59),
+                Padding = new System.Windows.Forms.Padding(5, 0, 2, 0),
+                SelectionBackColor = System.Drawing.Color.FromArgb(248, 250, 252),
+                SelectionForeColor = System.Drawing.Color.FromArgb(15, 23, 42)
+            };
+
+            colMaSv.HeaderText = "Mã SV";
+            colMaSv.Name = "colMaSv";
+            colMaSv.FillWeight = 82F;
+            colMaSv.MinimumWidth = 76;
+            colMaSv.ReadOnly = true;
+
+            colHoTen.HeaderText = "Họ tên";
+            colHoTen.Name = "colHoTen";
+            colHoTen.FillWeight = 112F;
+            colHoTen.MinimumWidth = 96;
+            colHoTen.ReadOnly = true;
+
+            colEmail.HeaderText = "Email";
+            colEmail.Name = "colEmail";
+            colEmail.FillWeight = 138F;
+            colEmail.MinimumWidth = 112;
+            colEmail.ReadOnly = true;
+
+            colSoDienThoai.HeaderText = "Số điện thoại";
+            colSoDienThoai.Name = "colSoDienThoai";
+            colSoDienThoai.FillWeight = 98F;
+            colSoDienThoai.MinimumWidth = 90;
+            colSoDienThoai.ReadOnly = true;
+
+            colDiemDanh.HeaderText = "Điểm danh";
+            colDiemDanh.Name = "colDiemDanh";
+            colDiemDanh.FillWeight = 128F;
+            colDiemDanh.MinimumWidth = 118;
+            colDiemDanh.ReadOnly = true;
+
+            colTrangThai.HeaderText = "Trạng thái";
+            colTrangThai.Name = "colTrangThai";
+            colTrangThai.FillWeight = 88F;
+            colTrangThai.MinimumWidth = 84;
+            colTrangThai.ReadOnly = true;
+
+            colThaoTac.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.None;
+            colThaoTac.HeaderText = "Thao tác";
+            colThaoTac.Name = "colThaoTac";
+            colThaoTac.ReadOnly = true;
+            colThaoTac.Width = 68;
+
+            dgvParticipants.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[]
+            {
+                colMaSv, colHoTen, colEmail, colSoDienThoai, colDiemDanh, colTrangThai, colThaoTac
+            });
+
+            lblEmptyState.BackColor = System.Drawing.Color.White;
+            lblEmptyState.Dock = System.Windows.Forms.DockStyle.Fill;
+            lblEmptyState.Font = new System.Drawing.Font("Segoe UI", 9.5F);
+            lblEmptyState.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);
+            lblEmptyState.Name = "lblEmptyState";
+            lblEmptyState.Text = "Chưa có sinh viên nào đăng ký tham gia sự kiện này.";
+            lblEmptyState.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            lblEmptyState.Visible = false;
+
+            // ── pnlRightFooter ──
+            pnlRightFooter.BackColor = System.Drawing.Color.White;
+            pnlRightFooter.Dock = System.Windows.Forms.DockStyle.Bottom;
+            pnlRightFooter.Name = "pnlRightFooter";
+            pnlRightFooter.Size = new System.Drawing.Size(677, 58);
+            pnlRightFooter.Controls.Add(lblPendingStatus);
+            pnlRightFooter.Controls.Add(btnSaveAttendance);
+
+            lblPendingStatus.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+            lblPendingStatus.AutoEllipsis = true;
+            lblPendingStatus.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            lblPendingStatus.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);
+            lblPendingStatus.Location = new System.Drawing.Point(16, 19);
+            lblPendingStatus.Name = "lblPendingStatus";
+            lblPendingStatus.Size = new System.Drawing.Size(470, 20);
+            lblPendingStatus.Text = "Bấm vào cột Điểm danh hoặc ✓ để điểm danh, sau đó bấm Lưu điểm danh";
+
+            btnSaveAttendance.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
+            btnSaveAttendance.BackColor = System.Drawing.Color.White;
+            btnSaveAttendance.Cursor = System.Windows.Forms.Cursors.Hand;
+            btnSaveAttendance.FlatAppearance.BorderSize = 0;
+            btnSaveAttendance.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            btnSaveAttendance.Font = new System.Drawing.Font("Segoe UI", 9.25F, System.Drawing.FontStyle.Bold);
+            btnSaveAttendance.ForeColor = System.Drawing.Color.White;
+            btnSaveAttendance.Location = new System.Drawing.Point(499, 10);
+            btnSaveAttendance.Name = "btnSaveAttendance";
+            btnSaveAttendance.Size = new System.Drawing.Size(162, 38);
+            btnSaveAttendance.Text = "";
+            btnSaveAttendance.UseVisualStyleBackColor = false;
+
+            // ── ucQuanLyNguoiThamGia ──
+            AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
+            AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            BackColor = System.Drawing.Color.FromArgb(248, 250, 252);
+            Padding = new System.Windows.Forms.Padding(14, 14, 14, 8);
+            // Dock order: Fill first, then Top items bottom-to-top
+            Controls.Add(pnlMainSplit);
+            Controls.Add(pnlCards);
+            Controls.Add(pnlHeader);
             Name = "ucQuanLyNguoiThamGia";
-            Size = new Size(1069, 601);
-            dgvParticipants.ResumeLayout(false);
-            ((System.ComponentModel.ISupportInitialize)dataGridView1).EndInit();
-            ResumeLayout(false);
+            Size = new System.Drawing.Size(1004, 660);
+
+            pnlHeader.ResumeLayout(false);
+            pnlHeader.PerformLayout();
+            pnlCards.ResumeLayout(true);
+            pnlCards.PerformLayout();
+            pnlMainSplit.ResumeLayout(true);
+            pnlMainSplit.PerformLayout();
+            pnlEventsCard.ResumeLayout(true);
+            pnlEventsHeader.ResumeLayout(false);
+            pnlEventsHeader.PerformLayout();
+            pnlParticipantsCard.ResumeLayout(true);
+            pnlRightHeader.ResumeLayout(true);
+            pnlSearchBox.ResumeLayout(false);
+            pnlSearchBox.PerformLayout();
+            pnlGridHost.ResumeLayout(true);
+            ((System.ComponentModel.ISupportInitialize)dgvParticipants).EndInit();
+            pnlRightFooter.ResumeLayout(true);
+            ResumeLayout(true);
             PerformLayout();
         }
 
-        #endregion
+        private System.Windows.Forms.Panel pnlHeader;
+        private System.Windows.Forms.Label lblTitle;
+        private System.Windows.Forms.Label lblSubtitle;
 
-        private Label label1;
-        private Label label2;
-        private TextBox txtSearchParticipants;
-        private Button btnSearch;
-        private Button btnClearSearch;
-        private GroupBox dgvParticipants;
-        private Label lblTotalParticipants;
-        private Label lblPresent;
-        private Label lblAbsent;
-        private Label lblNotCheckedIn;
-        private DataGridView dataGridView1;
-        private DataGridViewTextBoxColumn Column1;
-        private DataGridViewTextBoxColumn Column2;
-        private DataGridViewTextBoxColumn Column3;
-        private DataGridViewTextBoxColumn Column4;
-        private DataGridViewTextBoxColumn Column5;
-        private DataGridViewComboBoxColumn Column6;
-        private DataGridViewTextBoxColumn Column7;
-        private Button btnViewDetails;
-        private Button btnCheckIn;
-        private Button btnRefresh;
+        private System.Windows.Forms.TableLayoutPanel pnlCards;
+        private System.Windows.Forms.Panel cardTotalEvents;
+        private System.Windows.Forms.Panel cardTotalParticipants;
+        private System.Windows.Forms.Panel cardAttended;
+        private System.Windows.Forms.Panel cardNotCheckedIn;
+
+        private System.Windows.Forms.TableLayoutPanel pnlMainSplit;
+        private System.Windows.Forms.Panel pnlEventsCard;
+        private System.Windows.Forms.Panel pnlEventsHeader;
+        private System.Windows.Forms.Label lblEventsHeader;
+        private System.Windows.Forms.Panel pnlEventList;
+
+        private System.Windows.Forms.Panel pnlParticipantsCard;
+        private System.Windows.Forms.Panel pnlRightHeader;
+        private System.Windows.Forms.Label lblSelectedEventTitle;
+        private System.Windows.Forms.Label lblEventStats;
+        private System.Windows.Forms.Panel pnlSearchBox;
+        private System.Windows.Forms.TextBox txtSearch;
+        private System.Windows.Forms.Button btnRefresh;
+
+        private System.Windows.Forms.Panel pnlGridHost;
+        private System.Windows.Forms.DataGridView dgvParticipants;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colMaSv;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colHoTen;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colEmail;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colSoDienThoai;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colDiemDanh;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colTrangThai;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colThaoTac;
+        private System.Windows.Forms.Label lblEmptyState;
+
+        private System.Windows.Forms.Panel pnlRightFooter;
+        private System.Windows.Forms.Label lblPendingStatus;
+        private System.Windows.Forms.Button btnSaveAttendance;
     }
 }

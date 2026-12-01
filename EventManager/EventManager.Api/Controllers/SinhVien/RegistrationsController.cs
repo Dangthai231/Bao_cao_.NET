@@ -1,3 +1,5 @@
+using EventManager.Api.Controllers.Auth;
+using Microsoft.AspNetCore.Authorization;
 using EventManager.Api.Data;
 using EventManager.Api.DTOs.SinhVien;
 using EventManager.Api.Models;
@@ -14,8 +16,9 @@ namespace EventManager.Api.Controllers.SinhVien
     /// xem thông tin đăng ký, xem trạng thái tham gia
     /// </summary>
     [Route("api/sinhvien/registrations")]
+    [Authorize(Roles = AuthHelper.SinhVien)]
     [ApiController]
-    public class RegistrationsController : ControllerBase
+    public class RegistrationsController : SinhVienControllerBase
     {
         private readonly AppDbContext _context;
 
@@ -69,7 +72,7 @@ namespace EventManager.Api.Controllers.SinhVien
             }
 
             var user = await _context.Users.FindAsync(request.UserId);
-            if (user == null || user.Role != SinhVienHelper.RoleSinhVien)
+            if (user == null || !AuthHelper.IsStudent(user.Role))
             {
                 return BadRequest(new { message = "Tài khoản không phải sinh viên!" });
             }
@@ -85,6 +88,11 @@ namespace EventManager.Api.Controllers.SinhVien
             {
                 return BadRequest(new { message = $"Sự kiện {SinhVienHelper.GetDisplayStatus(ev, now).ToLower()}, không thể đăng ký!" });
             }
+
+            // Khóa dòng sự kiện tới hết transaction: các lượt đăng ký cùng sự kiện xếp hàng lần lượt,
+            // nên đếm số chỗ luôn đúng và không bị 2 người cùng lấy chỗ cuối.
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+            await _context.Database.ExecuteSqlInterpolatedAsync($"SELECT Id FROM Events WHERE Id = {ev.Id} FOR UPDATE");
 
             var existing = await _context.Participants
                 .FirstOrDefaultAsync(p => p.UserId == user.Id && p.EventId == ev.Id);
@@ -115,6 +123,7 @@ namespace EventManager.Api.Controllers.SinhVien
                 existing.Email = user.Email;
                 existing.PhoneNumber = user.PhoneNumber;
                 await _context.SaveChangesAsync();
+                await transaction.CommitAsync();
                 return Ok(ToDto(existing, ev, now));
             }
 
@@ -138,6 +147,7 @@ namespace EventManager.Api.Controllers.SinhVien
             // Sinh mã người tham gia theo Id vừa tạo (giống phân hệ Cán bộ)
             participant.ParticipantCode = $"TG{participant.Id:D3}";
             await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
 
             return Ok(ToDto(participant, ev, now));
         }
