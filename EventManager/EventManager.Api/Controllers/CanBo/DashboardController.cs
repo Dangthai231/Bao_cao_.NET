@@ -13,6 +13,7 @@ namespace EventManager.Api.Controllers.CanBo
     [Route("api/canbo/dashboard")]
     [Authorize(Roles = AuthHelper.CanBo + "," + AuthHelper.Admin)]
     [ApiController]
+    [Permission]
     public class DashboardController : ControllerBase
     {
         private readonly AppDbContext _context;
@@ -50,7 +51,9 @@ namespace EventManager.Api.Controllers.CanBo
 
             var summary = new DashboardSummaryDto
             {
-                ActiveEvents = await events.CountAsync(e => e.Status == "Ongoing"),
+                // Sự kiện chưa kết thúc (sắp / đang diễn ra) theo cùng quy tắc với phân hệ Sinh viên
+                ActiveEvents = (await events.AsNoTracking().Where(e => e.Status == "Ongoing").ToListAsync())
+                    .Count(e => SinhVien.SinhVienHelper.GetDisplayStatus(e, now) is SinhVien.SinhVienHelper.EventUpcoming or SinhVien.SinhVienHelper.EventHappening),
                 PendingTasks = pendingTasksCount,
                 TotalParticipants = await participants.CountAsync(p => p.ConfirmationStatus != "Đã hủy"),
                 EventDocuments = await _context.Documents.CountAsync(),

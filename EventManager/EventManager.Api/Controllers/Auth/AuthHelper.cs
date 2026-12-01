@@ -67,11 +67,22 @@ namespace EventManager.Api.Controllers.Auth
             return granted.Count == 0 ? null : granted;
         }
 
-        internal static async Task<bool> HasAnyPermissionAsync(AppDbContext context, ClaimsPrincipal user, params string[] anyOf)
+        /// <summary>
+        /// Kiểm tra quyền chi tiết. Cán bộ/Sinh viên: cần ít nhất một quyền trong anyOf (danh sách rỗng = không yêu cầu).
+        /// Admin bị giới hạn quyền (có phân quyền riêng và còn Admin khác hoạt động): cần quyền Admin tương ứng,
+        /// cùng quy tắc với AdminControllerBase, để không vượt quyền qua API Cán bộ.
+        /// </summary>
+        internal static async Task<bool> HasAnyPermissionAsync(AppDbContext context, ClaimsPrincipal user, string adminPermission, params string[] anyOf)
         {
-            if (user.IsInRole(Admin)) return true;
             var granted = await GrantedPermissionsAsync(context, user);
-            return granted == null || anyOf.Any(granted.Contains);
+            if (granted == null) return true;
+            if (user.IsInRole(Admin))
+            {
+                if (granted.Contains(adminPermission)) return true;
+                int id = GetUserId(user);
+                return !await context.Users.AnyAsync(u => u.Id != id && u.IsActive && u.Role == Admin);
+            }
+            return anyOf.Length == 0 || anyOf.Any(granted.Contains);
         }
 
         public static bool IsStudent(string? role) => NormalizeRole(role) == SinhVien;

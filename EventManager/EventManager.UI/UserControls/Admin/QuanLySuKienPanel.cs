@@ -168,7 +168,7 @@ namespace EventManager.UI.UserControls.Admin
                 _plans = plans;
 
                 lblTongSuKien.Text = "Tổng sự kiện\r\n" + _events.Count;
-                lblSapDienRa.Text = "Sắp diễn ra\r\n" + _events.Count(ev => ev.Status == "Ongoing" && ev.StartDate >= DateTime.Now);
+                lblSapDienRa.Text = "Sắp diễn ra\r\n" + _events.Count(ev => ev.DisplayStatus == "Sắp diễn ra");
                 lblLuotDangKy.Text = "Lượt đăng ký\r\n" + _events.Sum(ev => ev.RegisteredCount);
                 int pending = _plans.Count(plan => plan.Status == "Chờ duyệt");
                 lblKeHoachChoDuyet.Text = "KH chờ duyệt\r\n" + pending;

@@ -188,16 +188,18 @@ namespace EventManager.UI.Services
         {
             var response = await _httpClient.GetAsync("api/canbo/documents");
             if (response.IsSuccessStatusCode)
-            {
-                return await response.Content.ReadFromJsonAsync<List<DocumentDto>>();
-            }
-            return new List<DocumentDto>();
+                return await response.Content.ReadFromJsonAsync<List<DocumentDto>>() ?? new List<DocumentDto>();
+            throw new Exception(await ReadMessageAsync(response));
         }
 
-        public async Task<bool> UploadDocumentAsync(DocumentDto newDoc)
+        /// <summary>Sự kiện cán bộ phụ trách, để gắn tài liệu khi tải lên</summary>
+        public Task<List<DocumentEventOption>> GetDocumentEventsAsync()
+            => GetJsonAsync<List<DocumentEventOption>>("api/canbo/documents/events");
+
+        public async Task<(bool Success, string Message)> UploadDocumentAsync(DocumentDto newDoc)
         {
             var response = await _httpClient.PostAsJsonAsync("api/canbo/documents", newDoc);
-            return response.IsSuccessStatusCode;
+            return (response.IsSuccessStatusCode, await ReadMessageAsync(response));
         }
 
         /// <summary>Tải nội dung file tài liệu về. Trả (null, lỗi) nếu không có file.</summary>
@@ -209,10 +211,10 @@ namespace EventManager.UI.Services
             return (null, await ReadMessageAsync(response));
         }
 
-        public async Task<bool> DeleteDocumentAsync(int id)
+        public async Task<(bool Success, string Message)> DeleteDocumentAsync(int id)
         {
             var response = await _httpClient.DeleteAsync($"api/canbo/documents/{id}");
-            return response.IsSuccessStatusCode;
+            return (response.IsSuccessStatusCode, await ReadMessageAsync(response));
         }
 
         // ==========================================

@@ -193,11 +193,20 @@ namespace EventManager.UI.Forms.Canbo
                 }
                 cboEvent.SelectedIndex = 0;
 
-                var users = await _apiService.GetTaskUsersAsync();
+                // Người được giao (không phụ trách sự kiện / không có quyền phân công) chỉ cập nhật tiến độ
+                bool progressOnly = _existingTask != null && !_existingTask.CanEdit;
                 cboUser.Items.Clear();
-                foreach (var u in users)
+                if (!progressOnly)
                 {
-                    cboUser.Items.Add(u.DisplayText);
+                    var users = await _apiService.GetTaskUsersAsync();
+                    foreach (var u in users)
+                    {
+                        cboUser.Items.Add(u.DisplayText);
+                    }
+                }
+                else if (_existingTask!.SuKienId.HasValue && !cboEvent.Items.OfType<ComboBoxItem>().Any(i => (long)i.Value == _existingTask.SuKienId.Value))
+                {
+                    cboEvent.Items.Add(new ComboBoxItem { Text = _existingTask.TenSuKien ?? "", Value = _existingTask.SuKienId.Value });
                 }
 
                 // Điền dữ liệu nếu là sửa
@@ -238,6 +247,13 @@ namespace EventManager.UI.Forms.Canbo
                     if (!string.IsNullOrWhiteSpace(_existingTask.TrangThai))
                     {
                         cboStatus.Text = _existingTask.TrangThai;
+                    }
+
+                    if (progressOnly)
+                    {
+                        Text = $"Cập nhật tiến độ - {_existingTask.MaCv}";
+                        foreach (Control c in new Control[] { txtTitle, txtDescription, cboEvent, cboUser, cboPriority, dtpDueDate })
+                            c.Enabled = false;
                     }
                 }
             }

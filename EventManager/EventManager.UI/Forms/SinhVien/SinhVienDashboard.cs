@@ -28,6 +28,7 @@ namespace EventManager.UI.Forms.SinhVien
             SinhVienTheme.SetMenuIcon(btnProfile, "");         // Người dùng
 
             txtQuickSearch.KeyDown += txtQuickSearch_KeyDown;
+            Disposed += (_, _) => DisposeKeptPages();
 
             // Mở màn hình Tra cứu sự kiện mặc định
             ShowPage(btnEvents, new ucTraCuuSuKien(_session));
@@ -43,6 +44,37 @@ namespace EventManager.UI.Forms.SinhVien
 
         private readonly ToolTip _permissionTip = new();
 
+
+        // Trang có ô nhập liệu (hồ sơ cá nhân) được giữ lại khi chuyển trang
+        // để không mất nội dung đang nhập; các trang khác tạo mới để luôn tải dữ liệu mới nhất.
+        private readonly Dictionary<Button, UserControl> _keptPages = new();
+
+        private UserControl KeepPage(Button menuButton, Func<UserControl> create)
+        {
+            if (!_keptPages.TryGetValue(menuButton, out var page) || page.IsDisposed)
+            {
+                page = create();
+                _keptPages[menuButton] = page;
+            }
+            return page;
+        }
+
+        private void ClearContent()
+        {
+            while (pnlContent.Controls.Count > 0)
+            {
+                var old = pnlContent.Controls[0];
+                if (old is UserControl uc && _keptPages.ContainsValue(uc)) pnlContent.Controls.Remove(old);
+                else old.Dispose();
+            }
+        }
+
+        private void DisposeKeptPages()
+        {
+            foreach (var page in _keptPages.Values) if (!page.IsDisposed) page.Dispose();
+            _keptPages.Clear();
+        }
+
         // --- Nhúng màn hình con vào pnlContent và tô sáng nút đang chọn ---
         private void ShowPage(Button menuButton, UserControl page)
         {
@@ -51,8 +83,8 @@ namespace EventManager.UI.Forms.SinhVien
             menuButton.BackColor = SinhVienTheme.MenuActive;
             lblPageTitle.Text = menuButton.Text;
 
-            while (pnlContent.Controls.Count > 0)
-                pnlContent.Controls[0].Dispose();
+            if (pnlContent.Controls.Count == 1 && pnlContent.Controls[0] == page) return;
+            ClearContent();
 
             page.Dock = DockStyle.Fill;
             pnlContent.Controls.Add(page);
@@ -75,7 +107,7 @@ namespace EventManager.UI.Forms.SinhVien
 
         private void btnProfile_Click(object sender, EventArgs e)
         {
-            ShowPage(btnProfile, new ucThongTinCaNhan(_session));
+            ShowPage(btnProfile, KeepPage(btnProfile, () => new ucThongTinCaNhan(_session)));
         }
 
         // Ô tìm nhanh trên thanh trên cùng: mở Tra cứu sự kiện với từ khóa đã nhập

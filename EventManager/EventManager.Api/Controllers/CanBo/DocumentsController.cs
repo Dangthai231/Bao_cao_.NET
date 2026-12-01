@@ -28,14 +28,19 @@ namespace EventManager.Api.Controllers.CanBo
         {
             // Dùng Entity Framework để lấy tất cả dữ liệu từ bảng Documents trong Database
             // Không tải cột FileData (nội dung file) khi chỉ hiển thị danh sách
-            var documents = await _context.Documents.AsNoTracking()
-                .Select(d => new { d.Id, d.FileName, d.FileType, d.FileSize, d.UploadDate, d.UploadedBy, HasFile = d.FileData != null })
+            var documents = await AccessibleDocuments().AsNoTracking()
+                .Select(d => new { d.Id, d.EventId, d.FileName, d.FileType, d.FileSize, d.UploadDate, d.UploadedBy, HasFile = d.FileData != null })
                 .ToListAsync();
+            var eventIds = documents.Select(d => d.EventId).Where(id => id > 0).Distinct().ToList();
+            var titles = await _context.Events.AsNoTracking().Where(e => eventIds.Contains(e.Id))
+                .ToDictionaryAsync(e => e.Id, e => e.Title);
 
             // Chuyển đổi dữ liệu từ Model (chứa cấu trúc DB) sang DTO (để gửi về WinForms hiển thị)
             var listDocs = documents.Select(doc => new DocumentDto
             {
                 Id = doc.Id,
+                EventId = doc.EventId,
+                EventTitle = doc.EventId > 0 ? titles.GetValueOrDefault(doc.EventId, "(sự kiện đã xóa)") : "Tài liệu chung",
                 FileName = doc.FileName,
                 FileType = doc.FileType,
                 FileSize = doc.FileSize,
@@ -53,7 +58,7 @@ namespace EventManager.Api.Controllers.CanBo
         public async Task<IActionResult> DeleteDocument(int id)
         {
             // Tìm tài liệu trong Database theo ID
-            var doc = await _context.Documents.FindAsync(id);
+            var doc = await AccessibleDocuments().FirstOrDefaultAsync(d => d.Id == id);
 
             // Nếu không tìm thấy
             if (doc == null)
@@ -76,6 +81,31 @@ namespace EventManager.Api.Controllers.CanBo
 
             return Ok(new { message = $"Đã xóa thành công tài liệu: {doc.FileName}" });
         }
+        /// <summary>
+        /// Tài liệu được xem / tải: tài liệu chung (EventId = 0), tài liệu của sự kiện mình phụ trách,
+        /// hoặc do chính mình tải lên. Admin xem tất cả.
+        /// </summary>
+        private IQueryable<Document> AccessibleDocuments()
+        {
+            if (User.IsInRole(AuthHelper.Admin)) return _context.Documents;
+            var events = AuthHelper.ManagedEvents(_context, User);
+            string me = CurrentUsername();
+            return _context.Documents.Where(d => d.EventId == 0 || d.UploadedBy == me || events.Any(e => e.Id == d.EventId));
+        }
+
+        // GET: api/canbo/documents/events - sự kiện được chọn khi tải tài liệu lên
+        [Permission("Quản lý tài liệu sự kiện")]
+        [HttpGet("events")]
+        public async Task<IActionResult> GetEvents()
+        {
+            var events = await AuthHelper.ManagedEvents(_context, User).AsNoTracking()
+                .Where(e => e.Status != "Cancelled")
+                .OrderByDescending(e => e.StartDate)
+                .Select(e => new { e.Id, e.Title })
+                .ToListAsync();
+            return Ok(events);
+        }
+
         private string CurrentUsername() =>
             User.FindFirst(System.Security.Claims.ClaimTypes.Name)?.Value
             ?? User.FindFirst("unique_name")?.Value ?? string.Empty;
@@ -101,8 +131,13 @@ namespace EventManager.Api.Controllers.CanBo
             if (data.Length > MaxFileBytes)
                 return BadRequest(new { message = "File vượt quá 10 MB!" });
 
+            int eventId = Math.Max(0, request.EventId);
+            if (eventId > 0 && !await AuthHelper.ManagedEvents(_context, User).AnyAsync(e => e.Id == eventId))
+                return BadRequest(new { message = "Chỉ gắn được tài liệu vào sự kiện bạn phụ trách!" });
+
             var newDoc = new Document
             {
+                EventId = eventId,
                 FileName = System.IO.Path.GetFileName(request.FileName),
                 FileType = request.FileType,
                 // Kích thước tính từ nội dung thật, không tin giá trị client gửi
@@ -123,7 +158,7 @@ namespace EventManager.Api.Controllers.CanBo
         [Permission("Quản lý tài liệu sự kiện")]
         public async Task<IActionResult> DownloadDocument(int id)
         {
-            var doc = await _context.Documents.AsNoTracking().FirstOrDefaultAsync(d => d.Id == id);
+            var doc = await AccessibleDocuments().AsNoTracking().FirstOrDefaultAsync(d => d.Id == id);
             if (doc == null) return NotFound(new { message = "Không tìm thấy tài liệu!" });
             if (doc.FileData == null || doc.FileData.Length == 0)
                 return NotFound(new { message = "Tài liệu này chỉ có thông tin, chưa lưu nội dung file (tải lên từ phiên bản cũ)." });

@@ -306,7 +306,10 @@ namespace EventManager.UI.UserControls.Admin
             }
             else if (property == "Status" && e.Value is string status)
             {
-                e.Value = AdminHelper.EventStatusText(status);
+                // Sự kiện: hiện trạng thái theo thời gian (Sắp diễn ra / Đang diễn ra / Đã kết thúc / Đã hủy) như Sinh viên thấy
+                e.Value = grid.Rows[e.RowIndex].DataBoundItem is EventManager.UI.Models.AdminEventDto ev && !string.IsNullOrEmpty(ev.DisplayStatus)
+                    ? ev.DisplayStatus
+                    : AdminHelper.EventStatusText(status);
                 e.FormattingApplied = true;
             }
             else

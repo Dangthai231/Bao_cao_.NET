@@ -145,8 +145,8 @@ namespace EventManager.UI.UserControls.CanBo
             }
 
             SetupStatPanel(pnlStat1, lblStat1Title, lblTotalEvents,        10, Color.FromArgb(70, 130, 180),  "Tổng sự kiện");
-            SetupStatPanel(pnlStat2, lblStat2Title, lblOngoing,           130, Color.FromArgb(30, 144, 255),  "Đang diễn ra");
-            SetupStatPanel(pnlStat3, lblStat3Title, lblCompleted,         250, Color.FromArgb(60, 179, 113),  "Hoàn thành");
+            SetupStatPanel(pnlStat2, lblStat2Title, lblOngoing,           130, Color.FromArgb(30, 144, 255),  "Sắp/đang diễn ra");
+            SetupStatPanel(pnlStat3, lblStat3Title, lblCompleted,         250, Color.FromArgb(60, 179, 113),  "Đã kết thúc");
             SetupStatPanel(pnlStat4, lblStat4Title, lblCancelled,         370, Color.FromArgb(220, 80, 80),   "Đã hủy");
             SetupStatPanel(pnlStat5, lblStat5Title, lblTotalParticipants, 490, Color.FromArgb(148, 103, 189), "T.số tham gia");
             SetupStatPanel(pnlStat6, lblStat6Title, lblAttended,          610, Color.FromArgb(23, 162, 184),  "Đã tham dự");

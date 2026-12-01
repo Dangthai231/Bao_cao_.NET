@@ -15,6 +15,7 @@ namespace EventManager.Api.Controllers.CanBo
     [Route("api/canbo/notifications")]
     [Authorize(Roles = AuthHelper.CanBo + "," + AuthHelper.Admin)]
     [ApiController]
+    [Permission(Admin = "Quản lý thông báo")]
     public class NotificationsController : ControllerBase
     {
         private readonly AppDbContext _context;
@@ -97,6 +98,10 @@ namespace EventManager.Api.Controllers.CanBo
                 await NotificationRules.AddWithNewCodeAsync(_context, newNotification);
 
                 return Ok(new { message = "Tạo thông báo thành công!", notificationCode = newNotification.NotificationCode });
+            }
+            catch (DbLockTimeoutException ex)
+            {
+                return StatusCode(503, new { message = ex.Message });
             }
             catch (Exception ex)
             {

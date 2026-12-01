@@ -28,7 +28,7 @@ namespace EventManager.Api.Controllers.CanBo
         /// Trả về dữ liệu thống kê để vẽ biểu đồ ở FE.
         /// </summary>
         [HttpGet("statistics")]
-        [Permission("Lập báo cáo")]
+        [Permission("Lập báo cáo", Admin = "Báo cáo")]
         public async Task<IActionResult> GetStatistics(
             [FromQuery] DateTime? fromDate,
             [FromQuery] DateTime? toDate)
@@ -43,13 +43,17 @@ namespace EventManager.Api.Controllers.CanBo
 
             // Chỉ SELECT các cột cần thiết để tránh lỗi khi DB chưa có cột mới
             var allEvents = await eventsQuery
-                .Select(e => new { e.Id, e.Status, e.StartDate })
+                .Select(e => new { e.Id, e.Status, e.StartDate, e.EndDate })
                 .ToListAsync();
+            // Trạng thái tính theo thời gian, cùng quy tắc với phân hệ Sinh viên và Admin
+            var now = DateTime.Now;
+            var statuses = allEvents.Select(e => SinhVien.SinhVienHelper.GetDisplayStatus(
+                new Models.Event { Status = e.Status, StartDate = e.StartDate, EndDate = e.EndDate }, now)).ToList();
 
             var total      = allEvents.Count;
-            var ongoing    = allEvents.Count(e => e.Status == "Ongoing");
-            var completed  = allEvents.Count(e => e.Status == "Completed");
-            var cancelled  = allEvents.Count(e => e.Status == "Cancelled");
+            var ongoing    = statuses.Count(s => s == SinhVien.SinhVienHelper.EventUpcoming || s == SinhVien.SinhVienHelper.EventHappening);
+            var completed  = statuses.Count(s => s == SinhVien.SinhVienHelper.EventFinished);
+            var cancelled  = statuses.Count(s => s == SinhVien.SinhVienHelper.EventCancelled);
 
             // Số sự kiện theo tháng
             var eventsByMonth = Enumerable.Range(1, 12).ToDictionary(

@@ -41,6 +41,19 @@ namespace EventManager.UI.UserControls
             ApplyButtonRounded(btnExport, 6);
             ApplyButtonRounded(btnDelete, 6);
 
+            // Cột "Sự kiện" và ô chọn sự kiện khi tải lên (tài liệu chung hoặc tài liệu của sự kiện mình phụ trách)
+            dgvDocuments.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Sự kiện", DataPropertyName = "EventTitle", Name = "colEvent" });
+            var lblEvent = new Label { Text = "Gắn với:", AutoSize = true, Font = new Font("Segoe UI", 9F), ForeColor = Color.FromArgb(71, 85, 105),
+                Anchor = AnchorStyles.Bottom | AnchorStyles.Right };
+            cboUploadEvent = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 260, Font = new Font("Segoe UI", 9.25F),
+                Anchor = AnchorStyles.Bottom | AnchorStyles.Right };
+            cboUploadEvent.Items.Add(new DocumentEventOption { Id = 0, Title = "Tài liệu chung" });
+            cboUploadEvent.SelectedIndex = 0;
+            cboUploadEvent.Location = new Point(pnlTableCard.Right - cboUploadEvent.Width, btnUpload.Top + 6);
+            lblEvent.Location = new Point(cboUploadEvent.Left - 62, btnUpload.Top + 10);
+            Controls.Add(lblEvent);
+            Controls.Add(cboUploadEvent);
+
             this.Load += ucManageDocuments_Load;
             // Nhấp đúp một dòng để tải tài liệu về máy
             dgvDocuments.CellDoubleClick += async (s, e) => { if (e.RowIndex >= 0) await DownloadSelectedAsync(); };
@@ -66,8 +79,29 @@ namespace EventManager.UI.UserControls
         }
 
         // Tạo sự kiện Load cho UserControl (Nhấp đúp chuột vào nền giao diện để tự sinh ra hàm này)
+        private readonly ComboBox cboUploadEvent;
+
+        private async Task LoadUploadEventsAsync()
+        {
+            try
+            {
+                var events = await _apiService.GetDocumentEventsAsync();
+                if (IsDisposed) return;
+                int keep = (cboUploadEvent.SelectedItem as DocumentEventOption)?.Id ?? 0;
+                cboUploadEvent.Items.Clear();
+                cboUploadEvent.Items.Add(new DocumentEventOption { Id = 0, Title = "Tài liệu chung" });
+                foreach (var ev in events) cboUploadEvent.Items.Add(ev);
+                cboUploadEvent.SelectedItem = cboUploadEvent.Items.OfType<DocumentEventOption>().FirstOrDefault(x => x.Id == keep) ?? cboUploadEvent.Items[0];
+            }
+            catch
+            {
+                // Không tải được danh sách sự kiện: vẫn tải lên được tài liệu chung
+            }
+        }
+
         private async void ucManageDocuments_Load(object sender, EventArgs e)
         {
+            if (cboUploadEvent.Items.Count <= 1) await LoadUploadEventsAsync();
             try
             {
                 // Lấy dữ liệu từ BE và đổ thẳng vào DataSource của bảng
@@ -123,12 +157,13 @@ namespace EventManager.UI.UserControls
                     FileName = fileInfo.Name,
                     FileType = fileInfo.Extension.Replace(".", "").ToUpper(),
                     FileSize = sizeStr,
+                    EventId = (cboUploadEvent.SelectedItem as DocumentEventOption)?.Id ?? 0,
                     // Gửi kèm nội dung file để máy chủ lưu, sau này tải về được
                     FileContentBase64 = Convert.ToBase64String(File.ReadAllBytes(ofd.FileName))
                 };
 
                 // Gọi API lưu DB
-                bool isUploaded = await _apiService.UploadDocumentAsync(newDoc);
+                var (isUploaded, uploadMessage) = await _apiService.UploadDocumentAsync(newDoc);
 
                 if (isUploaded)
                 {
@@ -138,7 +173,7 @@ namespace EventManager.UI.UserControls
                 }
                 else
                 {
-                    MessageBox.Show("Lỗi khi lưu vào máy chủ!", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show("Lỗi khi lưu vào máy chủ: " + uploadMessage, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
         }
@@ -211,7 +246,7 @@ namespace EventManager.UI.UserControls
                     try
                     {
                         // Gọi API gửi lệnh xóa bằng ID xuống Backend (để xóa trong DB)
-                        bool isDeleted = await _apiService.DeleteDocumentAsync(docId);
+                        var (isDeleted, deleteMessage) = await _apiService.DeleteDocumentAsync(docId);
 
                         if (isDeleted)
                         {
@@ -222,7 +257,7 @@ namespace EventManager.UI.UserControls
                         }
                         else
                         {
-                            MessageBox.Show("Xóa thất bại. Vui lòng thử lại sau!", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                            MessageBox.Show("Xóa thất bại: " + deleteMessage, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
                         }
                     }
                     catch (Exception ex)
