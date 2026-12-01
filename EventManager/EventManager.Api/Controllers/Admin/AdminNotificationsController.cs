@@ -42,7 +42,7 @@ namespace EventManager.Api.Controllers.Admin
             {
                 Id = n.Id,
                 NotificationCode = string.IsNullOrWhiteSpace(n.NotificationCode) ? $"TB{n.Id:D3}" : n.NotificationCode,
-                Title = n.Title,
+                Title = string.IsNullOrWhiteSpace(n.Title) ? n.Message : n.Title,
                 Content = n.Content,
                 TargetAudience = n.TargetAudience,
                 Status = n.Status,
