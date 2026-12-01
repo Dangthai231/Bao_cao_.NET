@@ -17,7 +17,7 @@ namespace EventManager.UI.Models
         public int ChuaDiemDanh { get; set; }
 
         public string DisplayText => Id == 0 
-            ? $"📋 {TenSuKien} ({TongSoNguoi})" 
+            ? $"{TenSuKien} ({TongSoNguoi})" 
             : $"{TenSuKien} ({TongSoNguoi} SV)";
     }
 

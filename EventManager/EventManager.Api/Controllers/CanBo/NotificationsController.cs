@@ -1,3 +1,5 @@
+using EventManager.Api.Controllers.Auth;
+using Microsoft.AspNetCore.Authorization;
 using EventManager.Api.Data;
 using EventManager.Api.DTOs;
 using EventManager.Api.Models;
@@ -11,6 +13,7 @@ using System.Threading.Tasks;
 namespace EventManager.Api.Controllers.CanBo
 {
     [Route("api/canbo/notifications")]
+    [Authorize(Roles = AuthHelper.CanBo + "," + AuthHelper.Admin)]
     [ApiController]
     public class NotificationsController : ControllerBase
     {
@@ -53,6 +56,18 @@ namespace EventManager.Api.Controllers.CanBo
         }
 
         // 2. POST: api/canbo/notifications - Tạo mới thông báo
+        // Cán bộ chỉ được đặt các trạng thái này; duyệt / đăng / gỡ là việc của Admin
+        private static readonly string[] CanBoStatuses = { "Nháp", "Đã gửi", "Đã hủy" };
+        // Thông báo Admin đã duyệt hoặc đã đăng thì Cán bộ không sửa / xóa được nữa
+        private static readonly string[] LockedStatuses = { "Đã duyệt", "Đã đăng", "Đã gỡ" };
+
+        // Thông báo do chính tài khoản này tạo (Admin được xử lý mọi thông báo)
+        private bool IsOwner(Notification n)
+            => User.IsInRole(AuthHelper.Admin) || n.CreatedById == AuthHelper.GetUserId(User);
+
+        private static string CanBoStatus(string? requested)
+            => CanBoStatuses.Contains(requested ?? "") ? requested! : "Đã gửi";
+
         [HttpPost]
         public async Task<IActionResult> CreateNotification([FromBody] NotificationDto request)
         {
@@ -100,9 +115,9 @@ namespace EventManager.Api.Controllers.CanBo
                     Message = messageText,
                     TargetAudience = string.IsNullOrWhiteSpace(request.TargetAudience) ? "Tất cả người tham gia" : request.TargetAudience,
                     SendDate = request.SendDate != default ? request.SendDate : DateTime.Now,
-                    Status = string.IsNullOrWhiteSpace(request.Status) ? "Đã gửi" : request.Status,
+                    Status = CanBoStatus(request.Status),
                     SentAt = request.SendDate != default ? request.SendDate : DateTime.Now,
-                    CreatedById = 2
+                    CreatedById = AuthHelper.GetUserId(User)
                 };
 
                 _context.Notifications.Add(newNotification);
@@ -141,6 +156,20 @@ namespace EventManager.Api.Controllers.CanBo
                     return NotFound(new { message = $"Không tìm thấy thông báo có mã {code}!" });
                 }
 
+                if (LockedStatuses.Contains(notif.Status ?? ""))
+                {
+                    return Conflict(new { message = $"Thông báo đang ở trạng thái \"{notif.Status}\" (Admin đã xử lý), không thể sửa." });
+                }
+
+                if (!IsOwner(notif))
+                {
+                    return StatusCode(403, new { message = "Bạn chỉ được sửa / xóa thông báo do chính mình tạo!" });
+                }
+                if (string.IsNullOrWhiteSpace(request.Title))
+                {
+                    return BadRequest(new { message = "Tiêu đề thông báo không được để trống!" });
+                }
+
                 var contentText = request.Content ?? string.Empty;
                 var messageText = string.IsNullOrWhiteSpace(contentText) ? request.Title : contentText;
 
@@ -149,7 +178,8 @@ namespace EventManager.Api.Controllers.CanBo
                 notif.Message = messageText;
                 notif.TargetAudience = string.IsNullOrWhiteSpace(request.TargetAudience) ? "Tất cả người tham gia" : request.TargetAudience;
                 notif.SendDate = request.SendDate != default ? request.SendDate : DateTime.Now;
-                notif.Status = string.IsNullOrWhiteSpace(request.Status) ? "Đã gửi" : request.Status;
+                // Sửa lại thông báo bị từ chối => gửi lại cho Admin duyệt
+                notif.Status = CanBoStatus(request.Status);
                 notif.SentAt = notif.SendDate;
 
                 await _context.SaveChangesAsync();
@@ -185,6 +215,16 @@ namespace EventManager.Api.Controllers.CanBo
                 if (notif == null)
                 {
                     return NotFound(new { message = $"Không tìm thấy thông báo có mã {code}!" });
+                }
+
+                if (!IsOwner(notif))
+                {
+                    return StatusCode(403, new { message = "Bạn chỉ được sửa / xóa thông báo do chính mình tạo!" });
+                }
+
+                if (LockedStatuses.Contains(notif.Status ?? ""))
+                {
+                    return Conflict(new { message = $"Thông báo đang ở trạng thái \"{notif.Status}\" (Admin đã xử lý), không thể xóa." });
                 }
 
                 _context.Notifications.Remove(notif);

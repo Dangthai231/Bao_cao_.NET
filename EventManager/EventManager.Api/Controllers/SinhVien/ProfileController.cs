@@ -1,3 +1,5 @@
+using EventManager.Api.Controllers.Auth;
+using Microsoft.AspNetCore.Authorization;
 using EventManager.Api.Data;
 using EventManager.Api.DTOs.SinhVien;
 using Microsoft.AspNetCore.Mvc;
@@ -12,8 +14,9 @@ namespace EventManager.Api.Controllers.SinhVien
     /// Use case "Quản lý thông tin cá nhân": xem và cập nhật thông tin
     /// </summary>
     [Route("api/sinhvien/profile")]
+    [Authorize(Roles = AuthHelper.SinhVien)]
     [ApiController]
-    public class ProfileController : ControllerBase
+    public class ProfileController : SinhVienControllerBase
     {
         private readonly AppDbContext _context;
 
@@ -72,10 +75,11 @@ namespace EventManager.Api.Controllers.SinhVien
                 return BadRequest(new { message = "Số điện thoại phải gồm 10-11 chữ số và bắt đầu bằng 0!" });
             }
 
-            // Đổi mật khẩu nếu có nhập mật khẩu mới
+            // Đổi mật khẩu nếu có nhập mật khẩu mới (giống Admin đổi mật khẩu: kiểm tra và lưu bằng BCrypt)
             if (!string.IsNullOrEmpty(request.NewPassword))
             {
-                if (request.CurrentPassword != user.Password)
+                if (string.IsNullOrEmpty(request.CurrentPassword) || string.IsNullOrEmpty(user.PasswordHash)
+                    || !BCrypt.Net.BCrypt.Verify(request.CurrentPassword, user.PasswordHash))
                 {
                     return BadRequest(new { message = "Mật khẩu hiện tại không đúng!" });
                 }
@@ -83,7 +87,11 @@ namespace EventManager.Api.Controllers.SinhVien
                 {
                     return BadRequest(new { message = "Mật khẩu mới phải có ít nhất 6 ký tự!" });
                 }
-                user.Password = request.NewPassword;
+                if (request.NewPassword == request.CurrentPassword)
+                {
+                    return BadRequest(new { message = "Mật khẩu mới phải khác mật khẩu hiện tại!" });
+                }
+                user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.NewPassword);
             }
 
             user.FullName = request.FullName.Trim();

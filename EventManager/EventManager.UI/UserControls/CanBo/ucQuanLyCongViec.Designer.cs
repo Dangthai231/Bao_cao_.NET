@@ -88,7 +88,7 @@ namespace EventManager.UI.UserControls.CanBo
             lblSubtitle.AutoSize = true;
 
             btnRefresh.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
-            btnRefresh.Text = "🔄  Làm mới";
+            btnRefresh.Text = "Làm mới";
             btnRefresh.Location = new System.Drawing.Point(670, 6);
             btnRefresh.Size = new System.Drawing.Size(100, 36);
             btnRefresh.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -140,7 +140,7 @@ namespace EventManager.UI.UserControls.CanBo
             pnlAverageProgress.Controls.Add(lblAvgTitle);
             pnlAverageProgress.Controls.Add(lblAvgPercent);
 
-            lblAvgTitle.Text = "📊  Tiến độ trung bình toàn bộ kế hoạch";
+            lblAvgTitle.Text = "Tiến độ trung bình toàn bộ kế hoạch";
             lblAvgTitle.Font = new System.Drawing.Font("Segoe UI", 9.25F, System.Drawing.FontStyle.Bold);
             lblAvgTitle.ForeColor = System.Drawing.Color.FromArgb(15, 23, 42);
             lblAvgTitle.Location = new System.Drawing.Point(14, 14);

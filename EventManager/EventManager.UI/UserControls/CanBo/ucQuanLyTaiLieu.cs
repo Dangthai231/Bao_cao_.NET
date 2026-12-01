@@ -42,6 +42,8 @@ namespace EventManager.UI.UserControls
             ApplyButtonRounded(btnDelete, 6);
 
             this.Load += ucManageDocuments_Load;
+            // Nhấp đúp một dòng để tải tài liệu về máy
+            dgvDocuments.CellDoubleClick += async (s, e) => { if (e.RowIndex >= 0) await DownloadSelectedAsync(); };
         }
 
         private void ApplyButtonRounded(Button btn, int radius)
@@ -78,6 +80,22 @@ namespace EventManager.UI.UserControls
             }
         }
 
+        private async Task DownloadSelectedAsync()
+        {
+            if (dgvDocuments.CurrentRow?.DataBoundItem is not DocumentDto doc) return;
+            using var sfd = new SaveFileDialog { FileName = doc.FileName, Filter = "Tất cả các file|*.*" };
+            if (sfd.ShowDialog() != DialogResult.OK) return;
+
+            var (data, message) = await _apiService.DownloadDocumentAsync(doc.Id);
+            if (data == null)
+            {
+                MessageBox.Show(message, "Không tải được", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            File.WriteAllBytes(sfd.FileName, data);
+            MessageBox.Show("Đã tải tài liệu về: " + sfd.FileName, "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
         private async void btnUpload_Click(object sender, EventArgs e)
         {
             OpenFileDialog ofd = new OpenFileDialog();
@@ -87,6 +105,11 @@ namespace EventManager.UI.UserControls
             {
                 // Phân tích file người dùng vừa chọn
                 FileInfo fileInfo = new FileInfo(ofd.FileName);
+                if (fileInfo.Length > 10 * 1024 * 1024)
+                {
+                    MessageBox.Show("File vượt quá 10 MB, vui lòng chọn file nhỏ hơn!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
 
                 // Tính dung lượng file cho đẹp (KB hoặc MB)
                 long sizeBytes = fileInfo.Length;
@@ -99,7 +122,9 @@ namespace EventManager.UI.UserControls
                 {
                     FileName = fileInfo.Name,
                     FileType = fileInfo.Extension.Replace(".", "").ToUpper(),
-                    FileSize = sizeStr
+                    FileSize = sizeStr,
+                    // Gửi kèm nội dung file để máy chủ lưu, sau này tải về được
+                    FileContentBase64 = Convert.ToBase64String(File.ReadAllBytes(ofd.FileName))
                 };
 
                 // Gọi API lưu DB

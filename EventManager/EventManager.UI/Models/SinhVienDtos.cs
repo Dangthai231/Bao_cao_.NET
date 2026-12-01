@@ -77,4 +77,15 @@ namespace EventManager.UI.Models
         public string CurrentPassword { get; set; }
         public string NewPassword { get; set; }
     }
+
+    /// <summary>Thông báo đã được Admin duyệt và đăng, hiển thị cho sinh viên</summary>
+    public class StudentNotificationDto
+    {
+        public int Id { get; set; }
+        public string Code { get; set; }
+        public string Title { get; set; }
+        public string Content { get; set; }
+        public string TargetAudience { get; set; }
+        public DateTime SendDate { get; set; }
+    }
 }

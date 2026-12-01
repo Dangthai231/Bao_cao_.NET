@@ -1,3 +1,5 @@
+using EventManager.Api.Controllers.Auth;
+using Microsoft.AspNetCore.Authorization;
 using EventManager.Api.Data;
 using EventManager.Api.DTOs;
 using EventManager.Api.Models;
@@ -6,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 namespace EventManager.Api.Controllers.CanBo
 {
     [Route("api/canbo/documents")]
+    [Authorize(Roles = AuthHelper.CanBo + "," + AuthHelper.Admin)]
     [ApiController]
 
     public class DocumentsController :ControllerBase
@@ -23,7 +26,10 @@ namespace EventManager.Api.Controllers.CanBo
         public async Task<IActionResult> GetDocuments()
         {
             // Dùng Entity Framework để lấy tất cả dữ liệu từ bảng Documents trong Database
-            var documents = await _context.Documents.ToListAsync();
+            // Không tải cột FileData (nội dung file) khi chỉ hiển thị danh sách
+            var documents = await _context.Documents.AsNoTracking()
+                .Select(d => new { d.Id, d.FileName, d.FileType, d.FileSize, d.UploadDate, d.UploadedBy, HasFile = d.FileData != null })
+                .ToListAsync();
 
             // Chuyển đổi dữ liệu từ Model (chứa cấu trúc DB) sang DTO (để gửi về WinForms hiển thị)
             var listDocs = documents.Select(doc => new DocumentDto
@@ -33,7 +39,8 @@ namespace EventManager.Api.Controllers.CanBo
                 FileType = doc.FileType,
                 FileSize = doc.FileSize,
                 UploadDate = doc.UploadDate.ToString("dd/MM/yyyy"), // Format ngày cho đẹp
-                UploadedBy = doc.UploadedBy
+                UploadedBy = doc.UploadedBy,
+                HasFile = doc.HasFile
             }).ToList();
 
             return Ok(listDocs);
@@ -60,23 +67,49 @@ namespace EventManager.Api.Controllers.CanBo
 
             return Ok(new { message = $"Đã xóa thành công tài liệu: {doc.FileName}" });
         }
+        private const int MaxFileBytes = 10 * 1024 * 1024; // 10 MB
+
+        // --- 3. API TẢI LÊN: lưu cả nội dung file vào CSDL (không cần thư mục lưu trữ riêng) ---
         [HttpPost]
         public async Task<IActionResult> UploadDocument([FromBody] DocumentDto request)
         {
-            // Tạo đối tượng Model để lưu vào Database
+            if (request == null || string.IsNullOrWhiteSpace(request.FileName))
+                return BadRequest(new { message = "Chưa chọn tài liệu!" });
+
+            byte[]? data = null;
+            if (!string.IsNullOrWhiteSpace(request.FileContentBase64))
+            {
+                try { data = Convert.FromBase64String(request.FileContentBase64); }
+                catch (FormatException) { return BadRequest(new { message = "Nội dung file không hợp lệ!" }); }
+                if (data.Length > MaxFileBytes)
+                    return BadRequest(new { message = "File vượt quá 10 MB!" });
+            }
+
             var newDoc = new Document
             {
-                FileName = request.FileName,
+                FileName = System.IO.Path.GetFileName(request.FileName),
                 FileType = request.FileType,
                 FileSize = request.FileSize,
                 UploadDate = DateTime.Now,
-                UploadedBy = "Cán bộ" // Thực tế đi làm sẽ lấy Username từ token người đang đăng nhập
+                // Người tải lên lấy từ tài khoản đang đăng nhập (JWT)
+                UploadedBy = User.Identity?.Name ?? User.FindFirst("unique_name")?.Value ?? "Cán bộ",
+                FileData = data,
+                ContentType = "application/octet-stream"
             };
-
             _context.Documents.Add(newDoc);
             await _context.SaveChangesAsync();
+            return Ok(new { message = "Tải lên tài liệu thành công!" });
+        }
 
-            return Ok(new { message = "Lưu tài liệu vào Database thành công!" });
+        // --- 4. API TẢI VỀ: trả nội dung file đã lưu ---
+        [HttpGet("{id}/download")]
+        public async Task<IActionResult> DownloadDocument(int id)
+        {
+            var doc = await _context.Documents.AsNoTracking().FirstOrDefaultAsync(d => d.Id == id);
+            if (doc == null) return NotFound(new { message = "Không tìm thấy tài liệu!" });
+            if (doc.FileData == null || doc.FileData.Length == 0)
+                return NotFound(new { message = "Tài liệu này chỉ có thông tin, chưa lưu nội dung file (tải lên từ phiên bản cũ)." });
+            return File(doc.FileData, doc.ContentType ?? "application/octet-stream", doc.FileName);
         }
     }
 }

@@ -1,3 +1,5 @@
+using EventManager.Api.Controllers.Auth;
+using Microsoft.AspNetCore.Authorization;
 using EventManager.Api.Data;
 using EventManager.Api.DTOs;
 using Microsoft.AspNetCore.Mvc;
@@ -10,6 +12,7 @@ using System.Threading.Tasks;
 namespace EventManager.Api.Controllers.CanBo
 {
     [Route("api/canbo/participants")]
+    [Authorize(Roles = AuthHelper.CanBo + "," + AuthHelper.Admin)]
     [ApiController]
     public class ParticipantsController : ControllerBase
     {
@@ -20,57 +23,59 @@ namespace EventManager.Api.Controllers.CanBo
             _context = context;
         }
 
+        // Trạng thái điểm danh dùng chung với phân hệ Sinh viên (bảng Participants)
+        private const string Present = "Đã điểm danh";
+        private const string Absent = "Vắng";
+        private const string NotYet = "Chưa điểm danh";
+        private const string Cancelled = "Đã hủy";
+
+        private static string AttendanceOf(Models.Participant p) =>
+            p.AttendanceStatus == Present || p.AttendanceStatus == "Có mặt" ? Present
+            : p.AttendanceStatus == Absent || p.AttendanceStatus == "Vắng mặt" ? Absent
+            : NotYet;
+
+        private static ParticipantEventDto Count(ParticipantEventDto dto, List<Models.Participant> regs)
+        {
+            var active = regs.Where(r => r.ConfirmationStatus != Cancelled).ToList();
+            dto.TongSoNguoi = active.Count;
+            dto.DaDiemDanh = active.Count(r => AttendanceOf(r) == Present);
+            dto.Vang = active.Count(r => AttendanceOf(r) == Absent);
+            dto.ChuaDiemDanh = active.Count(r => AttendanceOf(r) == NotYet);
+            return dto;
+        }
+
         // =========================================================================
         // 1. GET: api/canbo/participants/events - Danh sách sự kiện kèm số lượng SV
+        //    Lấy từ bảng Events + Participants dùng chung (cùng nguồn với Admin và Sinh viên)
         // =========================================================================
         [HttpGet("events")]
         public async Task<IActionResult> GetEventsWithParticipantCounts()
         {
-            var suKiens = await _context.SuKiens
-                .OrderBy(s => s.ThoiGianBatDau ?? DateTime.MaxValue)
-                .ThenBy(s => s.Id)
+            var events = await _context.Events.AsNoTracking()
+                .OrderBy(e => e.StartDate).ThenBy(e => e.Id)
                 .ToListAsync();
+            var regs = await _context.Participants.AsNoTracking().ToListAsync();
 
-            var dangKyList = await _context.DangKySuKiens.ToListAsync();
-
-            var result = new List<ParticipantEventDto>();
-
-            // Phần tử đầu tiên: "Tất cả sự kiện"
-            result.Add(new ParticipantEventDto
+            var result = new List<ParticipantEventDto>
             {
-                Id = 0,
-                MaSuKien = "ALL",
-                TenSuKien = "Tất cả sự kiện",
-                TongSoNguoi = dangKyList.Count,
-                DaDiemDanh = dangKyList.Count(d => d.TrangThai == "Đã tham gia"),
-                Vang = dangKyList.Count(d => d.TrangThai == "Vắng mặt"),
-                ChuaDiemDanh = dangKyList.Count(d => d.TrangThai == "Đã đăng ký" || (d.TrangThai != "Đã tham gia" && d.TrangThai != "Vắng mặt" && d.TrangThai != "Đã hủy"))
-            });
-
-            foreach (var sk in suKiens)
+                Count(new ParticipantEventDto { Id = 0, MaSuKien = "ALL", TenSuKien = "Tất cả sự kiện" }, regs)
+            };
+            foreach (var ev in events)
             {
-                var skDk = dangKyList.Where(d => d.SuKienId == sk.Id).ToList();
-                result.Add(new ParticipantEventDto
+                result.Add(Count(new ParticipantEventDto
                 {
-                    Id = sk.Id,
-                    MaSuKien = sk.MaSuKien ?? $"SK{sk.Id:D3}",
-                    TenSuKien = sk.TenSuKien ?? $"Sự kiện {sk.Id}",
-                    DiaDiem = sk.DiaDiem,
-                    ThoiGianBatDau = sk.ThoiGianBatDau.HasValue
-                        ? DateTime.SpecifyKind(sk.ThoiGianBatDau.Value, DateTimeKind.Utc)
-                        : null,
-                    TongSoNguoi = skDk.Count,
-                    DaDiemDanh = skDk.Count(d => d.TrangThai == "Đã tham gia"),
-                    Vang = skDk.Count(d => d.TrangThai == "Vắng mặt"),
-                    ChuaDiemDanh = skDk.Count(d => d.TrangThai == "Đã đăng ký" || (d.TrangThai != "Đã tham gia" && d.TrangThai != "Vắng mặt" && d.TrangThai != "Đã hủy"))
-                });
+                    Id = ev.Id,
+                    MaSuKien = $"SK{ev.Id:D3}",
+                    TenSuKien = ev.Title,
+                    DiaDiem = ev.Location,
+                    ThoiGianBatDau = DateTime.SpecifyKind(ev.StartDate, DateTimeKind.Local)
+                }, regs.Where(r => r.EventId == ev.Id).ToList()));
             }
-
             return Ok(result);
         }
 
         // =========================================================================
-        // 2. GET: api/canbo/participants/by-event - Lấy danh sách người tham gia theo sự kiện
+        // 2. GET: api/canbo/participants/by-event?suKienId=1&search=&diemDanh=
         // =========================================================================
         [HttpGet("by-event")]
         public async Task<IActionResult> GetParticipantsByEvent(
@@ -78,148 +83,99 @@ namespace EventManager.Api.Controllers.CanBo
             [FromQuery] string? search,
             [FromQuery] string? diemDanh)
         {
-            var dangKyQuery = _context.DangKySuKiens.AsQueryable();
-
+            var query = _context.Participants.AsNoTracking().AsQueryable();
             if (suKienId.HasValue && suKienId.Value > 0)
-            {
-                dangKyQuery = dangKyQuery.Where(d => d.SuKienId == suKienId.Value);
-            }
+                query = query.Where(p => p.EventId == suKienId.Value);
+            var regs = await query.ToListAsync();
 
-            var dangKys = await dangKyQuery.ToListAsync();
-            var suKienIds = dangKys.Select(d => d.SuKienId).Distinct().ToList();
-            var userNames = dangKys.Select(d => d.TenDangNhap).Distinct().ToList();
-
-            var suKiens = await _context.SuKiens
-                .Where(s => suKienIds.Contains(s.Id))
-                .ToDictionaryAsync(s => s.Id);
-
-            var sinhViens = await _context.SinhViens
-                .Where(sv => userNames.Contains(sv.TenDangNhap))
-                .ToDictionaryAsync(sv => sv.TenDangNhap);
+            var eventIds = regs.Select(r => r.EventId).Distinct().ToList();
+            var userIds = regs.Where(r => r.UserId.HasValue).Select(r => r.UserId!.Value).Distinct().ToList();
+            var events = await _context.Events.AsNoTracking().Where(e => eventIds.Contains(e.Id)).ToDictionaryAsync(e => e.Id);
+            var users = await _context.Users.AsNoTracking().Where(u => userIds.Contains(u.Id)).ToDictionaryAsync(u => u.Id);
 
             var list = new List<ParticipantItemDto>();
-
-            foreach (var dk in dangKys)
+            foreach (var r in regs)
             {
-                suKiens.TryGetValue(dk.SuKienId, out var sk);
-                sinhViens.TryGetValue(dk.TenDangNhap, out var sv);
-
-                string dd = dk.TrangThai switch
-                {
-                    "Đã tham gia" => "Đã điểm danh",
-                    "Vắng mặt" => "Vắng",
-                    _ => "Chưa điểm danh"
-                };
-
-                string tt = dk.TrangThai == "Đã hủy" ? "Đã hủy" : "Đã xác nhận";
-
+                events.TryGetValue(r.EventId, out var ev);
+                Models.User? u = null;
+                if (r.UserId.HasValue) users.TryGetValue(r.UserId.Value, out u);
                 list.Add(new ParticipantItemDto
                 {
-                    DangKyId = dk.Id,
-                    SuKienId = dk.SuKienId,
-                    TenSuKien = sk?.TenSuKien ?? $"Sự kiện #{dk.SuKienId}",
-                    MaSinhVien = sv?.MaSinhVien ?? dk.TenDangNhap,
-                    HoTen = sv?.HoTen ?? dk.TenDangNhap,
-                    Email = sv?.Email ?? string.Empty,
-                    SoDienThoai = sv?.SoDienThoai ?? string.Empty,
-                    Lop = sv?.Lop ?? string.Empty,
-                    TenDangNhap = dk.TenDangNhap,
-                    NgayDangKy = dk.NgayDangKy.HasValue
-                        ? DateTime.SpecifyKind(dk.NgayDangKy.Value, DateTimeKind.Utc)
-                        : null,
-                    DiemDanh = dd,
-                    TrangThai = tt
+                    DangKyId = r.Id,
+                    SuKienId = r.EventId,
+                    TenSuKien = ev?.Title ?? $"Sự kiện #{r.EventId}",
+                    MaSinhVien = u?.StudentCode ?? r.ParticipantCode ?? string.Empty,
+                    HoTen = u?.FullName ?? r.FullName,
+                    Email = u?.Email ?? r.Email ?? string.Empty,
+                    SoDienThoai = u?.PhoneNumber ?? r.PhoneNumber ?? string.Empty,
+                    Lop = u?.ClassName ?? string.Empty,
+                    TenDangNhap = u?.Username ?? string.Empty,
+                    NgayDangKy = DateTime.SpecifyKind(r.RegisteredAt, DateTimeKind.Local),
+                    DiemDanh = AttendanceOf(r),
+                    TrangThai = r.ConfirmationStatus == Cancelled ? Cancelled : "Đã xác nhận"
                 });
             }
 
-            // Lọc theo từ khóa tìm kiếm
             if (!string.IsNullOrWhiteSpace(search))
             {
                 string kw = search.Trim().ToLower();
                 list = list.Where(p =>
-                    (p.MaSinhVien != null && p.MaSinhVien.ToLower().Contains(kw)) ||
-                    (p.HoTen != null && p.HoTen.ToLower().Contains(kw)) ||
-                    (p.Email != null && p.Email.ToLower().Contains(kw)) ||
-                    (p.SoDienThoai != null && p.SoDienThoai.ToLower().Contains(kw)) ||
-                    (p.Lop != null && p.Lop.ToLower().Contains(kw)) ||
-                    (p.TenSuKien != null && p.TenSuKien.ToLower().Contains(kw))
-                ).ToList();
+                    p.MaSinhVien.ToLower().Contains(kw) || p.HoTen.ToLower().Contains(kw) ||
+                    p.Email.ToLower().Contains(kw) || p.SoDienThoai.ToLower().Contains(kw) ||
+                    p.Lop.ToLower().Contains(kw) || p.TenSuKien.ToLower().Contains(kw)).ToList();
             }
-
-            // Lọc theo trạng thái điểm danh
             if (!string.IsNullOrWhiteSpace(diemDanh) && !diemDanh.Equals("Tất cả", StringComparison.OrdinalIgnoreCase))
-            {
                 list = list.Where(p => p.DiemDanh.Equals(diemDanh, StringComparison.OrdinalIgnoreCase)).ToList();
-            }
 
-            // Sắp xếp: theo tên sự kiện, sau đó theo họ tên sinh viên
-            list = list.OrderBy(p => p.TenSuKien).ThenBy(p => p.HoTen).ToList();
+            return Ok(list.OrderBy(p => p.TenSuKien).ThenBy(p => p.HoTen).ToList());
+        }
 
-            return Ok(list);
+        // Ghi điểm danh vào bảng Participants -> Sinh viên thấy ngay ở "Sự kiện đã đăng ký"
+        private static string? ApplyAttendance(Models.Participant p, string? diemDanh)
+        {
+            if (p.ConfirmationStatus == Cancelled)
+                return "Sinh viên đã hủy đăng ký, không thể điểm danh!";
+            string value = diemDanh == Present ? Present : diemDanh == Absent || diemDanh == "Vắng mặt" ? Absent : NotYet;
+            p.AttendanceStatus = value;
+            p.Attended = value == Present;
+            return null;
         }
 
         // =========================================================================
-        // 3. PUT: api/canbo/participants/attendance/{dangKyId} - Cập nhật điểm danh 1 SV
+        // 3. PUT: api/canbo/participants/attendance/{dangKyId} - Điểm danh 1 sinh viên
         // =========================================================================
         [HttpPut("attendance/{dangKyId}")]
         public async Task<IActionResult> UpdateAttendanceSingle(long dangKyId, [FromBody] UpdateAttendanceItemDto request)
         {
-            var dk = await _context.DangKySuKiens.FindAsync(dangKyId);
-            if (dk == null)
-            {
+            var p = await _context.Participants.FindAsync((int)dangKyId);
+            if (p == null)
                 return NotFound(new { message = "Không tìm thấy thông tin đăng ký!" });
-            }
 
-            if (dk.TrangThai == "Đã hủy")
-            {
-                return BadRequest(new { message = "Sinh viên đã hủy đăng ký, không thể điểm danh!" });
-            }
+            string? error = ApplyAttendance(p, request.DiemDanh);
+            if (error != null) return BadRequest(new { message = error });
 
-            string dbStatus = request.DiemDanh switch
-            {
-                "Đã điểm danh" => "Đã tham gia",
-                "Vắng" => "Vắng mặt",
-                _ => "Đã đăng ký"
-            };
-
-            dk.TrangThai = dbStatus;
             await _context.SaveChangesAsync();
-
-            return Ok(new { message = "Cập nhật điểm danh thành công!", diemDanh = request.DiemDanh });
+            return Ok(new { message = "Cập nhật điểm danh thành công!", diemDanh = p.AttendanceStatus });
         }
 
         // =========================================================================
-        // 4. PUT: api/canbo/participants/attendance/batch - Cập nhật điểm danh hàng loạt
+        // 4. PUT: api/canbo/participants/attendance/batch - Lưu điểm danh hàng loạt
         // =========================================================================
         [HttpPut("attendance/batch")]
         public async Task<IActionResult> UpdateAttendanceBatch([FromBody] List<UpdateAttendanceItemDto> requests)
         {
             if (requests == null || requests.Count == 0)
-            {
                 return BadRequest(new { message = "Danh sách cập nhật trống!" });
-            }
 
-            var ids = requests.Select(r => r.DangKyId).ToList();
-            var dks = await _context.DangKySuKiens.Where(d => ids.Contains(d.Id)).ToListAsync();
-
+            var ids = requests.Select(r => (int)r.DangKyId).ToList();
+            var regs = await _context.Participants.Where(p => ids.Contains(p.Id)).ToListAsync();
             int updatedCount = 0;
             foreach (var req in requests)
             {
-                var dk = dks.FirstOrDefault(d => d.Id == req.DangKyId);
-                if (dk != null && dk.TrangThai != "Đã hủy")
-                {
-                    string dbStatus = req.DiemDanh switch
-                    {
-                        "Đã điểm danh" => "Đã tham gia",
-                        "Vắng" => "Vắng mặt",
-                        _ => "Đã đăng ký"
-                    };
-
-                    dk.TrangThai = dbStatus;
+                var p = regs.FirstOrDefault(x => x.Id == req.DangKyId);
+                if (p != null && ApplyAttendance(p, req.DiemDanh) == null)
                     updatedCount++;
-                }
             }
-
             await _context.SaveChangesAsync();
             return Ok(new { message = $"Đã lưu điểm danh cho {updatedCount} sinh viên!", updatedCount });
         }
@@ -271,8 +227,13 @@ namespace EventManager.Api.Controllers.CanBo
                 return NotFound(new { message = $"Không tìm thấy người tham gia có mã {code}!" });
             }
 
-            p.AttendanceStatus = request.AttendanceStatus;
-            p.Attended = (request.AttendanceStatus == "Đã điểm danh" || request.AttendanceStatus == "Có mặt");
+            // Dùng chung quy tắc với API mới: chỉ nhận trạng thái hợp lệ, không điểm danh người đã hủy
+            string status = request.AttendanceStatus == "Có mặt" ? Present : request.AttendanceStatus;
+            if (status != Present && status != Absent && status != "Vắng mặt" && status != NotYet)
+                return BadRequest(new { message = "Trạng thái điểm danh không hợp lệ!" });
+
+            string? error = ApplyAttendance(p, status);
+            if (error != null) return BadRequest(new { message = error });
 
             await _context.SaveChangesAsync();
 

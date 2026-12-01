@@ -1,3 +1,5 @@
+using EventManager.Api.Controllers.Auth;
+using Microsoft.AspNetCore.Authorization;
 using EventManager.Api.Data;
 using EventManager.Api.DTOs.SinhVien;
 using EventManager.Api.Models;
@@ -14,8 +16,9 @@ namespace EventManager.Api.Controllers.SinhVien
     /// Use case "Tra cứu sự kiện": xem danh sách, tìm kiếm, lọc theo ngày, xem chi tiết
     /// </summary>
     [Route("api/sinhvien/events")]
+    [Authorize(Roles = AuthHelper.SinhVien)]
     [ApiController]
-    public class EventsController : ControllerBase
+    public class EventsController : SinhVienControllerBase
     {
         private readonly AppDbContext _context;
 

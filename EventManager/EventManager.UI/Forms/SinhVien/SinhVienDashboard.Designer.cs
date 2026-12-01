@@ -32,6 +32,7 @@ namespace EventManager.UI.Forms.SinhVien
             pnlMenu = new FlowLayoutPanel();
             btnEvents = new Button();
             btnMyRegistrations = new Button();
+            btnNotifications = new Button();
             btnProfile = new Button();
             lblBrand = new Label();
             lblFooter = new Label();
@@ -73,6 +74,7 @@ namespace EventManager.UI.Forms.SinhVien
             pnlMenu.AutoScroll = true;
             pnlMenu.Controls.Add(btnEvents);
             pnlMenu.Controls.Add(btnMyRegistrations);
+            pnlMenu.Controls.Add(btnNotifications);
             pnlMenu.Controls.Add(btnProfile);
             pnlMenu.Dock = DockStyle.Fill;
             pnlMenu.FlowDirection = FlowDirection.TopDown;
@@ -123,6 +125,26 @@ namespace EventManager.UI.Forms.SinhVien
             btnMyRegistrations.UseVisualStyleBackColor = false;
             btnMyRegistrations.Click += btnMyRegistrations_Click;
             //
+            // btnNotifications
+            //
+            btnNotifications.BackColor = Color.FromArgb(20, 40, 72);
+            btnNotifications.Cursor = Cursors.Hand;
+            btnNotifications.FlatAppearance.BorderSize = 0;
+            btnNotifications.FlatAppearance.MouseOverBackColor = Color.FromArgb(35, 60, 97);
+            btnNotifications.FlatStyle = FlatStyle.Flat;
+            btnNotifications.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            btnNotifications.ForeColor = Color.White;
+            btnNotifications.Location = new Point(0, 106);
+            btnNotifications.Margin = new Padding(0, 0, 0, 4);
+            btnNotifications.Name = "btnNotifications";
+            btnNotifications.Padding = new Padding(12, 0, 0, 0);
+            btnNotifications.Size = new Size(216, 46);
+            btnNotifications.TabIndex = 2;
+            btnNotifications.Text = "Thông báo";
+            btnNotifications.TextAlign = ContentAlignment.MiddleLeft;
+            btnNotifications.UseVisualStyleBackColor = false;
+            btnNotifications.Click += btnNotifications_Click;
+            //
             // btnProfile
             //
             btnProfile.BackColor = Color.FromArgb(20, 40, 72);
@@ -132,12 +154,12 @@ namespace EventManager.UI.Forms.SinhVien
             btnProfile.FlatStyle = FlatStyle.Flat;
             btnProfile.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             btnProfile.ForeColor = Color.White;
-            btnProfile.Location = new Point(0, 106);
+            btnProfile.Location = new Point(0, 156);
             btnProfile.Margin = new Padding(0, 0, 0, 4);
             btnProfile.Name = "btnProfile";
             btnProfile.Padding = new Padding(12, 0, 0, 0);
             btnProfile.Size = new Size(216, 46);
-            btnProfile.TabIndex = 2;
+            btnProfile.TabIndex = 3;
             btnProfile.Text = "Thông tin cá nhân";
             btnProfile.TextAlign = ContentAlignment.MiddleLeft;
             btnProfile.UseVisualStyleBackColor = false;
@@ -351,6 +373,7 @@ namespace EventManager.UI.Forms.SinhVien
         private FlowLayoutPanel pnlMenu;
         private Button btnEvents;
         private Button btnMyRegistrations;
+        private Button btnNotifications;
         private Button btnProfile;
         private Label lblBrand;
         private Label lblFooter;

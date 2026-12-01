@@ -287,7 +287,7 @@ namespace EventManager.UI.UserControls.SinhVien
             btnDelete.Name = "btnDelete";
             btnDelete.Size = new Size(135, 36);
             btnDelete.TabIndex = 1;
-            btnDelete.Text = "🗑  Xóa đánh giá";
+            btnDelete.Text = "Xóa đánh giá";
             btnDelete.UseVisualStyleBackColor = false;
             //
             // pnlGridCard
@@ -394,7 +394,7 @@ namespace EventManager.UI.UserControls.SinhVien
             lblHistory.Padding = new Padding(14, 0, 0, 0);
             lblHistory.Size = new Size(950, 40);
             lblHistory.TabIndex = 0;
-            lblHistory.Text = "🗂  Đánh giá bạn đã gửi";
+            lblHistory.Text = "Đánh giá bạn đã gửi";
             lblHistory.TextAlign = ContentAlignment.MiddleLeft;
             //
             // ucDanhGiaPhanHoi

@@ -76,7 +76,7 @@ namespace EventManager.UI.Forms.Canbo
 
             btnConfirm = new Button
             {
-                Text = "👤 Phân công",
+                Text = "Phân công",
                 Location = new Point(325, 155),
                 Size = new Size(100, 36),
                 FlatStyle = FlatStyle.Flat,

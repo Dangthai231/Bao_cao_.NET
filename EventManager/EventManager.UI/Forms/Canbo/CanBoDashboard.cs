@@ -27,12 +27,6 @@ namespace EventManager.UI.Forms.Canbo
             SetMenuIcon(btnParticipants, "\uE716");
             SetMenuIcon(btnNotifications, "\uEA8F");
             SetMenuIcon(btnPlans, "\uE8A1");
-
-            // Bell icon
-            btnBell.Paint += (_, e) => DrawBellIcon(e.Graphics, btnBell.Width, btnBell.Height);
-
-            // Avatar circle
-            pnlAvatar.Paint += PnlAvatar_Paint;
         }
 
         public CanBoDashboard(UserSession session) : this()
