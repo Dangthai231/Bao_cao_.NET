@@ -24,13 +24,7 @@ namespace EventManager.Api.Controllers.CanBo
             _context = context;
         }
 
-        private IQueryable<Models.Event> AccessibleEvents()
-        {
-            var events = _context.Events.AsQueryable();
-            if (User.IsInRole(AuthHelper.Admin)) return events;
-            int userId = AuthHelper.GetUserId(User);
-            return events.Where(e => e.ManagerId == userId);
-        }
+        private IQueryable<Models.Event> AccessibleEvents() => AuthHelper.ManagedEvents(_context, User);
 
         private IQueryable<Models.Participant> AccessibleParticipants()
             => _context.Participants.Where(p => AccessibleEvents().Any(e => e.Id == p.EventId));

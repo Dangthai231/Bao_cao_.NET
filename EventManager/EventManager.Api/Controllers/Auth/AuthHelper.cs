@@ -1,4 +1,5 @@
 using EventManager.Api.Data;
+using EventManager.Api.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.EntityFrameworkCore;
@@ -29,6 +30,20 @@ namespace EventManager.Api.Controllers.Auth
                 "SINHVIEN" or "HOCSINH" => SinhVien,
                 _ => role ?? ""
             };
+        }
+
+        internal static IQueryable<Event> ManagedEvents(AppDbContext context, ClaimsPrincipal user)
+        {
+            if (user.IsInRole(Admin)) return context.Events;
+            int userId = GetUserId(user);
+            return context.Events.Where(e => e.ManagerId == userId);
+        }
+
+        internal static IQueryable<CongViec> ManagedTasks(AppDbContext context, ClaimsPrincipal user)
+        {
+            if (user.IsInRole(Admin)) return context.CongViecs;
+            var events = ManagedEvents(context, user);
+            return context.CongViecs.Where(t => t.SuKienId == null || events.Any(e => e.Id == t.SuKienId));
         }
 
         public static bool IsStudent(string? role) => NormalizeRole(role) == SinhVien;

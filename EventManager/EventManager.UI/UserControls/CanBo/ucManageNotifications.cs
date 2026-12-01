@@ -58,6 +58,10 @@ namespace EventManager.UI.UserControls.CanBo
         private readonly ApiService _apiService = ApiService.Instance;
         private List<NotificationDto> _allNotifications = new();
         private NotificationDto? _selectedNotification;
+        private (string Title, string Content, int Event, int Audience) _loadedFields;
+
+        private (string Title, string Content, int Event, int Audience) EditorFields =>
+            (txtTitle.Text, txtContent.Text, cboRelatedEvent.SelectedIndex, cboTargetAudience.SelectedIndex);
         private FilterTab _activeTab = FilterTab.Mine;
         private int _hoverRowIndex = -1;
         private int _hoverActionIndex = -1; // 0 = Edit/View, 1 = Delete
@@ -263,16 +267,20 @@ namespace EventManager.UI.UserControls.CanBo
                 var list = await _apiService.GetNotificationsAsync();
                 if (IsDisposed || Disposing) return;
 
-                if (silent && System.Text.Json.JsonSerializer.Serialize(_allNotifications)
-                    == System.Text.Json.JsonSerializer.Serialize(list)) return;
-                _allNotifications = list ?? new List<NotificationDto>();
-                RefreshSummaryAndTabs();
-                ApplyFilterAndBindGrid();
-                if (silent && _selectedNotification != null)
+                bool listChanged = !silent || System.Text.Json.JsonSerializer.Serialize(_allNotifications)
+                    != System.Text.Json.JsonSerializer.Serialize(list);
+                if (listChanged)
+                {
+                    _allNotifications = list ?? new List<NotificationDto>();
+                    RefreshSummaryAndTabs();
+                    ApplyFilterAndBindGrid();
+                }
+                if (silent && _selectedNotification != null && EditorFields == _loadedFields)
                 {
                     var updated = _allNotifications.FirstOrDefault(n => n.Id == _selectedNotification.Id);
                     if (updated == null) ResetForm();
-                    else if (!_selectedNotification.IsMine || updated.Status != _selectedNotification.Status)
+                    else if (updated.Status != _selectedNotification.Status
+                        || (listChanged && _isReadOnlyMode))
                         LoadNotificationIntoForm(updated, focusTitle: false);
                 }
             }
@@ -594,6 +602,7 @@ namespace EventManager.UI.UserControls.CanBo
             }
 
             ApplyEditableState(editable);
+            _loadedFields = EditorFields;
             if (focusTitle && editable) txtTitle.Focus();
         }
 
