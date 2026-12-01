@@ -1,3 +1,5 @@
+using EventManager.Api.Controllers.Auth;
+using Microsoft.AspNetCore.Authorization;
 using EventManager.Api.Data;
 using EventManager.Api.DTOs.SinhVien;
 using EventManager.Api.Models;
@@ -14,8 +16,9 @@ namespace EventManager.Api.Controllers.SinhVien
     /// xem thông tin đăng ký, xem trạng thái tham gia
     /// </summary>
     [Route("api/sinhvien/registrations")]
+    [Authorize(Roles = AuthHelper.SinhVien)]
     [ApiController]
-    public class RegistrationsController : ControllerBase
+    public class RegistrationsController : SinhVienControllerBase
     {
         private readonly AppDbContext _context;
 
@@ -69,7 +72,7 @@ namespace EventManager.Api.Controllers.SinhVien
             }
 
             var user = await _context.Users.FindAsync(request.UserId);
-            if (user == null || user.Role != SinhVienHelper.RoleSinhVien)
+            if (user == null || !AuthHelper.IsStudent(user.Role))
             {
                 return BadRequest(new { message = "Tài khoản không phải sinh viên!" });
             }

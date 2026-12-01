@@ -27,6 +27,7 @@ namespace EventManager.UI.Forms.Canbo
             btnTasks = new Button();
             btnParticipants = new Button();
             btnNotifications = new Button();
+            btnPlans = new Button();
             lblBrand = new Label();
             lblFooter = new Label();
             btnLogout = new Button();
@@ -98,6 +99,7 @@ namespace EventManager.UI.Forms.Canbo
             SetupSidebarButton(btnReports, "btnReports", "Lập báo cáo và thống kê");
             SetupSidebarButton(btnDocuments, "btnDocuments", "Quản lý tài liệu sự kiện");
             SetupSidebarButton(btnTasks, "btnTasks", "Quản lý công việc");
+            SetupSidebarButton(btnPlans, "btnPlans", "Kế hoạch sự kiện");
             SetupSidebarButton(btnParticipants, "btnParticipants", "Quản lý người tham gia");
             SetupSidebarButton(btnNotifications, "btnNotifications", "Quản lý thông báo");
 
@@ -256,6 +258,7 @@ namespace EventManager.UI.Forms.Canbo
         private Button btnTasks;
         private Button btnParticipants;
         private Button btnNotifications;
+        private Button btnPlans;
         private Label lblBrand;
         private Label lblFooter;
         private Button btnLogout;

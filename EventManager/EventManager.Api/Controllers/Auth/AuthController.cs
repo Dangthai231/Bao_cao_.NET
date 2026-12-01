@@ -62,9 +62,13 @@ namespace EventManager.Api.Controllers.Auth
 #pragma warning restore CS0618
             }
 
-            if (!passwordValid || !user.IsActive)
+            if (!passwordValid)
             {
                 return Unauthorized(new { message = "Sai tài khoản hoặc mật khẩu." });
+            }
+            if (!user.IsActive)
+            {
+                return Unauthorized(new { message = "Tài khoản đã bị khóa. Vui lòng liên hệ Admin." });
             }
 
             // 4. Sinh JWT Access Token
@@ -75,7 +79,7 @@ namespace EventManager.Api.Controllers.Auth
             {
                 UserId      = user.Id,
                 Username    = user.Username,
-                Role        = user.Role,
+                Role        = AuthHelper.NormalizeRole(user.Role),
                 FullName    = user.FullName,
                 Token       = token,
                 TokenExpiry = expiry,
@@ -98,7 +102,7 @@ namespace EventManager.Api.Controllers.Auth
             {
                 new Claim(JwtRegisteredClaimNames.Sub,  user.Id.ToString()),
                 new Claim(JwtRegisteredClaimNames.UniqueName, user.Username),
-                new Claim(ClaimTypes.Role,              user.Role),
+                new Claim(ClaimTypes.Role,              AuthHelper.NormalizeRole(user.Role)),
                 new Claim(JwtRegisteredClaimNames.Jti,  Guid.NewGuid().ToString()),
             };
 

@@ -40,3 +40,8 @@ postman/
 # ==========================================
 # Bỏ dấu # ở dòng dưới nếu bạn không muốn đẩy file chứa mật khẩu/chuỗi kết nối DB thật lên mạng
 appsettings.Development.json
+
+# ==========================================
+# Bí mật cục bộ (mật khẩu MySQL, JWT key) - KHÔNG đưa lên Git
+# ==========================================
+appsettings.Local.json

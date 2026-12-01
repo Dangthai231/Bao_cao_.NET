@@ -26,6 +26,7 @@ namespace EventManager.UI.Forms.Canbo
             SetMenuIcon(btnTasks, "\uE762");
             SetMenuIcon(btnParticipants, "\uE716");
             SetMenuIcon(btnNotifications, "\uEA8F");
+            SetMenuIcon(btnPlans, "\uE8A1");
         }
 
         public CanBoDashboard(UserSession session) : this()
@@ -43,6 +44,7 @@ namespace EventManager.UI.Forms.Canbo
             btnTasks.Click += (s, e) => OpenTasks();
             btnParticipants.Click += (s, e) => OpenParticipants();
             btnNotifications.Click += (s, e) => OpenNotifications();
+            btnPlans.Click += (s, e) => OpenPlans();
 
             btnMenu.Click += (s, e) => pnlSidebar.Visible = !pnlSidebar.Visible;
             btnLogout.Click += BtnLogout_Click;
@@ -59,6 +61,7 @@ namespace EventManager.UI.Forms.Canbo
         public void OpenTasks() => ShowPage(btnTasks, new ucQuanLyCongViec());
         public void OpenParticipants() => ShowPage(btnParticipants, new ucQuanLyNguoiThamGia());
         public void OpenNotifications() => ShowPage(btnNotifications, new ucManageNotifications());
+        public void OpenPlans() => ShowPage(btnPlans, new ucKeHoachSuKien());
 
         private void ShowPage(Button menuButton, UserControl page)
         {

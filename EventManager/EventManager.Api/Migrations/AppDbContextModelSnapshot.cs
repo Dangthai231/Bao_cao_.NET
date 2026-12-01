@@ -60,7 +60,8 @@ namespace EventManager.Api.Migrations
                         .HasColumnName("han_chot");
 
                     b.Property<string>("MaCv")
-                        .HasColumnType("longtext")
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)")
                         .HasColumnName("ma_cv");
 
                     b.Property<string>("MoTa")
@@ -78,6 +79,10 @@ namespace EventManager.Api.Migrations
                     b.Property<string>("NhanSu")
                         .HasColumnType("longtext")
                         .HasColumnName("nhan_su");
+
+                    b.Property<int?>("NhanSuId")
+                        .HasColumnType("int")
+                        .HasColumnName("nhan_su_id");
 
                     b.Property<long?>("SuKienId")
                         .HasColumnType("bigint")
@@ -101,6 +106,11 @@ namespace EventManager.Api.Migrations
                         .HasColumnName("trang_thai");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("MaCv")
+                        .IsUnique();
+
+                    b.HasIndex("NhanSuId");
 
                     b.ToTable("cong_viec");
                 });
@@ -144,8 +154,14 @@ namespace EventManager.Api.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("ContentType")
+                        .HasColumnType("longtext");
+
                     b.Property<int>("EventId")
                         .HasColumnType("int");
+
+                    b.Property<byte[]>("FileData")
+                        .HasColumnType("longblob");
 
                     b.Property<string>("FileName")
                         .IsRequired()
@@ -549,6 +565,11 @@ namespace EventManager.Api.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("EventId", "UserId")
+                        .IsUnique();
+
                     b.ToTable("Participants");
 
                     b.HasData(
@@ -720,6 +741,9 @@ namespace EventManager.Api.Migrations
                     b.Property<decimal>("Budget")
                         .HasColumnType("decimal(65,30)");
 
+                    b.Property<int?>("CreatedById")
+                        .HasColumnType("int");
+
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("longtext");
@@ -753,6 +777,8 @@ namespace EventManager.Api.Migrations
                         .HasColumnType("longtext");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CreatedById");
 
                     b.HasIndex("EventId");
 
@@ -1062,6 +1088,14 @@ namespace EventManager.Api.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("EventManager.Api.Models.CongViec", b =>
+                {
+                    b.HasOne("EventManager.Api.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("NhanSuId")
+                        .OnDelete(DeleteBehavior.SetNull);
+                });
+
             modelBuilder.Entity("EventManager.Api.Models.Event", b =>
                 {
                     b.HasOne("EventManager.Api.Models.User", null)
@@ -1070,8 +1104,21 @@ namespace EventManager.Api.Migrations
                         .OnDelete(DeleteBehavior.SetNull);
                 });
 
+            modelBuilder.Entity("EventManager.Api.Models.Participant", b =>
+                {
+                    b.HasOne("EventManager.Api.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+                });
+
             modelBuilder.Entity("EventManager.Api.Models.Plan", b =>
                 {
+                    b.HasOne("EventManager.Api.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("EventManager.Api.Models.Event", null)
                         .WithMany()
                         .HasForeignKey("EventId")

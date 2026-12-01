@@ -43,6 +43,22 @@ namespace EventManager.Api.Data
             modelBuilder.Entity<Plan>()
                 .HasOne<Event>().WithMany().HasForeignKey(p => p.EventId).OnDelete(DeleteBehavior.SetNull);
 
+            // ── Thống nhất dữ liệu 3 phân hệ ────────────────────────
+            modelBuilder.Entity<Plan>()
+                .HasOne<User>().WithMany().HasForeignKey(p => p.CreatedById).OnDelete(DeleteBehavior.SetNull);
+            modelBuilder.Entity<Document>().Property(d => d.FileData).HasColumnType("longblob");
+            // Mỗi sinh viên chỉ đăng ký 1 lần cho 1 sự kiện
+            modelBuilder.Entity<Participant>().HasIndex(p => new { p.EventId, p.UserId }).IsUnique();
+            modelBuilder.Entity<Participant>()
+                .HasOne<User>().WithMany().HasForeignKey(p => p.UserId).OnDelete(DeleteBehavior.SetNull);
+            // Mã công việc không trùng; người được phân công lưu bằng Id tài khoản
+            modelBuilder.Entity<CongViec>(entity =>
+            {
+                entity.Property(c => c.MaCv).HasMaxLength(50);
+                entity.HasIndex(c => c.MaCv).IsUnique();
+                entity.HasOne<User>().WithMany().HasForeignKey(c => c.NhanSuId).OnDelete(DeleteBehavior.SetNull);
+            });
+
             // ── Users ────────────────────────────────────────────────
             // PasswordHash được tạo bằng BCrypt.Net.BCrypt.HashPassword(plainText, workFactor:12)
             // admin123   -> $2a$12$06ec83a6FYa/OaSsbkp1auURuujD92STc04xOF/ruCRLjztA8C8DS
