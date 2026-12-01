@@ -289,7 +289,8 @@ namespace EventManager.Api.Controllers.Admin
                 MaxParticipants = e.MaxParticipants,
                 ManagerId = e.ManagerId,
                 ManagerName = e.ManagerId != null && managers.ContainsKey(e.ManagerId.Value) ? managers[e.ManagerId.Value] : null,
-                RegisteredCount = counts.ContainsKey(e.Id) ? counts[e.Id] : 0
+                RegisteredCount = counts.ContainsKey(e.Id) ? counts[e.Id] : 0,
+                DisplayStatus = SinhVien.SinhVienHelper.GetDisplayStatus(e, DateTime.Now)
             }).ToList();
         }
     }

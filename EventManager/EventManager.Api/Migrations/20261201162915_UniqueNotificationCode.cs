@@ -10,6 +10,17 @@ namespace EventManager.Api.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            // Chuẩn hóa dữ liệu cũ trước khi tạo unique index (không xóa dòng nào):
+            // mã rỗng -> NULL (giao diện tự hiện TBxxx theo Id), mã quá 50 ký tự -> rút gọn kèm Id,
+            // mã trùng -> giữ nguyên dòng Id nhỏ nhất, các dòng còn lại thêm hậu tố "-Id".
+            migrationBuilder.Sql("UPDATE Notifications SET NotificationCode = NULL WHERE NotificationCode IS NOT NULL AND TRIM(NotificationCode) = '';");
+            migrationBuilder.Sql("UPDATE Notifications SET NotificationCode = CONCAT(LEFT(NotificationCode, 40), '-', Id) WHERE CHAR_LENGTH(NotificationCode) > 50;");
+            migrationBuilder.Sql(@"UPDATE Notifications n
+JOIN (SELECT NotificationCode AS Code, MIN(Id) AS KeepId FROM Notifications
+      WHERE NotificationCode IS NOT NULL GROUP BY NotificationCode HAVING COUNT(*) > 1) d
+  ON n.NotificationCode = d.Code AND n.Id <> d.KeepId
+SET n.NotificationCode = CONCAT(LEFT(n.NotificationCode, 38), '-', n.Id);");
+
             migrationBuilder.AlterColumn<string>(
                 name: "NotificationCode",
                 table: "Notifications",

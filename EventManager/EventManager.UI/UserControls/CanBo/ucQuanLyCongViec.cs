@@ -167,6 +167,16 @@ namespace EventManager.UI.UserControls.CanBo
                     cboEventFilter.SelectedIndex = 0;
                 }
 
+                // Chỉ người có quyền "Phân công nhiệm vụ" mới tạo công việc mới
+                var mine = await PermissionGate.GetMineAsync();
+                if (mine != null)
+                {
+                    bool canCreate = mine.HasAny("Phân công nhiệm vụ");
+                    btnCreateTask.Enabled = canCreate;
+                    // Nút phẳng màu xanh khi bị khóa trông vẫn như đang bật => đổi màu xám cho rõ
+                    btnCreateTask.BackColor = canCreate ? Color.FromArgb(37, 99, 235) : Color.FromArgb(148, 163, 184);
+                }
+
                 // 2. Tải danh sách công việc từ DB
                 _allTasks = await _apiService.GetTasksAsync();
 
@@ -335,8 +345,10 @@ namespace EventManager.UI.UserControls.CanBo
                     fg = Color.FromArgb(22, 163, 74);
                 }
 
-                int badgeW = 75;
-                int badgeH = 22;
+                // Độ rộng theo chữ thật để không bị cắt khi DPI 125-150%
+                using var measureFont = new Font("Segoe UI", 8.25F, FontStyle.Bold);
+                int badgeW = Math.Min(e.CellBounds.Width - 6, Math.Max(75, TextRenderer.MeasureText(task.MucDoUuTien ?? "", measureFont).Width + 16));
+                int badgeH = Math.Max(22, measureFont.Height + 6);
                 int badgeX = e.CellBounds.X + (e.CellBounds.Width - badgeW) / 2;
                 int badgeY = e.CellBounds.Y + (e.CellBounds.Height - badgeH) / 2;
 
@@ -421,15 +433,19 @@ namespace EventManager.UI.UserControls.CanBo
                 int startX = e.CellBounds.X + 6;
                 int iconY = e.CellBounds.Y + (e.CellBounds.Height - 24) / 2;
                 using var iconFont = new Font("Segoe MDL2 Assets", 11F);
+                // Việc chỉ được cập nhật tiến độ: làm mờ Phân công / Xóa
+                var rowTask = dgvTasks.Rows[e.RowIndex].Tag as TaskItemDto;
+                bool canEdit = rowTask?.CanEdit == true;
+                var disabled = Color.FromArgb(203, 213, 225);
 
                 // ✏️ Sửa
                 DrawActionIcon(e.Graphics, "", startX, iconY, Color.FromArgb(71, 85, 105), iconFont);
                 // 👤 Phân công
-                DrawActionIcon(e.Graphics, "", startX + 26, iconY, Color.FromArgb(37, 99, 235), iconFont);
+                DrawActionIcon(e.Graphics, "", startX + 26, iconY, canEdit ? Color.FromArgb(37, 99, 235) : disabled, iconFont);
                 // ✔️ Hoàn thành
                 DrawActionIcon(e.Graphics, "", startX + 52, iconY, Color.FromArgb(22, 163, 74), iconFont);
                 // 🗑️ Xóa
-                DrawActionIcon(e.Graphics, "", startX + 78, iconY, Color.FromArgb(220, 38, 38), iconFont);
+                DrawActionIcon(e.Graphics, "", startX + 78, iconY, canEdit ? Color.FromArgb(220, 38, 38) : disabled, iconFont);
 
                 e.Handled = true;
             }
@@ -453,6 +469,12 @@ namespace EventManager.UI.UserControls.CanBo
 
             int cellX = e.X;
             int startX = 6;
+            if (!task.CanEdit && ((cellX >= startX + 26 && cellX < startX + 52) || (cellX >= startX + 78 && cellX < startX + 104)))
+            {
+                MessageBox.Show("Bạn chỉ được cập nhật tiến độ công việc này. Phân công lại / xóa do cán bộ phụ trách sự kiện thực hiện.",
+                    "Không có quyền", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
 
             // 1. ✏️ Click Sửa (X: 6 -> 28)
             if (cellX >= startX && cellX < startX + 26)

@@ -53,10 +53,12 @@ namespace EventManager.Api.Controllers.CanBo
 
             // Sắp xếp theo ID giảm dần (CV008 -> CV001)
             var tasks = await query.OrderByDescending(t => t.Id).ToListAsync();
+            var editable = await EditableIdsAsync();
 
             var result = tasks.Select(t => new TaskDto
             {
                 Id = t.Id,
+                CanEdit = editable.Contains(t.Id),
                 MaCv = t.MaCv ?? $"CV{t.Id:D3}",
                 TenCongViec = t.TenCongViec,
                 MoTa = t.MoTa,
@@ -99,7 +101,7 @@ namespace EventManager.Api.Controllers.CanBo
 
         // --- 3. LẤY DANH SÁCH SỰ KIỆN CHO DROPDOWN ---
         [HttpGet("events")]
-        [Permission("Phân công nhiệm vụ", "Theo dõi tiến độ")]
+        [Permission("Phân công nhiệm vụ", "Theo dõi tiến độ", "Cập nhật tiến độ công việc")]
         public async Task<IActionResult> GetEvents()
         {
             int me = AuthHelper.GetUserId(User);
@@ -149,6 +151,13 @@ namespace EventManager.Api.Controllers.CanBo
                 (u.Role == AuthHelper.CanBo || u.Role == AuthHelper.Admin));
         }
 
+        private async Task<HashSet<long>> EditableIdsAsync()
+        {
+            if (!await AuthHelper.HasAnyPermissionAsync(_context, User, "Quản lý sự kiện", "Phân công nhiệm vụ"))
+                return new HashSet<long>();
+            return (await AuthHelper.EditableTasks(_context, User).Select(t => t.Id).ToListAsync()).ToHashSet();
+        }
+
         private async Task<string> NextMaCvAsync()
         {
             var codes = await _context.CongViecs.AsNoTracking()
@@ -181,9 +190,11 @@ namespace EventManager.Api.Controllers.CanBo
             if (t == null)
                 return NotFound(new { message = "Không tìm thấy công việc này!" });
 
+            var editable = await EditableIdsAsync();
             return Ok(new TaskDto
             {
                 Id = t.Id,
+                CanEdit = editable.Contains(t.Id),
                 MaCv = t.MaCv ?? $"CV{t.Id:D3}",
                 TenCongViec = t.TenCongViec,
                 MoTa = t.MoTa,
@@ -269,7 +280,7 @@ namespace EventManager.Api.Controllers.CanBo
 
             // Người được phân công (không phụ trách sự kiện) chỉ được cập nhật tiến độ / trạng thái
             bool canEdit = await AuthHelper.EditableTasks(_context, User).AnyAsync(t => t.Id == id)
-                && await AuthHelper.HasAnyPermissionAsync(_context, User, "Phân công nhiệm vụ");
+                && await AuthHelper.HasAnyPermissionAsync(_context, User, "Quản lý sự kiện", "Phân công nhiệm vụ");
             if (!canEdit)
             {
                 task.TienDo = Math.Clamp(request.TienDo, 0, 100);

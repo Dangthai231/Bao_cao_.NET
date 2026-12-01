@@ -5,6 +5,8 @@ namespace EventManager.Api.DTOs
     public class TaskDto
     {
         public long Id { get; set; }
+        /// <summary>true = được sửa / phân công lại / xóa (phụ trách sự kiện và có quyền Phân công nhiệm vụ); false = chỉ cập nhật tiến độ</summary>
+        public bool CanEdit { get; set; }
         public string MaCv { get; set; } = string.Empty;
         public string TenCongViec { get; set; } = string.Empty;
         public string? MoTa { get; set; }
