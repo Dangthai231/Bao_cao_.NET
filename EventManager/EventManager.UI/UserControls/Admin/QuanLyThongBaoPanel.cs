@@ -21,7 +21,8 @@ namespace EventManager.UI.UserControls.Admin
         private readonly ApiService _apiService = ApiService.Instance;
         private const int PageSize = 10;
         private int _page;
-        private int _loadVersion;
+        private bool _isLoading;
+        private readonly System.Windows.Forms.Timer _refreshTimer = new() { Interval = 15_000 };
         private DateTime? _fromDate;
         private DateTime? _throughDate;
         private List<AdminNotificationDto> _notifications = new List<AdminNotificationDto>();
@@ -32,6 +33,13 @@ namespace EventManager.UI.UserControls.Admin
         public QuanLyThongBaoPanel()
         {
             InitializeComponent();
+            _refreshTimer.Tick += async (_, _) =>
+            {
+                if (Visible && !IsDisposed) await LoadDataAsync(silent: true);
+            };
+            VisibleChanged += (_, _) => _refreshTimer.Enabled = Visible && !IsDisposed;
+            Disposed += (_, _) => _refreshTimer.Dispose();
+            _refreshTimer.Enabled = Visible;
             if (AdminHelper.IsDesignMode) return;
 
             pnlThaoTac.SizeChanged += (_, _) => CapNhatBoCucBoLoc();
@@ -81,7 +89,7 @@ namespace EventManager.UI.UserControls.Admin
             AdminGridHelper.AddColumn(dgvThongBao, "SendDate", "Ngày gửi", "dd/MM/yyyy HH:mm");
             AdminGridHelper.AddColumn(dgvThongBao, "Status", "Trạng thái");
             AdminGridHelper.AddActionColumns(dgvThongBao, item => GetActions((AdminNotificationDto)item),
-                "Chi tiết", "Sửa", "Duyệt", "Từ chối", "Đăng", "Gỡ");
+                "Chi tiết", "Sửa", "Duyệt", "Từ chối", "Gỡ");
             foreach (var column in dgvThongBao.Columns.OfType<DataGridViewButtonColumn>())
             {
                 column.HeaderText = column.Text == "Chi tiết" ? "Xem" : column.Text;
@@ -144,9 +152,8 @@ namespace EventManager.UI.UserControls.Admin
         private static string[] GetActions(AdminNotificationDto n)
         {
             if (AdminHelper.IsPendingNotification(n.Status)) return new[] { "Chi tiết", "Sửa", "Duyệt", "Từ chối" };
-            if (n.Status == "Đã duyệt") return new[] { "Chi tiết", "Sửa", "Đăng" };
             if (n.Status == "Từ chối") return new[] { "Chi tiết", "Sửa" };
-            if (n.Status == "Đã đăng") return new[] { "Chi tiết", "Gỡ" };
+            if (n.Status == "Đã đăng") return new[] { "Chi tiết", "Sửa", "Gỡ" };
             return new[] { "Chi tiết" };
         }
 
@@ -182,14 +189,17 @@ namespace EventManager.UI.UserControls.Admin
                 pnlNutLoc.Padding = padding;
         }
 
-        private async Task LoadDataAsync()
+        private async Task LoadDataAsync(bool silent = false)
         {
-            int version = ++_loadVersion;
-            lblTrangThai.Text = "Đang tải dữ liệu…";
+            if (_isLoading || IsDisposed) return;
+            _isLoading = true;
+            if (!silent) lblTrangThai.Text = "Đang tải dữ liệu…";
             try
             {
                 var notifications = await _apiService.GetAdminNotificationsAsync("");
-                if (IsDisposed || version != _loadVersion) return;
+                if (IsDisposed) return;
+                if (silent && System.Text.Json.JsonSerializer.Serialize(_notifications)
+                    == System.Text.Json.JsonSerializer.Serialize(notifications)) return;
                 _notifications = notifications;
                 var previousFilter = cboDoiTuongLoc.SelectedItem as string;
                 cboDoiTuongLoc.Items.Clear();
@@ -201,16 +211,20 @@ namespace EventManager.UI.UserControls.Admin
                 int pending = _notifications.Count(n => AdminHelper.IsPendingNotification(n.Status));
                 lblTong.Text = "Tổng\r\n" + _notifications.Count;
                 lblChoDuyet.Text = "Chờ duyệt\r\n" + pending;
-                lblDaDuyet.Text = "Đã duyệt\r\n" + _notifications.Count(n => n.Status == "Đã duyệt");
+                lblDaDuyet.Text = "Đã gỡ\r\n" + _notifications.Count(n => n.Status == "Đã gỡ");
                 lblDaDang.Text = "Đã đăng\r\n" + _notifications.Count(n => n.Status == "Đã đăng");
 
                 ApDungBoLoc();
             }
             catch (Exception ex)
             {
-                if (IsDisposed || version != _loadVersion) return;
+                if (IsDisposed) return;
                 lblTrangThai.Text = "Không tải được dữ liệu";
-                AdminHelper.ShowError(ex);
+                if (!silent) AdminHelper.ShowError(ex);
+            }
+            finally
+            {
+                _isLoading = false;
             }
         }
 
@@ -237,7 +251,16 @@ namespace EventManager.UI.UserControls.Admin
                 && (cboDoiTuongLoc.SelectedIndex <= 0 || n.TargetAudience == cboDoiTuongLoc.SelectedItem as string)).ToList();
             int totalPages = Math.Max(1, (rows.Count + PageSize - 1) / PageSize);
             _page = Math.Clamp(_page, 0, totalPages - 1);
+            var selectedId = (dgvThongBao.CurrentRow?.DataBoundItem as AdminNotificationDto)?.Id;
             dgvThongBao.DataSource = rows.Skip(_page * PageSize).Take(PageSize).ToList();
+            foreach (DataGridViewRow row in dgvThongBao.Rows)
+            {
+                if ((row.DataBoundItem as AdminNotificationDto)?.Id == selectedId && selectedId.HasValue)
+                {
+                    dgvThongBao.CurrentCell = row.Cells[0];
+                    break;
+                }
+            }
             AdminGridHelper.ShowPages(pnlSoTrang, _page, totalPages, page =>
             {
                 if (page == _page) return;
@@ -281,10 +304,6 @@ namespace EventManager.UI.UserControls.Admin
                     string reason = NhapLyDoForm.Ask(this, "Từ chối thông báo " + n.NotificationCode);
                     if (reason == null) return;
                     result = await _apiService.ReviewNotificationAsync(n.Id, false, reason);
-                    break;
-                case "Đăng":
-                    if (!AdminHelper.Confirm($"Đăng thông báo {n.NotificationCode}?")) return;
-                    result = await _apiService.PublishNotificationAsync(n.Id);
                     break;
                 case "Gỡ":
                     if (!AdminHelper.Confirm($"Gỡ thông báo {n.NotificationCode} khỏi danh sách đã đăng?")) return;

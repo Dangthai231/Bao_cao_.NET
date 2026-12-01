@@ -211,10 +211,10 @@ namespace EventManager.UI.Services
         // ==========================================
         public async Task<List<NotificationDto>> GetNotificationsAsync()
         {
-            var response = await _httpClient.GetAsync("api/canbo/notifications");
+            using var response = await _httpClient.GetAsync("api/canbo/notifications");
             if (response.IsSuccessStatusCode)
-                return await response.Content.ReadFromJsonAsync<List<NotificationDto>>();
-            return new List<NotificationDto>();
+                return await response.Content.ReadFromJsonAsync<List<NotificationDto>>() ?? new List<NotificationDto>();
+            throw new Exception(await ReadMessageAsync(response));
         }
 
         public async Task<(bool Success, string Message)> CreateNotificationAsync(NotificationDto notification)

@@ -56,7 +56,7 @@ namespace EventManager.UI.Forms.Admin
             lblDoiTuong.Dock=DockStyle.Fill;
             lblDoiTuong.TextAlign=ContentAlignment.MiddleLeft;
             tlpForm.Controls.Add(lblDoiTuong,0,2);
-            cboDoiTuong.Items.AddRange(new object[]{"Tất cả người tham gia","Sinh viên","Cán bộ phụ trách sự kiện","Toàn trường"});
+            cboDoiTuong.Items.AddRange(new object[]{"Tất cả","Sinh viên","Cán bộ"});
             cboDoiTuong.Dock = DockStyle.None;
             tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute,42));
             tlpForm.Controls.Add(cboDoiTuong,1,2);

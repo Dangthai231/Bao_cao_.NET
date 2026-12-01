@@ -1,3 +1,4 @@
+using EventManager.Api.Controllers.SinhVien;
 using EventManager.Api.Controllers.Auth;
 using Microsoft.AspNetCore.Authorization;
 using EventManager.Api.Data;
@@ -23,6 +24,17 @@ namespace EventManager.Api.Controllers.CanBo
             _context = context;
         }
 
+        private IQueryable<Models.Event> AccessibleEvents()
+        {
+            var events = _context.Events.AsQueryable();
+            if (User.IsInRole(AuthHelper.Admin)) return events;
+            int userId = AuthHelper.GetUserId(User);
+            return events.Where(e => e.ManagerId == userId);
+        }
+
+        private IQueryable<Models.Participant> AccessibleParticipants()
+            => _context.Participants.Where(p => AccessibleEvents().Any(e => e.Id == p.EventId));
+
         // Trạng thái điểm danh dùng chung với phân hệ Sinh viên (bảng Participants)
         private const string Present = "Đã điểm danh";
         private const string Absent = "Vắng";
@@ -30,9 +42,7 @@ namespace EventManager.Api.Controllers.CanBo
         private const string Cancelled = "Đã hủy";
 
         private static string AttendanceOf(Models.Participant p) =>
-            p.AttendanceStatus == Present || p.AttendanceStatus == "Có mặt" ? Present
-            : p.AttendanceStatus == Absent || p.AttendanceStatus == "Vắng mặt" ? Absent
-            : NotYet;
+            SinhVienHelper.GetAttendanceStatus(p);
 
         private static ParticipantEventDto Count(ParticipantEventDto dto, List<Models.Participant> regs)
         {
@@ -51,10 +61,10 @@ namespace EventManager.Api.Controllers.CanBo
         [HttpGet("events")]
         public async Task<IActionResult> GetEventsWithParticipantCounts()
         {
-            var events = await _context.Events.AsNoTracking()
+            var events = await AccessibleEvents().AsNoTracking()
                 .OrderBy(e => e.StartDate).ThenBy(e => e.Id)
                 .ToListAsync();
-            var regs = await _context.Participants.AsNoTracking().ToListAsync();
+            var regs = await AccessibleParticipants().AsNoTracking().ToListAsync();
 
             var result = new List<ParticipantEventDto>
             {
@@ -83,7 +93,7 @@ namespace EventManager.Api.Controllers.CanBo
             [FromQuery] string? search,
             [FromQuery] string? diemDanh)
         {
-            var query = _context.Participants.AsNoTracking().AsQueryable();
+            var query = AccessibleParticipants().AsNoTracking();
             if (suKienId.HasValue && suKienId.Value > 0)
                 query = query.Where(p => p.EventId == suKienId.Value);
             var regs = await query.ToListAsync();
@@ -135,7 +145,9 @@ namespace EventManager.Api.Controllers.CanBo
         {
             if (p.ConfirmationStatus == Cancelled)
                 return "Sinh viên đã hủy đăng ký, không thể điểm danh!";
-            string value = diemDanh == Present ? Present : diemDanh == Absent || diemDanh == "Vắng mặt" ? Absent : NotYet;
+            if (diemDanh is not (Present or Absent or "Vắng mặt" or NotYet))
+                return "Trạng thái điểm danh không hợp lệ!";
+            string value = diemDanh == "Vắng mặt" ? Absent : diemDanh;
             p.AttendanceStatus = value;
             p.Attended = value == Present;
             return null;
@@ -147,7 +159,8 @@ namespace EventManager.Api.Controllers.CanBo
         [HttpPut("attendance/{dangKyId}")]
         public async Task<IActionResult> UpdateAttendanceSingle(long dangKyId, [FromBody] UpdateAttendanceItemDto request)
         {
-            var p = await _context.Participants.FindAsync((int)dangKyId);
+            await using var transaction = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
+            var p = await AccessibleParticipants().FirstOrDefaultAsync(p => p.Id == dangKyId);
             if (p == null)
                 return NotFound(new { message = "Không tìm thấy thông tin đăng ký!" });
 
@@ -155,6 +168,7 @@ namespace EventManager.Api.Controllers.CanBo
             if (error != null) return BadRequest(new { message = error });
 
             await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
             return Ok(new { message = "Cập nhật điểm danh thành công!", diemDanh = p.AttendanceStatus });
         }
 
@@ -167,16 +181,23 @@ namespace EventManager.Api.Controllers.CanBo
             if (requests == null || requests.Count == 0)
                 return BadRequest(new { message = "Danh sách cập nhật trống!" });
 
-            var ids = requests.Select(r => (int)r.DangKyId).ToList();
-            var regs = await _context.Participants.Where(p => ids.Contains(p.Id)).ToListAsync();
+            await using var transaction = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
+            var ids = requests.Select(r => r.DangKyId).Distinct().ToList();
+            var regs = await AccessibleParticipants().Where(p => ids.Contains(p.Id)).ToListAsync();
+            if (regs.Count != ids.Count)
+                return NotFound(new { message = "Có lượt đăng ký nằm ngoài phạm vi phụ trách." });
+            if (ids.Count != requests.Count)
+                return BadRequest(new { message = "Danh sách có lượt đăng ký trùng." });
             int updatedCount = 0;
             foreach (var req in requests)
             {
                 var p = regs.FirstOrDefault(x => x.Id == req.DangKyId);
-                if (p != null && ApplyAttendance(p, req.DiemDanh) == null)
-                    updatedCount++;
+                string? error = ApplyAttendance(p!, req.DiemDanh);
+                if (error != null) return BadRequest(new { message = error });
+                updatedCount++;
             }
             await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
             return Ok(new { message = $"Đã lưu điểm danh cho {updatedCount} sinh viên!", updatedCount });
         }
 
@@ -186,7 +207,7 @@ namespace EventManager.Api.Controllers.CanBo
         [HttpGet]
         public async Task<IActionResult> GetParticipants()
         {
-            var participants = await _context.Participants
+            var participants = await AccessibleParticipants()
                 .OrderBy(p => p.Id)
                 .ToListAsync();
 
@@ -214,12 +235,13 @@ namespace EventManager.Api.Controllers.CanBo
                 return BadRequest(new { message = "Dữ liệu không hợp lệ!" });
             }
 
-            var p = await _context.Participants
+            await using var transaction = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
+            var p = await AccessibleParticipants()
                 .FirstOrDefaultAsync(x => x.ParticipantCode == code);
 
             if (p == null && code.StartsWith("TG") && int.TryParse(code.Substring(2), out int parsedId))
             {
-                p = await _context.Participants.FindAsync(parsedId);
+                p = await AccessibleParticipants().FirstOrDefaultAsync(p => p.Id == parsedId);
             }
 
             if (p == null)
@@ -236,6 +258,7 @@ namespace EventManager.Api.Controllers.CanBo
             if (error != null) return BadRequest(new { message = error });
 
             await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
 
             return Ok(new { message = "Cập nhật điểm danh thành công!", attendanceStatus = p.AttendanceStatus });
         }

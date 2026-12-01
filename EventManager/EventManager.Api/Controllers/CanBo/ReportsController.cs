@@ -1,3 +1,4 @@
+using EventManager.Api.Controllers.SinhVien;
 using EventManager.Api.Controllers.Auth;
 using Microsoft.AspNetCore.Authorization;
 using EventManager.Api.Data;
@@ -60,11 +61,10 @@ namespace EventManager.Api.Controllers.CanBo
 
             var participants = await _context.Participants
                 .Where(p => eventIds.Contains(p.EventId) && p.ConfirmationStatus != "Đã hủy") // bỏ lượt đã hủy
-                .Select(p => new { p.EventId, p.Attended, p.RegisteredAt })
                 .ToListAsync();
 
             var totalParticipants   = participants.Count;
-            var attendedParticipants = participants.Count(p => p.Attended);
+            var attendedParticipants = participants.Count(p => SinhVienHelper.GetAttendanceStatus(p) == SinhVienHelper.AttendancePresent);
 
             // Người tham gia đăng ký theo tháng
             var participantsByMonth = Enumerable.Range(1, 12).ToDictionary(

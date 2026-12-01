@@ -74,8 +74,6 @@ public partial class ApiService
         => SendAdminAsync(HttpMethod.Put, $"notifications/{id}", body);
     public Task<(bool Success, string Message)> ReviewNotificationAsync(int id, bool approved, string? reason)
         => SendAdminAsync(HttpMethod.Put, $"notifications/{id}/review", new AdminReviewRequest { Approved = approved, Reason = reason });
-    public Task<(bool Success, string Message)> PublishNotificationAsync(int id)
-        => SendAdminAsync(HttpMethod.Put, $"notifications/{id}/publish", null);
     public Task<(bool Success, string Message)> WithdrawNotificationAsync(int id)
         => SendAdminAsync(HttpMethod.Put, $"notifications/{id}/withdraw", null);
 

@@ -76,14 +76,16 @@ namespace EventManager.Api.Controllers.CanBo
             if (request == null || string.IsNullOrWhiteSpace(request.FileName))
                 return BadRequest(new { message = "Chưa chọn tài liệu!" });
 
-            byte[]? data = null;
-            if (!string.IsNullOrWhiteSpace(request.FileContentBase64))
-            {
-                try { data = Convert.FromBase64String(request.FileContentBase64); }
-                catch (FormatException) { return BadRequest(new { message = "Nội dung file không hợp lệ!" }); }
-                if (data.Length > MaxFileBytes)
-                    return BadRequest(new { message = "File vượt quá 10 MB!" });
-            }
+            if (string.IsNullOrWhiteSpace(request.FileContentBase64))
+                return BadRequest(new { message = "Chưa có nội dung file!" });
+
+            byte[] data;
+            try { data = Convert.FromBase64String(request.FileContentBase64); }
+            catch (FormatException) { return BadRequest(new { message = "Nội dung file không hợp lệ!" }); }
+            if (data.Length == 0)
+                return BadRequest(new { message = "File không có nội dung!" });
+            if (data.Length > MaxFileBytes)
+                return BadRequest(new { message = "File vượt quá 10 MB!" });
 
             var newDoc = new Document
             {
