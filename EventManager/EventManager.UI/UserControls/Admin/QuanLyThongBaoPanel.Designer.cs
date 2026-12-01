@@ -530,7 +530,7 @@ namespace EventManager.UI.UserControls.Admin
             // 
             // QuanLyThongBaoPanel
             // 
-            AutoScaleDimensions = new SizeF(9F, 23F);
+            AutoScaleDimensions = new SizeF(7F, 17F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(242, 246, 250);
             Controls.Add(pnlDanhSach);
