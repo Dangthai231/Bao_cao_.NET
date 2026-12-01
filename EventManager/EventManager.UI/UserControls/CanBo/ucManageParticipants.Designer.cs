@@ -68,11 +68,11 @@ namespace EventManager.UI.UserControls.CanBo
             SuspendLayout();
 
             // ── pnlHeader ──
-            pnlHeader.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
             pnlHeader.BackColor = System.Drawing.Color.Transparent;
-            pnlHeader.Location = new System.Drawing.Point(14, 14);
+            pnlHeader.Dock = System.Windows.Forms.DockStyle.Top;
+            pnlHeader.Height = 60;
             pnlHeader.Name = "pnlHeader";
-            pnlHeader.Size = new System.Drawing.Size(976, 52);
+            pnlHeader.Padding = new System.Windows.Forms.Padding(0, 0, 0, 8);
             pnlHeader.Controls.Add(lblTitle);
             pnlHeader.Controls.Add(lblSubtitle);
 
@@ -91,18 +91,18 @@ namespace EventManager.UI.UserControls.CanBo
             lblSubtitle.Text = "Điểm danh và quản lý sinh viên theo từng sự kiện";
 
             // ── pnlCards (4 KPI Cards) ──
-            pnlCards.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
             pnlCards.BackColor = System.Drawing.Color.Transparent;
             pnlCards.ColumnCount = 4;
             pnlCards.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
             pnlCards.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
             pnlCards.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
             pnlCards.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
-            pnlCards.Location = new System.Drawing.Point(14, 72);
+            pnlCards.Dock = System.Windows.Forms.DockStyle.Top;
+            pnlCards.Height = 80;
             pnlCards.Name = "pnlCards";
             pnlCards.RowCount = 1;
             pnlCards.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            pnlCards.Size = new System.Drawing.Size(976, 72);
+            pnlCards.Padding = new System.Windows.Forms.Padding(0, 4, 0, 8);
             pnlCards.Controls.Add(cardTotalEvents, 0, 0);
             pnlCards.Controls.Add(cardTotalParticipants, 1, 0);
             pnlCards.Controls.Add(cardAttended, 2, 0);
@@ -125,16 +125,14 @@ namespace EventManager.UI.UserControls.CanBo
             cardNotCheckedIn.Name = "cardNotCheckedIn";
 
             // ── pnlMainSplit (Master-Detail) ──
-            pnlMainSplit.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
             pnlMainSplit.BackColor = System.Drawing.Color.Transparent;
             pnlMainSplit.ColumnCount = 2;
             pnlMainSplit.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 258F));
             pnlMainSplit.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            pnlMainSplit.Location = new System.Drawing.Point(14, 154);
+            pnlMainSplit.Dock = System.Windows.Forms.DockStyle.Fill;
             pnlMainSplit.Name = "pnlMainSplit";
             pnlMainSplit.RowCount = 1;
             pnlMainSplit.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            pnlMainSplit.Size = new System.Drawing.Size(976, 492);
             pnlMainSplit.Controls.Add(pnlEventsCard, 0, 0);
             pnlMainSplit.Controls.Add(pnlParticipantsCard, 1, 0);
 
@@ -374,6 +372,8 @@ namespace EventManager.UI.UserControls.CanBo
             AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             BackColor = System.Drawing.Color.FromArgb(248, 250, 252);
+            Padding = new System.Windows.Forms.Padding(14, 14, 14, 8);
+            // Dock order: Fill first, then Top items bottom-to-top
             Controls.Add(pnlMainSplit);
             Controls.Add(pnlCards);
             Controls.Add(pnlHeader);

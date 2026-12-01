@@ -40,6 +40,8 @@ namespace EventManager.UI.Forms.Canbo
             txtTimKiemChung = new TextBox();
             btnTimKiemChung = new Button();
             pnlTaiKhoan = new Panel();
+            btnBell = new Button();
+            pnlAvatar = new Panel();
             lblTaiKhoan = new Label();
 
             pnlContent = new Panel();
@@ -95,7 +97,8 @@ namespace EventManager.UI.Forms.Canbo
                 pnlMenu.Controls.Add(btn);
             }
 
-            SetupSidebarButton(btnHome, "btnHome", "Tổng quan");
+            SetupSidebarButton(btnHome, "btnHome", "Trang chủ");
+            SetupSidebarButton(btnPlans, "btnPlans", "Kế hoạch sự kiện");
             SetupSidebarButton(btnReports, "btnReports", "Lập báo cáo và thống kê");
             SetupSidebarButton(btnDocuments, "btnDocuments", "Quản lý tài liệu sự kiện");
             SetupSidebarButton(btnTasks, "btnTasks", "Quản lý công việc");
@@ -151,21 +154,45 @@ namespace EventManager.UI.Forms.Canbo
             btnMenu.UseVisualStyleBackColor = false;
             btnMenu.Cursor = Cursors.Hand;
 
+            // ── Account area: bell + avatar ──
             pnlTaiKhoan.Name = "pnlTaiKhoan";
             pnlTaiKhoan.Dock = DockStyle.Right;
-            pnlTaiKhoan.Width = 148;
-            pnlTaiKhoan.Padding = new Padding(0, 8, 0, 8);
+            pnlTaiKhoan.Width = 196;
+            pnlTaiKhoan.Padding = new Padding(0, 10, 0, 10);
+            pnlTaiKhoan.BackColor = Color.White;
 
+            // Bell icon button
+            btnBell.Name = "btnBell";
+            btnBell.Text = string.Empty;
+            btnBell.AccessibleName = "Thông báo";
+            btnBell.Dock = DockStyle.Left;
+            btnBell.Width = 40;
+            btnBell.FlatStyle = FlatStyle.Flat;
+            btnBell.FlatAppearance.BorderSize = 0;
+            btnBell.FlatAppearance.MouseOverBackColor = Color.FromArgb(239, 246, 255);
+            btnBell.BackColor = Color.White;
+            btnBell.Cursor = Cursors.Hand;
+
+            // Avatar circle panel
+            pnlAvatar.Name = "pnlAvatar";
+            pnlAvatar.Dock = DockStyle.Right;
+            pnlAvatar.Width = 36;
+            pnlAvatar.BackColor = Color.Transparent;
+
+            // Username label
             lblTaiKhoan.Name = "lblTaiKhoan";
-            lblTaiKhoan.Text = "Cán bộ";
+            lblTaiKhoan.Text = "canbo01";
             lblTaiKhoan.Dock = DockStyle.Fill;
-            lblTaiKhoan.Padding = new Padding(8, 0, 8, 0);
-            lblTaiKhoan.TextAlign = ContentAlignment.MiddleCenter;
+            lblTaiKhoan.Padding = new Padding(4, 0, 6, 0);
+            lblTaiKhoan.TextAlign = ContentAlignment.MiddleRight;
             lblTaiKhoan.AutoEllipsis = true;
             lblTaiKhoan.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            lblTaiKhoan.BackColor = Color.FromArgb(232, 240, 255);
-            lblTaiKhoan.ForeColor = Color.FromArgb(30, 64, 175);
+            lblTaiKhoan.ForeColor = Color.FromArgb(28, 46, 70);
+            lblTaiKhoan.BackColor = Color.White;
+
             pnlTaiKhoan.Controls.Add(lblTaiKhoan);
+            pnlTaiKhoan.Controls.Add(pnlAvatar);
+            pnlTaiKhoan.Controls.Add(btnBell);
 
             pnlTimNhanh.Name = "pnlTimNhanh";
             pnlTimNhanh.Dock = DockStyle.Right;
@@ -178,8 +205,8 @@ namespace EventManager.UI.Forms.Canbo
             pnlONhapTimKiem.Padding = new Padding(12, 8, 8, 0);
 
             txtTimKiemChung.Name = "txtTimKiemChung";
-            txtTimKiemChung.PlaceholderText = "Tìm kiếm trong Cán bộ";
-            txtTimKiemChung.AccessibleName = "Tìm kiếm trong Cán bộ";
+            txtTimKiemChung.PlaceholderText = "Tìm kiếm sự kiện, người tham gia...";
+            txtTimKiemChung.AccessibleName = "Tìm kiếm sự kiện, người tham gia...";
             txtTimKiemChung.Dock = DockStyle.Top;
             txtTimKiemChung.ForeColor = Color.FromArgb(28, 46, 70);
             txtTimKiemChung.BackColor = pnlONhapTimKiem.BackColor;
@@ -245,6 +272,7 @@ namespace EventManager.UI.Forms.Canbo
             pnlONhapTimKiem.ResumeLayout(false);
             pnlONhapTimKiem.PerformLayout();
             pnlTaiKhoan.ResumeLayout(false);
+            pnlTaiKhoan.ResumeLayout(false);
             pnlSidebar.ResumeLayout(false);
             ResumeLayout(false);
             PerformLayout();
@@ -271,6 +299,8 @@ namespace EventManager.UI.Forms.Canbo
         private TextBox txtTimKiemChung;
         private Button btnTimKiemChung;
         private Panel pnlTaiKhoan;
+        private Button btnBell;
+        private Panel pnlAvatar;
         private Label lblTaiKhoan;
 
         private Panel pnlContent;

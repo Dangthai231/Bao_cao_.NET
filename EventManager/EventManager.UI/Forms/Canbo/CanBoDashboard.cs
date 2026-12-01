@@ -38,6 +38,9 @@ namespace EventManager.UI.Forms.Canbo
                 : (!string.IsNullOrWhiteSpace(_session?.Username) ? _session.Username : "Cán bộ");
             lblTaiKhoan.Text = displayName;
 
+            // Repaint avatar with actual initials
+            pnlAvatar.Invalidate();
+
             btnHome.Click += (s, e) => OpenHome();
             btnReports.Click += (s, e) => OpenReports();
             btnDocuments.Click += (s, e) => OpenDocuments();
@@ -202,6 +205,63 @@ namespace EventManager.UI.Forms.Canbo
             {
                 Application.Restart();
             }
+        }
+
+        // ── Avatar circle ──────────────────────────────────────────
+        private void PnlAvatar_Paint(object? sender, PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
+
+            int diameter = Math.Min(pnlAvatar.Width, pnlAvatar.Height) - 4;
+            int x = (pnlAvatar.Width - diameter) / 2;
+            int y = (pnlAvatar.Height - diameter) / 2;
+            var rect = new Rectangle(x, y, diameter, diameter);
+
+            // Blue circle
+            using var brush = new System.Drawing.Drawing2D.LinearGradientBrush(
+                rect, Color.FromArgb(37, 99, 235), Color.FromArgb(29, 78, 216),
+                System.Drawing.Drawing2D.LinearGradientMode.Vertical);
+            g.FillEllipse(brush, rect);
+
+            // Initials text (first letter of username or "C")
+            string initials = "C";
+            string name = _session?.Username ?? _session?.FullName ?? "";
+            if (!string.IsNullOrWhiteSpace(name))
+                initials = name[..1].ToUpperInvariant();
+
+            using var font = new Font("Segoe UI", diameter * 0.38f, FontStyle.Bold, GraphicsUnit.Pixel);
+            using var textBrush = new SolidBrush(Color.White);
+            var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
+            g.DrawString(initials, font, textBrush, rect, sf);
+        }
+
+        // ── Bell icon ──────────────────────────────────────────────
+        private static void DrawBellIcon(Graphics g, int btnW, int btnH)
+        {
+            g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            int cx = btnW / 2;
+            int cy = btnH / 2 - 1;
+            using var pen = new Pen(Color.FromArgb(71, 85, 105), 1.6f);
+
+            // Bell body arc
+            var bodyRect = new Rectangle(cx - 7, cy - 6, 14, 10);
+            g.DrawArc(pen, bodyRect, 180, 180);
+            // Bell sides
+            g.DrawLine(pen, cx - 7, cy + 4, cx - 7, cy + 6);
+            g.DrawLine(pen, cx + 7, cy + 4, cx + 7, cy + 6);
+            // Bell base
+            g.DrawLine(pen, cx - 8, cy + 6, cx + 8, cy + 6);
+            // Handle (top)
+            g.DrawLine(pen, cx, cy - 6, cx, cy - 8);
+            // Clapper
+            using var clapper = new Pen(Color.FromArgb(71, 85, 105), 1.4f);
+            g.DrawEllipse(clapper, cx - 2, cy + 6, 4, 3);
+
+            // Notification dot (red)
+            using var dotBrush = new SolidBrush(Color.FromArgb(220, 38, 38));
+            g.FillEllipse(dotBrush, cx + 4, cy - 9, 6, 6);
         }
     }
 }
