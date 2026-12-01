@@ -27,7 +27,7 @@ namespace EventManager.Api.Controllers.CanBo
         [HttpGet]
         public async Task<IActionResult> GetTasks([FromQuery] string? search, [FromQuery] string? trangThai, [FromQuery] long? suKienId)
         {
-            var query = _context.CongViecs.AsQueryable();
+            var query = AuthHelper.ManagedTasks(_context, User);
 
             if (!string.IsNullOrWhiteSpace(trangThai) && !trangThai.Equals("Tất cả", StringComparison.OrdinalIgnoreCase))
             {
@@ -76,7 +76,7 @@ namespace EventManager.Api.Controllers.CanBo
         [HttpGet("summary")]
         public async Task<IActionResult> GetSummary()
         {
-            var allTasks = await _context.CongViecs.ToListAsync();
+            var allTasks = await AuthHelper.ManagedTasks(_context, User).ToListAsync();
             var today = DateTime.Today;
 
             int tong = allTasks.Count;
@@ -99,10 +99,8 @@ namespace EventManager.Api.Controllers.CanBo
         [HttpGet("events")]
         public async Task<IActionResult> GetEvents()
         {
-            // Lấy từ bảng Events dùng chung (cùng danh sách sự kiện với Admin và Sinh viên).
-            // Sự kiện Admin đã phân công cho cán bộ đang đăng nhập được đưa lên đầu và ghi chú "(bạn phụ trách)".
             int me = AuthHelper.GetUserId(User);
-            var events = await _context.Events.AsNoTracking()
+            var events = await AuthHelper.ManagedEvents(_context, User).AsNoTracking()
                 .Where(e => e.Status != "Cancelled")
                 .OrderByDescending(e => e.ManagerId == me)
                 .ThenByDescending(e => e.StartDate)
@@ -161,7 +159,7 @@ namespace EventManager.Api.Controllers.CanBo
         [HttpGet("{id}")]
         public async Task<IActionResult> GetTaskById(long id)
         {
-            var t = await _context.CongViecs.FindAsync(id);
+            var t = await AuthHelper.ManagedTasks(_context, User).FirstOrDefaultAsync(t => t.Id == id);
             if (t == null)
                 return NotFound(new { message = "Không tìm thấy công việc này!" });
 
@@ -210,8 +208,8 @@ namespace EventManager.Api.Controllers.CanBo
             string? tenSuKien = request.TenSuKien;
             if (request.SuKienId.HasValue)
             {
-                var ev = await _context.Events.FindAsync((int)request.SuKienId.Value);
-                if (ev == null) return BadRequest(new { message = "Sự kiện không tồn tại!" });
+                var ev = await AuthHelper.ManagedEvents(_context, User).FirstOrDefaultAsync(e => e.Id == request.SuKienId.Value);
+                if (ev == null) return BadRequest(new { message = "Không tìm thấy sự kiện trong phạm vi quản lý!" });
                 tenSuKien = ev.Title;
             }
             var staff = await FindStaffAsync(request.NhanSu);
@@ -245,7 +243,7 @@ namespace EventManager.Api.Controllers.CanBo
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateTask(long id, [FromBody] UpdateTaskDto request)
         {
-            var task = await _context.CongViecs.FindAsync(id);
+            var task = await AuthHelper.ManagedTasks(_context, User).FirstOrDefaultAsync(t => t.Id == id);
             if (task == null)
                 return NotFound(new { message = "Không tìm thấy công việc để cập nhật!" });
 
@@ -258,8 +256,8 @@ namespace EventManager.Api.Controllers.CanBo
 
             if (request.SuKienId.HasValue)
             {
-                var ev = await _context.Events.FindAsync((int)request.SuKienId.Value);
-                if (ev == null) return BadRequest(new { message = "Sự kiện không tồn tại!" });
+                var ev = await AuthHelper.ManagedEvents(_context, User).FirstOrDefaultAsync(e => e.Id == request.SuKienId.Value);
+                if (ev == null) return BadRequest(new { message = "Không tìm thấy sự kiện trong phạm vi quản lý!" });
                 task.TenSuKien = ev.Title;
             }
             else task.TenSuKien = null;
@@ -288,7 +286,7 @@ namespace EventManager.Api.Controllers.CanBo
         [HttpPut("{id}/assign")]
         public async Task<IActionResult> AssignTask(long id, [FromBody] AssignTaskDto request)
         {
-            var task = await _context.CongViecs.FindAsync(id);
+            var task = await AuthHelper.ManagedTasks(_context, User).FirstOrDefaultAsync(t => t.Id == id);
             if (task == null)
                 return NotFound(new { message = "Không tìm thấy công việc!" });
 
@@ -307,7 +305,7 @@ namespace EventManager.Api.Controllers.CanBo
         [HttpPut("{id}/complete")]
         public async Task<IActionResult> CompleteTask(long id)
         {
-            var task = await _context.CongViecs.FindAsync(id);
+            var task = await AuthHelper.ManagedTasks(_context, User).FirstOrDefaultAsync(t => t.Id == id);
             if (task == null)
                 return NotFound(new { message = "Không tìm thấy công việc!" });
 
@@ -322,7 +320,7 @@ namespace EventManager.Api.Controllers.CanBo
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteTask(long id)
         {
-            var task = await _context.CongViecs.FindAsync(id);
+            var task = await AuthHelper.ManagedTasks(_context, User).FirstOrDefaultAsync(t => t.Id == id);
             if (task == null)
                 return NotFound(new { message = "Không tìm thấy công việc để xóa!" });
 

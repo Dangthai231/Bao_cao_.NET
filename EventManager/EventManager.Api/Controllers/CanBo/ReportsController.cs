@@ -37,7 +37,7 @@ namespace EventManager.Api.Controllers.CanBo
             var to   = toDate   ?? new DateTime(DateTime.Now.Year, 12, 31, 23, 59, 59);
 
             // ── Sự kiện ──────────────────────────────────────────────
-            var eventsQuery = _context.Events
+            var eventsQuery = AuthHelper.ManagedEvents(_context, User)
                 .Where(e => e.StartDate >= from && e.StartDate <= to);
 
             // Chỉ SELECT các cột cần thiết để tránh lỗi khi DB chưa có cột mới
