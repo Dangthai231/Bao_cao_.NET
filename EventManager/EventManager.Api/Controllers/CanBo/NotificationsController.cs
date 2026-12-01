@@ -21,23 +21,32 @@ namespace EventManager.Api.Controllers.CanBo
             _context = context;
         }
 
-        // 1. GET: api/canbo/notifications - Lấy danh sách tất cả thông báo
+        // 1. GET: api/canbo/notifications - Lấy danh sách thông báo
         [HttpGet]
         public async Task<IActionResult> GetNotifications()
         {
-            var notifications = await _context.Notifications
+            int currentUserId = AuthHelper.GetUserId(User);
+            var notifications = await _context.Notifications.AsNoTracking()
                 .OrderByDescending(n => n.SendDate)
                 .ThenByDescending(n => n.Id)
                 .ToListAsync();
 
+            var creatorNames = await _context.Users.AsNoTracking()
+                .ToDictionaryAsync(u => u.Id, u => u.FullName ?? u.Username);
+
             var result = notifications.Select(n => new NotificationDto
             {
+                Id = n.Id,
                 NotificationCode = string.IsNullOrWhiteSpace(n.NotificationCode) ? $"TB{n.Id:D3}" : n.NotificationCode,
                 Title = n.Title ?? n.Message ?? string.Empty,
                 Content = n.Content ?? n.Message ?? string.Empty,
                 TargetAudience = string.IsNullOrWhiteSpace(n.TargetAudience) ? "Tất cả người tham gia" : n.TargetAudience,
                 SendDate = n.SendDate != default ? n.SendDate : n.SentAt,
-                Status = string.IsNullOrWhiteSpace(n.Status) ? "Đã gửi" : n.Status
+                Status = string.IsNullOrWhiteSpace(n.Status) ? "Đã gửi" : n.Status,
+                ReviewNote = n.ReviewNote,
+                CreatedById = n.CreatedById,
+                CreatedByName = creatorNames.TryGetValue(n.CreatedById, out var name) ? name : null,
+                IsMine = n.CreatedById == currentUserId
             }).ToList();
 
             return Ok(result);
