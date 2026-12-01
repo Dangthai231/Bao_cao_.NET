@@ -54,11 +54,8 @@ CREATE TABLE IF NOT EXISTS cong_viec (
                 .Annotation("MySql:CharSet", "utf8mb4")
                 .OldAnnotation("MySql:CharSet", "utf8mb4");
 
-            migrationBuilder.AddColumn<int>(
-                name: "nhan_su_id",
-                table: "cong_viec",
-                type: "int",
-                nullable: true);
+            // Chỉ thêm khi chưa có: nếu lần chạy trước bị lỗi giữa chừng thì chạy lại vẫn được
+            AddColumnIfMissing(migrationBuilder, "cong_viec", "nhan_su_id", "int NULL");
 
 
             // ── 2. Chép dữ liệu từ bảng cũ sang bảng chung (Users, Events, Participants). KHÔNG xóa bảng cũ.
@@ -144,48 +141,85 @@ SET c.nhan_su_id = u.Id
 WHERE c.nhan_su_id IS NULL;");
             migrationBuilder.Sql(@"UPDATE cong_viec SET ma_cv = CONCAT('CV', LPAD(id, 3, '0')) WHERE ma_cv IS NULL OR ma_cv = '';");
 
-            migrationBuilder.CreateIndex(
-                name: "IX_Participants_EventId_UserId",
-                table: "Participants",
-                columns: new[] { "EventId", "UserId" },
-                unique: true);
+            // ── 3. Dọn dữ liệu trùng trước khi tạo unique index (nếu không, migration lỗi giữa chừng)
 
-            migrationBuilder.CreateIndex(
-                name: "IX_Participants_UserId",
-                table: "Participants",
-                column: "UserId");
+            // 3a. Mã công việc trùng: giữ nguyên dòng có id nhỏ nhất, các dòng sau thêm hậu tố "-id"
+            migrationBuilder.Sql(@"
+UPDATE cong_viec c
+JOIN (SELECT ma_cv, MIN(id) AS keep_id FROM cong_viec WHERE ma_cv IS NOT NULL GROUP BY ma_cv HAVING COUNT(*) > 1) d
+  ON d.ma_cv = c.ma_cv AND c.id <> d.keep_id
+SET c.ma_cv = LEFT(CONCAT(c.ma_cv, '-', c.id), 50);");
 
-            migrationBuilder.CreateIndex(
-                name: "IX_cong_viec_ma_cv",
-                table: "cong_viec",
-                column: "ma_cv",
-                unique: true);
+            // 3b. Một sinh viên có nhiều dòng đăng ký cùng một sự kiện (đăng ký - hủy - đăng ký lại,
+            //     hoặc 2 sự kiện cũ trùng tên được gộp làm một). Giữ 1 dòng tốt nhất:
+            //     đã điểm danh > đang đăng ký > đã hủy; bằng nhau thì giữ dòng mới nhất.
+            //     Các dòng bị gộp được sao lưu sang bảng Participants_TrungLap, không mất dữ liệu.
+            migrationBuilder.Sql(@"CREATE TABLE IF NOT EXISTS Participants_TrungLap LIKE Participants;");
+            migrationBuilder.Sql(@"
+INSERT IGNORE INTO Participants_TrungLap
+SELECT p.* FROM Participants p
+WHERE p.UserId IS NOT NULL AND EXISTS (
+  SELECT 1 FROM Participants q
+  WHERE q.EventId = p.EventId AND q.UserId = p.UserId AND q.Id <> p.Id
+    AND ((CASE WHEN q.Attended = 1 THEN 2 WHEN q.ConfirmationStatus <> 'Đã hủy' THEN 1 ELSE 0 END)
+         > (CASE WHEN p.Attended = 1 THEN 2 WHEN p.ConfirmationStatus <> 'Đã hủy' THEN 1 ELSE 0 END)
+      OR ((CASE WHEN q.Attended = 1 THEN 2 WHEN q.ConfirmationStatus <> 'Đã hủy' THEN 1 ELSE 0 END)
+         = (CASE WHEN p.Attended = 1 THEN 2 WHEN p.ConfirmationStatus <> 'Đã hủy' THEN 1 ELSE 0 END) AND q.Id > p.Id)));");
+            migrationBuilder.Sql(@"DELETE p FROM Participants p JOIN Participants_TrungLap b ON b.Id = p.Id;");
 
-            migrationBuilder.CreateIndex(
-                name: "IX_cong_viec_nhan_su_id",
-                table: "cong_viec",
-                column: "nhan_su_id");
+            // 3c. Thông báo mẫu cũ chỉ có Message, thiếu tiêu đề / trạng thái -> điền cho đủ
+            migrationBuilder.Sql(@"UPDATE Notifications SET Title = Message WHERE (Title IS NULL OR Title = '') AND Message <> '';");
+            migrationBuilder.Sql(@"UPDATE Notifications SET Content = Message WHERE (Content IS NULL OR Content = '') AND Message <> '';");
+            migrationBuilder.Sql(@"UPDATE Notifications SET Status = 'Đã gửi' WHERE Status IS NULL OR Status = '';");
+            migrationBuilder.Sql(@"UPDATE Notifications SET NotificationCode = CONCAT('TB', LPAD(Id, 3, '0')) WHERE NotificationCode IS NULL OR NotificationCode = '';");
 
-            migrationBuilder.AddForeignKey(
-                name: "FK_cong_viec_Users_nhan_su_id",
-                table: "cong_viec",
-                column: "nhan_su_id",
-                principalTable: "Users",
-                principalColumn: "Id",
-                onDelete: ReferentialAction.SetNull);
+            // ── 4. Index và khóa ngoại (chỉ tạo khi chưa có)
+            CreateIndexIfMissing(migrationBuilder, "Participants", "IX_Participants_EventId_UserId", "UNIQUE INDEX", "(`EventId`, `UserId`)");
+            CreateIndexIfMissing(migrationBuilder, "Participants", "IX_Participants_UserId", "INDEX", "(`UserId`)");
+            CreateIndexIfMissing(migrationBuilder, "cong_viec", "IX_cong_viec_ma_cv", "UNIQUE INDEX", "(`ma_cv`)");
+            CreateIndexIfMissing(migrationBuilder, "cong_viec", "IX_cong_viec_nhan_su_id", "INDEX", "(`nhan_su_id`)");
+            AddForeignKeyIfMissing(migrationBuilder, "cong_viec", "FK_cong_viec_Users_nhan_su_id",
+                "FOREIGN KEY (`nhan_su_id`) REFERENCES `Users` (`Id`) ON DELETE SET NULL");
+            AddForeignKeyIfMissing(migrationBuilder, "Participants", "FK_Participants_Users_UserId",
+                "FOREIGN KEY (`UserId`) REFERENCES `Users` (`Id`) ON DELETE SET NULL");
+        }
 
-            migrationBuilder.AddForeignKey(
-                name: "FK_Participants_Users_UserId",
-                table: "Participants",
-                column: "UserId",
-                principalTable: "Users",
-                principalColumn: "Id",
-                onDelete: ReferentialAction.SetNull);
+        // ── Các hàm chạy câu lệnh có điều kiện (MySQL 8 không có ADD COLUMN / CREATE INDEX IF NOT EXISTS) ──
+
+        private static void RunIf(MigrationBuilder migrationBuilder, string existsQuery, string ddl)
+        {
+            // Dùng thủ tục tạm: không cần biến @ (MySqlConnector mặc định không cho dùng biến người dùng)
+            migrationBuilder.Sql("DROP PROCEDURE IF EXISTS em_run_if;");
+            migrationBuilder.Sql($"CREATE PROCEDURE em_run_if() BEGIN IF ({existsQuery}) = 0 THEN {ddl}; END IF; END");
+            migrationBuilder.Sql("CALL em_run_if();");
+            migrationBuilder.Sql("DROP PROCEDURE em_run_if;");
+        }
+
+        private static void AddColumnIfMissing(MigrationBuilder migrationBuilder, string table, string column, string definition)
+        {
+            RunIf(migrationBuilder,
+                $"SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = '{table}' AND COLUMN_NAME = '{column}'",
+                $"ALTER TABLE `{table}` ADD `{column}` {definition}");
+        }
+
+        private static void CreateIndexIfMissing(MigrationBuilder migrationBuilder, string table, string name, string kind, string columns)
+        {
+            RunIf(migrationBuilder,
+                $"SELECT COUNT(*) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = '{table}' AND INDEX_NAME = '{name}'",
+                $"CREATE {kind} `{name}` ON `{table}` {columns}");
+        }
+
+        private static void AddForeignKeyIfMissing(MigrationBuilder migrationBuilder, string table, string name, string definition)
+        {
+            RunIf(migrationBuilder,
+                $"SELECT COUNT(*) FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = '{table}' AND CONSTRAINT_NAME = '{name}'",
+                $"ALTER TABLE `{table}` ADD CONSTRAINT `{name}` {definition}");
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            // Participants_TrungLap được giữ lại (là bản sao lưu dữ liệu), không xóa khi rollback.
             migrationBuilder.DropForeignKey(
                 name: "FK_cong_viec_Users_nhan_su_id",
                 table: "cong_viec");

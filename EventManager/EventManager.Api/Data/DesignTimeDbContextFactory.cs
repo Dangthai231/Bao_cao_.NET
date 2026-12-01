@@ -22,8 +22,11 @@ namespace EventManager.Api.Data
                 .AddEnvironmentVariables()
                 .Build();
 
-            var connectionString = configuration.GetConnectionString("DefaultConnection")
-                                   ?? "Server=localhost;Database=event_management_db;Uid=root;Pwd=";
+            // appsettings.json để chuỗi rỗng "" (mật khẩu thật nằm ở appsettings.Local.json),
+            // nên phải kiểm tra rỗng chứ không chỉ kiểm tra null
+            var connectionString = configuration.GetConnectionString("DefaultConnection");
+            if (string.IsNullOrWhiteSpace(connectionString))
+                connectionString = "Server=localhost;Database=event_management_db;Uid=root;Pwd=";
 
             var options = new DbContextOptionsBuilder<AppDbContext>()
                 .UseMySql(connectionString, new MySqlServerVersion(new Version(8, 0, 36)))

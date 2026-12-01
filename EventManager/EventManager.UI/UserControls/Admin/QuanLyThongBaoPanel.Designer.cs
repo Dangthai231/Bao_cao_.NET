@@ -65,7 +65,7 @@ namespace EventManager.UI.UserControls.Admin
             lblTieuDe.Font = new Font("Segoe UI", 23F, FontStyle.Bold);
             lblTieuDe.Location = new Point(24, 20);
             lblTieuDe.Name = "lblTieuDe";
-            lblTieuDe.Size = new Size(1002, 44);
+            lblTieuDe.Size = new Size(1002, 58);
             lblTieuDe.TabIndex = 3;
             lblTieuDe.Text = "Quản lý thông báo";
             // 
@@ -73,7 +73,7 @@ namespace EventManager.UI.UserControls.Admin
             // 
             lblMoTa.Dock = DockStyle.Top;
             lblMoTa.ForeColor = Color.FromArgb(75, 94, 119);
-            lblMoTa.Location = new Point(24, 64);
+            lblMoTa.Location = new Point(24, 78);
             lblMoTa.Name = "lblMoTa";
             lblMoTa.Size = new Size(1002, 26);
             lblMoTa.TabIndex = 2;
