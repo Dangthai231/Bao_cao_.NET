@@ -59,6 +59,15 @@ namespace EventManager.Api.Controllers.Auth
                 // User cũ chưa migrate: so sánh plain-text (tạm thời)
 #pragma warning disable CS0618
                 passwordValid = user.Password == request.Password;
+
+                // Đăng nhập đúng -> chuyển luôn sang BCrypt và xóa mật khẩu chữ thường,
+                // để các chức năng đổi mật khẩu (kiểm tra bằng PasswordHash) dùng được.
+                if (passwordValid)
+                {
+                    user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.Password);
+                    user.Password = string.Empty;
+                    _context.SaveChanges();
+                }
 #pragma warning restore CS0618
             }
 
