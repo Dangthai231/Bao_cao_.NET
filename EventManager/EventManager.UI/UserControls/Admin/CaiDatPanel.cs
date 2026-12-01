@@ -1,5 +1,6 @@
 ﻿using EventManager.UI.Services;
 using System;
+using EventManager.UI.Models;
 using System.Windows.Forms;
 
 namespace EventManager.UI.UserControls.Admin
@@ -20,7 +21,13 @@ namespace EventManager.UI.UserControls.Admin
             btnDoiMatKhau.Click += btnDoiMatKhau_Click;
         }
 
-        private async void btnDoiMatKhau_Click(object sender, EventArgs e)
+        public CaiDatPanel(UserSession session) : this()
+        {
+            lblTaiKhoan.Text = session.Username;
+            lblMayChu.Text = _apiService.BaseAddress.GetLeftPart(UriPartial.Authority);
+        }
+
+        private async void btnDoiMatKhau_Click(object? sender, EventArgs e)
         {
             if (string.IsNullOrWhiteSpace(txtMatKhauCu.Text))
             {

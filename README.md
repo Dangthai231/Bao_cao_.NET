@@ -1,7 +1,7 @@
-## 👥 Giới thiệu thành viên nhóm
+# Quản lý sự kiện
 
-| Vai trò | Họ và tên |
-| :--- | :--- |
-| 👑 Nhóm trưởng | Trần Ngọc Anh |
-| 👤 Thành viên | Đặng Hồng Thái |
-| 👤 Thành viên | Vương Thanh Thúy |
+## Thành viên nhóm
+
+- Trần Ngọc Anh (Nhóm trưởng)
+- Đặng Hồng Thái
+- Vương Thanh Thúy

@@ -14,6 +14,7 @@ namespace EventManager.UI.Services
         public static ApiService Instance => _instance ??= new ApiService();
 
         private readonly HttpClient _httpClient;
+        internal Uri BaseAddress => _httpClient.BaseAddress!;
 
         private ApiService()
         {
