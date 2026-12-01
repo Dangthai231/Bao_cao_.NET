@@ -1,6 +1,8 @@
 using EventManager.UI.Models;
+using EventManager.UI.Services;
 using EventManager.UI.UserControls.SinhVien;
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -29,7 +31,17 @@ namespace EventManager.UI.Forms.SinhVien
 
             // Mở màn hình Tra cứu sự kiện mặc định
             ShowPage(btnEvents, new ucTraCuuSuKien(_session));
+
+            // Khóa nút menu của chức năng chưa được Admin cấp quyền (đồng bộ với kiểm tra quyền ở API)
+            Shown += async (_, _) => await PermissionGate.ApplyAsync(this, new Dictionary<Button, string[]>
+            {
+                [btnEvents] = new[] { "Tra cứu sự kiện", "Xem thông tin chi tiết sự kiện", "Đăng ký tham gia sự kiện" },
+                [btnMyRegistrations] = new[] { "Xem thông tin đăng ký", "Xem trạng thái tham gia", "Hủy đăng ký sự kiện" },
+                [btnProfile] = new[] { "Xem thông tin cá nhân", "Cập nhật thông tin cá nhân" },
+            }, _permissionTip);
         }
+
+        private readonly ToolTip _permissionTip = new();
 
         // --- Nhúng màn hình con vào pnlContent và tô sáng nút đang chọn ---
         private void ShowPage(Button menuButton, UserControl page)

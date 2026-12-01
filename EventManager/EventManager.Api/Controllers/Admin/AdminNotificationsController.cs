@@ -59,7 +59,6 @@ namespace EventManager.Api.Controllers.Admin
 
             var notification = new Notification
             {
-                NotificationCode = await NextCodeAsync(),
                 Status = AdminHelper.NotifPublished,
                 CreatedById = CurrentUserId,
                 SendDate = DateTime.Now,
@@ -67,8 +66,7 @@ namespace EventManager.Api.Controllers.Admin
             };
             Apply(notification, request);
 
-            _context.Notifications.Add(notification);
-            await _context.SaveChangesAsync();
+            await NotificationRules.AddWithNewCodeAsync(_context, notification);
             return Success($"Tạo thông báo {notification.NotificationCode} thành công!");
         }
 
@@ -137,27 +135,6 @@ namespace EventManager.Api.Controllers.Admin
             notification.Content = request.Content.Trim();
             notification.Message = notification.Content;
             notification.TargetAudience = NotificationRules.Audience(request.TargetAudience);
-        }
-
-        /// <summary>Sinh mã TBxxx tiếp theo, cùng cách đánh mã với phân hệ Cán bộ</summary>
-        private async Task<string> NextCodeAsync()
-        {
-            int maxNumber = 0;
-            var codes = await _context.Notifications
-                .Where(n => n.NotificationCode != null && n.NotificationCode.StartsWith("TB"))
-                .Select(n => n.NotificationCode)
-                .ToListAsync();
-
-            foreach (var code in codes)
-            {
-                if (code != null && int.TryParse(code.Substring(2), out int number) && number > maxNumber)
-                    maxNumber = number;
-            }
-
-            int maxId = await _context.Notifications.AnyAsync() ? await _context.Notifications.MaxAsync(n => n.Id) : 0;
-            if (maxId > maxNumber) maxNumber = maxId;
-
-            return $"TB{maxNumber + 1:D3}";
         }
     }
 }

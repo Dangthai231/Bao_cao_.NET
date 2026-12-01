@@ -28,6 +28,7 @@ namespace EventManager.Api.Controllers.CanBo
         /// Trả về dữ liệu thống kê để vẽ biểu đồ ở FE.
         /// </summary>
         [HttpGet("statistics")]
+        [Permission("Lập báo cáo")]
         public async Task<IActionResult> GetStatistics(
             [FromQuery] DateTime? fromDate,
             [FromQuery] DateTime? toDate)

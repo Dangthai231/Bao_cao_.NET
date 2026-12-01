@@ -1,4 +1,9 @@
 using System;
+using System.Linq;
+using System.Threading.Tasks;
+using EventManager.Api.Data;
+using EventManager.Api.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace EventManager.Api.DTOs
 {
@@ -19,6 +24,44 @@ namespace EventManager.Api.DTOs
             "SinhVien" => "Sinh viên",
             _ => audience.Trim()
         };
+
+        /// <summary>Sinh mã TBxxx tiếp theo (dùng chung cho Admin và Cán bộ)</summary>
+        internal static async Task<string> NextCodeAsync(AppDbContext context)
+        {
+            var codes = await context.Notifications.AsNoTracking()
+                .Where(n => n.NotificationCode != null && n.NotificationCode.StartsWith("TB"))
+                .Select(n => n.NotificationCode!)
+                .ToListAsync();
+            int max = 0;
+            foreach (var code in codes)
+                if (code.Length > 2 && int.TryParse(code.Substring(2), out int number) && number > max) max = number;
+            int maxId = await context.Notifications.AnyAsync() ? await context.Notifications.MaxAsync(n => n.Id) : 0;
+            return $"TB{Math.Max(max, maxId) + 1:D3}";
+        }
+
+        /// <summary>
+        /// Lưu thông báo mới với mã tự sinh. Mã có unique index: nếu hai người tạo cùng lúc
+        /// được sinh lần lượt dưới khóa GET_LOCK; nếu vẫn trùng thì sinh lại (tối đa 5 lần).
+        /// </summary>
+        internal static async Task AddWithNewCodeAsync(AppDbContext context, Notification notification)
+        {
+            context.Notifications.Add(notification);
+            await DbLocks.RunAsync(context, "eventmanager_notification_code", async () =>
+            {
+                for (int attempt = 1; ; attempt++)
+                {
+                    notification.NotificationCode = await NextCodeAsync(context);
+                    try
+                    {
+                        await context.SaveChangesAsync();
+                        return true;
+                    }
+                    catch (DbUpdateException) when (attempt < 5)
+                    {
+                    }
+                }
+            });
+        }
     }
 
     public class NotificationDto

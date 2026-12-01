@@ -28,6 +28,7 @@ namespace EventManager.Api.Controllers.SinhVien
 
         // GET: api/sinhvien/feedbacks?userId=3 - Các đánh giá mình đã gửi
         [HttpGet]
+        [Permission("Đánh giá và phản hồi sự kiện")]
         public async Task<IActionResult> GetMyFeedbacks(int userId)
         {
             var result = await (from f in _context.EventFeedbacks
@@ -50,6 +51,7 @@ namespace EventManager.Api.Controllers.SinhVien
         // GET: api/sinhvien/feedbacks/eligible-events?userId=3
         // Sự kiện được phép đánh giá: đã đăng ký (không hủy) và sự kiện đã bắt đầu / kết thúc
         [HttpGet("eligible-events")]
+        [Permission("Đánh giá và phản hồi sự kiện")]
         public async Task<IActionResult> GetEligibleEvents(int userId)
         {
             var now = DateTime.Now;
@@ -78,6 +80,7 @@ namespace EventManager.Api.Controllers.SinhVien
 
         // POST: api/sinhvien/feedbacks - Gửi đánh giá (gửi lại sẽ cập nhật đánh giá cũ)
         [HttpPost]
+        [Permission("Đánh giá và phản hồi sự kiện")]
         public async Task<IActionResult> SubmitFeedback([FromBody] FeedbackRequest request)
         {
             if (request == null || request.Rating < 1 || request.Rating > 5)
@@ -122,6 +125,7 @@ namespace EventManager.Api.Controllers.SinhVien
 
         // DELETE: api/sinhvien/feedbacks/2?userId=3 - Xóa đánh giá của mình
         [HttpDelete("{id}")]
+        [Permission("Đánh giá và phản hồi sự kiện")]
         public async Task<IActionResult> DeleteFeedback(int id, int userId)
         {
             var feedback = await _context.EventFeedbacks.FirstOrDefaultAsync(f => f.Id == id && f.UserId == userId);

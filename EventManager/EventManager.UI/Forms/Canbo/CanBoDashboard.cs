@@ -56,7 +56,19 @@ namespace EventManager.UI.Forms.Canbo
             btnTimKiemChung.Click += async (_, _) => await TimKiemAsync();
 
             OpenHome();
+
+            // Khóa nút menu của chức năng chưa được Admin cấp quyền (đồng bộ với kiểm tra quyền ở API)
+            Shown += async (_, _) => await PermissionGate.ApplyAsync(this, new Dictionary<Button, string[]>
+            {
+                [btnTasks] = new[] { "Theo dõi tiến độ", "Phân công nhiệm vụ", "Cập nhật tiến độ công việc" },
+                [btnPlans] = new[] { "Lập kế hoạch sự kiện", "Chỉnh sửa kế hoạch", "Gửi kế hoạch xét duyệt" },
+                [btnDocuments] = new[] { "Quản lý tài liệu sự kiện" },
+                [btnParticipants] = new[] { "Quản lý người tham gia", "Quản lý điểm danh", "Tra cứu kết quả điểm danh" },
+                [btnReports] = new[] { "Lập báo cáo" },
+            }, _permissionTip);
         }
+
+        private readonly ToolTip _permissionTip = new();
 
         public void OpenHome() => ShowPage(btnHome, new ucCanBoHome());
         public void OpenReports() => ShowPage(btnReports, new ucBaoCaoThongKe());

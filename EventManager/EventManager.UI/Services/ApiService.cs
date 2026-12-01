@@ -124,6 +124,15 @@ namespace EventManager.UI.Services
             public string Token { get; set; }
         }
 
+        /// <summary>GET dùng chung: trả JSON hoặc ném lỗi kèm thông báo của máy chủ</summary>
+        public async Task<T> GetJsonAsync<T>(string url)
+        {
+            var response = await _httpClient.GetAsync(url);
+            if (response.IsSuccessStatusCode)
+                return await response.Content.ReadFromJsonAsync<T>();
+            throw new Exception(await ReadMessageAsync(response));
+        }
+
         public async Task<DashboardSummaryDto> GetDashboardSummaryAsync()
         {
             var response = await _httpClient.GetAsync("api/canbo/dashboard/summary");
@@ -469,81 +478,61 @@ namespace EventManager.UI.Services
         // ── Quản lý công việc (Tasks) ──────────────────────────────
         public async Task<List<TaskItemDto>> GetTasksAsync(string search = null, string trangThai = null, long? suKienId = null)
         {
-            try
-            {
-                var queryParams = new List<string>();
-                if (!string.IsNullOrWhiteSpace(search))
-                    queryParams.Add($"search={Uri.EscapeDataString(search)}");
-                if (!string.IsNullOrWhiteSpace(trangThai))
-                    queryParams.Add($"trangThai={Uri.EscapeDataString(trangThai)}");
-                if (suKienId.HasValue && suKienId.Value > 0)
-                    queryParams.Add($"suKienId={suKienId.Value}");
+            var queryParams = new List<string>();
+            if (!string.IsNullOrWhiteSpace(search))
+                queryParams.Add($"search={Uri.EscapeDataString(search)}");
+            if (!string.IsNullOrWhiteSpace(trangThai))
+                queryParams.Add($"trangThai={Uri.EscapeDataString(trangThai)}");
+            if (suKienId.HasValue && suKienId.Value > 0)
+                queryParams.Add($"suKienId={suKienId.Value}");
 
-                string url = "api/canbo/tasks" + (queryParams.Count > 0 ? "?" + string.Join("&", queryParams) : "");
-                var response = await _httpClient.GetAsync(url);
-                if (response.IsSuccessStatusCode)
-                {
-                    return await response.Content.ReadFromJsonAsync<List<TaskItemDto>>() ?? new List<TaskItemDto>();
-                }
+            string url = "api/canbo/tasks" + (queryParams.Count > 0 ? "?" + string.Join("&", queryParams) : "");
+            var response = await _httpClient.GetAsync(url);
+            if (response.IsSuccessStatusCode)
+            {
+                return await response.Content.ReadFromJsonAsync<List<TaskItemDto>>() ?? new List<TaskItemDto>();
             }
-            catch { }
-            return new List<TaskItemDto>();
+            throw new Exception(await ReadMessageAsync(response));
         }
 
         public async Task<TaskSummaryDto> GetTaskSummaryAsync()
         {
-            try
+            var response = await _httpClient.GetAsync("api/canbo/tasks/summary");
+            if (response.IsSuccessStatusCode)
             {
-                var response = await _httpClient.GetAsync("api/canbo/tasks/summary");
-                if (response.IsSuccessStatusCode)
-                {
-                    return await response.Content.ReadFromJsonAsync<TaskSummaryDto>();
-                }
+                return await response.Content.ReadFromJsonAsync<TaskSummaryDto>();
             }
-            catch { }
-            return new TaskSummaryDto();
+            throw new Exception(await ReadMessageAsync(response));
         }
 
         public async Task<List<TaskEventOptionDto>> GetTaskEventsAsync()
         {
-            try
+            var response = await _httpClient.GetAsync("api/canbo/tasks/events");
+            if (response.IsSuccessStatusCode)
             {
-                var response = await _httpClient.GetAsync("api/canbo/tasks/events");
-                if (response.IsSuccessStatusCode)
-                {
-                    return await response.Content.ReadFromJsonAsync<List<TaskEventOptionDto>>() ?? new List<TaskEventOptionDto>();
-                }
+                return await response.Content.ReadFromJsonAsync<List<TaskEventOptionDto>>() ?? new List<TaskEventOptionDto>();
             }
-            catch { }
-            return new List<TaskEventOptionDto>();
+            throw new Exception(await ReadMessageAsync(response));
         }
 
         public async Task<List<TaskUserOptionDto>> GetTaskUsersAsync()
         {
-            try
+            var response = await _httpClient.GetAsync("api/canbo/tasks/users");
+            if (response.IsSuccessStatusCode)
             {
-                var response = await _httpClient.GetAsync("api/canbo/tasks/users");
-                if (response.IsSuccessStatusCode)
-                {
-                    return await response.Content.ReadFromJsonAsync<List<TaskUserOptionDto>>() ?? new List<TaskUserOptionDto>();
-                }
+                return await response.Content.ReadFromJsonAsync<List<TaskUserOptionDto>>() ?? new List<TaskUserOptionDto>();
             }
-            catch { }
-            return new List<TaskUserOptionDto>();
+            throw new Exception(await ReadMessageAsync(response));
         }
 
         public async Task<TaskItemDto> GetTaskByIdAsync(long id)
         {
-            try
+            var response = await _httpClient.GetAsync($"api/canbo/tasks/{id}");
+            if (response.IsSuccessStatusCode)
             {
-                var response = await _httpClient.GetAsync($"api/canbo/tasks/{id}");
-                if (response.IsSuccessStatusCode)
-                {
-                    return await response.Content.ReadFromJsonAsync<TaskItemDto>();
-                }
+                return await response.Content.ReadFromJsonAsync<TaskItemDto>();
             }
-            catch { }
-            return null;
+            throw new Exception(await ReadMessageAsync(response));
         }
 
         public async Task<(bool Success, string Message)> CreateTaskAsync(CreateTaskDto dto)
