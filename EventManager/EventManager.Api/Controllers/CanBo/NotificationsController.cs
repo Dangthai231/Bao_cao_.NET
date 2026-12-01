@@ -52,6 +52,10 @@ namespace EventManager.Api.Controllers.CanBo
         // Thông báo Admin đã duyệt hoặc đã đăng thì Cán bộ không sửa / xóa được nữa
         private static readonly string[] LockedStatuses = { "Đã duyệt", "Đã đăng", "Đã gỡ" };
 
+        // Thông báo do chính tài khoản này tạo (Admin được xử lý mọi thông báo)
+        private bool IsOwner(Notification n)
+            => User.IsInRole(AuthHelper.Admin) || n.CreatedById == AuthHelper.GetUserId(User);
+
         private static string CanBoStatus(string? requested)
             => CanBoStatuses.Contains(requested ?? "") ? requested! : "Đã gửi";
 
@@ -147,6 +151,11 @@ namespace EventManager.Api.Controllers.CanBo
                 {
                     return Conflict(new { message = $"Thông báo đang ở trạng thái \"{notif.Status}\" (Admin đã xử lý), không thể sửa." });
                 }
+
+                if (!IsOwner(notif))
+                {
+                    return StatusCode(403, new { message = "Bạn chỉ được sửa / xóa thông báo do chính mình tạo!" });
+                }
                 if (string.IsNullOrWhiteSpace(request.Title))
                 {
                     return BadRequest(new { message = "Tiêu đề thông báo không được để trống!" });
@@ -197,6 +206,11 @@ namespace EventManager.Api.Controllers.CanBo
                 if (notif == null)
                 {
                     return NotFound(new { message = $"Không tìm thấy thông báo có mã {code}!" });
+                }
+
+                if (!IsOwner(notif))
+                {
+                    return StatusCode(403, new { message = "Bạn chỉ được sửa / xóa thông báo do chính mình tạo!" });
                 }
 
                 if (LockedStatuses.Contains(notif.Status ?? ""))

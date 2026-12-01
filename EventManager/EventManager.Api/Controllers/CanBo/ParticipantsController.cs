@@ -227,8 +227,13 @@ namespace EventManager.Api.Controllers.CanBo
                 return NotFound(new { message = $"Không tìm thấy người tham gia có mã {code}!" });
             }
 
-            p.AttendanceStatus = request.AttendanceStatus;
-            p.Attended = (request.AttendanceStatus == "Đã điểm danh" || request.AttendanceStatus == "Có mặt");
+            // Dùng chung quy tắc với API mới: chỉ nhận trạng thái hợp lệ, không điểm danh người đã hủy
+            string status = request.AttendanceStatus == "Có mặt" ? Present : request.AttendanceStatus;
+            if (status != Present && status != Absent && status != "Vắng mặt" && status != NotYet)
+                return BadRequest(new { message = "Trạng thái điểm danh không hợp lệ!" });
+
+            string? error = ApplyAttendance(p, status);
+            if (error != null) return BadRequest(new { message = error });
 
             await _context.SaveChangesAsync();
 

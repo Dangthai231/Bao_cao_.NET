@@ -141,7 +141,10 @@ namespace EventManager.Api.Controllers.CanBo
             string username = text;
             int open = text.LastIndexOf('('), close = text.LastIndexOf(')');
             if (open >= 0 && close > open) username = text.Substring(open + 1, close - open - 1).Trim();
-            return await _context.Users.FirstOrDefaultAsync(u => u.Username == username || u.FullName == text);
+            // Chỉ nhận Cán bộ / Admin đang hoạt động (cùng danh sách với GET api/canbo/tasks/users)
+            return await _context.Users.FirstOrDefaultAsync(u =>
+                (u.Username == username || u.FullName == text) && u.IsActive &&
+                (u.Role == AuthHelper.CanBo || u.Role == AuthHelper.Admin));
         }
 
         // Giữ tiến độ và trạng thái luôn khớp nhau
@@ -212,6 +215,8 @@ namespace EventManager.Api.Controllers.CanBo
                 tenSuKien = ev.Title;
             }
             var staff = await FindStaffAsync(request.NhanSu);
+            if (!string.IsNullOrWhiteSpace(request.NhanSu) && staff == null)
+                return BadRequest(new { message = "Nhân sự phải là cán bộ đang hoạt động!" });
 
             var congViec = new CongViec
             {
@@ -259,8 +264,15 @@ namespace EventManager.Api.Controllers.CanBo
             }
             else task.TenSuKien = null;
 
+            // Chỉ kiểm tra khi đổi người phụ trách (dữ liệu cũ có thể ghi tên tự do)
+            if ((request.NhanSu?.Trim() ?? "") != (task.NhanSu ?? ""))
+            {
+                var staff = await FindStaffAsync(request.NhanSu);
+                if (!string.IsNullOrWhiteSpace(request.NhanSu) && staff == null)
+                    return BadRequest(new { message = "Nhân sự phải là cán bộ đang hoạt động!" });
+                task.NhanSuId = staff?.Id;
+            }
             task.NhanSu = request.NhanSu?.Trim();
-            task.NhanSuId = (await FindStaffAsync(request.NhanSu))?.Id;
             task.MucDoUuTien = string.IsNullOrWhiteSpace(request.MucDoUuTien) ? "Trung bình" : request.MucDoUuTien;
             task.HanChot = request.HanChot;
             task.TienDo = Math.Clamp(request.TienDo, 0, 100);
@@ -281,7 +293,7 @@ namespace EventManager.Api.Controllers.CanBo
                 return NotFound(new { message = "Không tìm thấy công việc!" });
 
             var staff = await FindStaffAsync(request.NhanSu);
-            if (!string.IsNullOrWhiteSpace(request.NhanSu) && (staff == null || !staff.IsActive))
+            if (!string.IsNullOrWhiteSpace(request.NhanSu) && staff == null)
                 return BadRequest(new { message = "Nhân sự không tồn tại hoặc đã bị khóa!" });
 
             task.NhanSu = request.NhanSu?.Trim();

@@ -124,11 +124,15 @@ WHERE NOT EXISTS (SELECT 1 FROM Participants p WHERE p.EventId = e.Id AND p.User
             migrationBuilder.Sql(@"UPDATE Participants p LEFT JOIN Users u ON u.Id = p.UserId SET p.UserId = NULL WHERE p.UserId IS NOT NULL AND u.Id IS NULL;");
 
             // 2e. cong_viec: su_kien_id trỏ sang Events.Id, người được phân công lưu bằng Id tài khoản
-            migrationBuilder.Sql(@"
-UPDATE cong_viec c
+            //     Chỉ chạy 1 lần (đánh dấu bằng bảng UnifyModuleData_CongViecDaChuyen): nếu chạy lại sau khi lỗi
+            //     giữa chừng, su_kien_id đã là Events.Id, ghép lại với su_kien sẽ trỏ nhầm sự kiện.
+            RunIf(migrationBuilder,
+                "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'UnifyModuleData_CongViecDaChuyen'",
+                @"UPDATE cong_viec c
 JOIN su_kien s ON s.id = c.su_kien_id
 JOIN (SELECT MIN(Id) AS Id, Title FROM Events GROUP BY Title) e ON e.Title COLLATE utf8mb4_unicode_ci = s.ten_su_kien
-SET c.su_kien_id = e.Id, c.ten_su_kien = e.Title;");
+SET c.su_kien_id = e.Id, c.ten_su_kien = e.Title");
+            migrationBuilder.Sql("CREATE TABLE IF NOT EXISTS UnifyModuleData_CongViecDaChuyen (Id int NOT NULL PRIMARY KEY);");
             migrationBuilder.Sql(@"
 UPDATE cong_viec c
 JOIN Users u ON u.Username COLLATE utf8mb4_unicode_ci = SUBSTRING_INDEX(SUBSTRING_INDEX(c.nhan_su, '(', -1), ')', 1)
