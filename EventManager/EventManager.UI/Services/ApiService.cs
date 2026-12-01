@@ -14,6 +14,7 @@ namespace EventManager.UI.Services
         public static ApiService Instance => _instance ??= new ApiService();
 
         private readonly HttpClient _httpClient;
+        internal Uri BaseAddress => _httpClient.BaseAddress!;
 
         /// <summary>Thông báo lỗi của lần đăng nhập gần nhất (sai mật khẩu, tài khoản bị khóa, mất kết nối...).</summary>
         public string LastLoginMessage { get; private set; } = "";
