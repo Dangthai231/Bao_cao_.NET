@@ -265,16 +265,21 @@ namespace EventManager.UI.UserControls.CanBo
             colCongViec.Name = "colCongViec";
             colCongViec.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
             colCongViec.FillWeight = 160F;
+            colCongViec.MinimumWidth = 140;
             colCongViec.ReadOnly = true;
 
             colSuKien.HeaderText = "Sự kiện";
             colSuKien.Name = "colSuKien";
-            colSuKien.Width = 180;
+            colSuKien.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
+            colSuKien.FillWeight = 100F;
+            colSuKien.MinimumWidth = 110;
             colSuKien.ReadOnly = true;
 
             colNhanSu.HeaderText = "Nhân sự phụ trách";
             colNhanSu.Name = "colNhanSu";
-            colNhanSu.Width = 170;
+            colNhanSu.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
+            colNhanSu.FillWeight = 90F;
+            colNhanSu.MinimumWidth = 110;
             colNhanSu.ReadOnly = true;
 
             colUuTien.HeaderText = "Ưu tiên";
@@ -294,7 +299,7 @@ namespace EventManager.UI.UserControls.CanBo
 
             colTrangThai.HeaderText = "Trạng thái";
             colTrangThai.Name = "colTrangThai";
-            colTrangThai.Width = 115;
+            colTrangThai.Width = 130;
             colTrangThai.ReadOnly = true;
 
             colThaoTac.HeaderText = "Thao tác";
