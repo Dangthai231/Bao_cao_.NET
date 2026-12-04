@@ -166,7 +166,7 @@ namespace EventManager.UI.UserControls
             btnUpload.Name = "btnUpload";
             btnUpload.Size = new Size(136, 36);
             btnUpload.TabIndex = 7;
-            btnUpload.Text = "📤  Tải lên tài liệu";
+            btnUpload.Text = "Tải lên tài liệu";
             btnUpload.UseVisualStyleBackColor = false;
             btnUpload.Click += btnUpload_Click;
             // 
@@ -183,7 +183,7 @@ namespace EventManager.UI.UserControls
             btnExport.Name = "btnExport";
             btnExport.Size = new Size(136, 36);
             btnExport.TabIndex = 8;
-            btnExport.Text = "📊  Xuất tài liệu";
+            btnExport.Text = "Xuất tài liệu";
             btnExport.UseVisualStyleBackColor = false;
             btnExport.Click += btnExport_Click;
             // 
@@ -200,7 +200,7 @@ namespace EventManager.UI.UserControls
             btnDelete.Name = "btnDelete";
             btnDelete.Size = new Size(120, 36);
             btnDelete.TabIndex = 9;
-            btnDelete.Text = "🗑️  Xóa tài liệu";
+            btnDelete.Text = "Xóa tài liệu";
             btnDelete.UseVisualStyleBackColor = false;
             btnDelete.Click += btnDelete_Click;
             // 

@@ -2,7 +2,7 @@ using EventManager.UI.Models;
 using EventManager.UI.Services;
 using System;
 using System.Collections.Generic;
-using System.Drawing;
+using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
@@ -18,30 +18,29 @@ namespace EventManager.UI.UserControls.SinhVien
         private readonly UserSession _session;
         private List<StudentEventDto> _events = new List<StudentEventDto>();
 
-        public ucTraCuuSuKien(UserSession session)
+        public ucTraCuuSuKien(UserSession session, string keyword = "")
         {
             InitializeComponent();
-            SinhVienTheme.AttachCardBorder(pnlFilter, pnlGridCard);
-            SinhVienTheme.RoundButtons(6, btnSearch, btnClear, btnViewDetail, btnRegister);
             _apiService = ApiService.Instance;
             _session = session;
+            txtKeyword.Text = keyword ?? "";
 
-            // Mặc định lọc từ hôm nay đến 3 tháng sau
+            // Ô ngày có ô tick: chưa tick = không lọc theo ngày (giống bộ lọc bên Admin)
             dtpFrom.Value = DateTime.Today;
             dtpTo.Value = DateTime.Today.AddMonths(3);
-            dtpFrom.Enabled = dtpTo.Enabled = chkFilterDate.Checked;
+            SinhVienTheme.ConfigureOptionalDate(dtpFrom);
+            SinhVienTheme.ConfigureOptionalDate(dtpTo);
+            SinhVienTheme.UseStatusBadges(dgvEvents, colStatus, colMyStatus);
 
             this.Load += async (s, e) => await LoadEventsAsync();
             btnSearch.Click += async (s, e) => await LoadEventsAsync();
             btnClear.Click += btnClear_Click;
             btnViewDetail.Click += async (s, e) => await ShowDetailAsync();
             btnRegister.Click += async (s, e) => await RegisterSelectedAsync();
-            chkFilterDate.CheckedChanged += (s, e) => dtpFrom.Enabled = dtpTo.Enabled = chkFilterDate.Checked;
             txtKeyword.KeyDown += TxtKeyword_KeyDown;
 
             dgvEvents.AutoGenerateColumns = false;
             dgvEvents.CellDoubleClick += async (s, e) => { if (e.RowIndex >= 0) await ShowDetailAsync(); };
-            dgvEvents.CellFormatting += dgvEvents_CellFormatting;
             dgvEvents.SelectionChanged += (s, e) => UpdateButtons();
 
             // DataGridView mặc định tự chọn dòng đầu tiên sau khi nạp dữ liệu → bỏ chọn,
@@ -57,16 +56,12 @@ namespace EventManager.UI.UserControls.SinhVien
         // 1. Xem danh sách + Tìm kiếm + Lọc theo ngày: gọi API với các tham số lọc
         private async Task LoadEventsAsync()
         {
-            DateTime? from = null, to = null;
-            if (chkFilterDate.Checked)
+            DateTime? from = dtpFrom.Checked ? dtpFrom.Value.Date : null;
+            DateTime? to = dtpTo.Checked ? dtpTo.Value.Date : null;
+            if (from != null && to != null && from > to)
             {
-                if (dtpFrom.Value.Date > dtpTo.Value.Date)
-                {
-                    MessageBox.Show("\"Từ ngày\" phải nhỏ hơn hoặc bằng \"Đến ngày\"!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return;
-                }
-                from = dtpFrom.Value.Date;
-                to = dtpTo.Value.Date;
+                MessageBox.Show("\"Từ ngày\" phải nhỏ hơn hoặc bằng \"Đến ngày\"!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
             }
 
             try
@@ -77,6 +72,7 @@ namespace EventManager.UI.UserControls.SinhVien
                 dgvEvents.DataSource = null;
                 dgvEvents.DataSource = _events;
                 lblCount.Text = $"Tìm thấy {_events.Count} sự kiện";
+                UpdateStatistics();
                 UpdateButtons();
             }
             catch (Exception ex)
@@ -102,8 +98,18 @@ namespace EventManager.UI.UserControls.SinhVien
         private async void btnClear_Click(object sender, EventArgs e)
         {
             txtKeyword.Clear();
-            chkFilterDate.Checked = false;
+            dtpFrom.Checked = false;
+            dtpTo.Checked = false;
             await LoadEventsAsync();
+        }
+
+        // Thẻ thống kê phía trên (tính theo danh sách đang hiển thị)
+        private void UpdateStatistics()
+        {
+            lblStatTotal.SetValue(_events.Count.ToString());
+            lblStatUpcoming.SetValue(_events.Count(ev => ev.Status == "Sắp diễn ra").ToString());
+            lblStatOpen.SetValue(_events.Count(ev => ev.CanRegister).ToString());
+            lblStatRegistered.SetValue(_events.Count(ev => ev.IsRegistered).ToString());
         }
 
         private StudentEventDto SelectedEvent => dgvEvents.CurrentRow?.DataBoundItem as StudentEventDto;
@@ -185,31 +191,6 @@ namespace EventManager.UI.UserControls.SinhVien
             catch (Exception ex)
             {
                 MessageBox.Show("Lỗi kết nối máy chủ: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-        }
-
-        // Tô màu cột Trạng thái
-        private void dgvEvents_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
-        {
-            if (dgvEvents.Columns[e.ColumnIndex] != colStatus || e.Value == null) return;
-
-            switch (e.Value.ToString())
-            {
-                case "Sắp diễn ra":
-                    e.CellStyle.BackColor = Color.FromArgb(219, 234, 254);
-                    e.CellStyle.ForeColor = Color.FromArgb(30, 64, 175);
-                    break;
-                case "Đang diễn ra":
-                    e.CellStyle.BackColor = Color.FromArgb(220, 252, 231);
-                    e.CellStyle.ForeColor = Color.FromArgb(22, 101, 52);
-                    break;
-                case "Đã hủy":
-                    e.CellStyle.BackColor = Color.FromArgb(254, 226, 226);
-                    e.CellStyle.ForeColor = Color.FromArgb(153, 27, 27);
-                    break;
-                default:
-                    e.CellStyle.ForeColor = Color.Gray;
-                    break;
             }
         }
     }

@@ -91,7 +91,8 @@ namespace EventManager.UI.Forms.Auth
                 }
                 else
                 {
-                    MessageBox.Show("Sai tài khoản hoặc mật khẩu!", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    string msg = string.IsNullOrWhiteSpace(_apiService.LastLoginMessage) ? "Sai tài khoản hoặc mật khẩu!" : _apiService.LastLoginMessage;
+                    MessageBox.Show(msg, "Đăng nhập thất bại", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
             catch (Exception ex)

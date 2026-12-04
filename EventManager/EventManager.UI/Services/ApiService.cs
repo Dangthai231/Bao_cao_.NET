@@ -16,10 +16,50 @@ namespace EventManager.UI.Services
         private readonly HttpClient _httpClient;
         internal Uri BaseAddress => _httpClient.BaseAddress!;
 
+        /// <summary>Thông báo lỗi của lần đăng nhập gần nhất (sai mật khẩu, tài khoản bị khóa, mất kết nối...).</summary>
+        public string LastLoginMessage { get; private set; } = "";
+
+        /// <summary>Phát ra khi API trả 401 (token hết hạn hoặc tài khoản vừa bị Admin khóa).</summary>
+        public static event Action<string> SessionExpired;
+
         private ApiService()
         {
-            _httpClient = new HttpClient();
-            _httpClient.BaseAddress = new System.Uri("http://localhost:7112/");
+            // Địa chỉ API đọc từ file appsettings.json đặt cạnh file .exe (không ghi cứng trong code)
+            _httpClient = new HttpClient(new SessionHandler { InnerHandler = new HttpClientHandler() })
+            {
+                BaseAddress = new System.Uri(ReadApiBaseUrl()),
+                Timeout = TimeSpan.FromSeconds(30)
+            };
+        }
+
+        private static string ReadApiBaseUrl()
+        {
+            string fromEnv = Environment.GetEnvironmentVariable("EVENTMANAGER_API_URL");
+            if (!string.IsNullOrWhiteSpace(fromEnv)) return fromEnv.TrimEnd('/') + "/";
+
+            string file = System.IO.Path.Combine(AppContext.BaseDirectory, "appsettings.json");
+            if (System.IO.File.Exists(file))
+            {
+                using var doc = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(file));
+                if (doc.RootElement.TryGetProperty("ApiBaseUrl", out var url) && !string.IsNullOrWhiteSpace(url.GetString()))
+                    return url.GetString().TrimEnd('/') + "/";
+            }
+            throw new InvalidOperationException("Không tìm thấy cấu hình ApiBaseUrl trong appsettings.json của EventManager.UI.");
+        }
+
+        /// <summary>Bắt mọi phản hồi 401 (trừ lúc đăng nhập) để báo phiên đăng nhập đã hết.</summary>
+        private class SessionHandler : DelegatingHandler
+        {
+            protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, System.Threading.CancellationToken cancellationToken)
+            {
+                var response = await base.SendAsync(request, cancellationToken);
+                if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized
+                    && !request.RequestUri.AbsolutePath.EndsWith("/api/auth/login", StringComparison.OrdinalIgnoreCase))
+                {
+                    SessionExpired?.Invoke("Phiên đăng nhập đã hết hạn hoặc tài khoản đã bị khóa. Vui lòng đăng nhập lại.");
+                }
+                return response;
+            }
         }
 
         /// <summary>
@@ -34,10 +74,28 @@ namespace EventManager.UI.Services
         public async Task<UserSession> LoginAsync(string username, string password)
         {
             var loginRequest = new { Username = username, Password = password };
-            var response = await _httpClient.PostAsJsonAsync("api/auth/login", loginRequest);
+            LastLoginMessage = "";
+            HttpResponseMessage response;
+            try
+            {
+                response = await _httpClient.PostAsJsonAsync("api/auth/login", loginRequest);
+            }
+            catch (HttpRequestException)
+            {
+                LastLoginMessage = $"Không kết nối được máy chủ API ({_httpClient.BaseAddress}). Hãy kiểm tra API đã chạy chưa.";
+                return null;
+            }
+            catch (TaskCanceledException)
+            {
+                LastLoginMessage = "Máy chủ API không phản hồi (quá thời gian chờ).";
+                return null;
+            }
 
             if (!response.IsSuccessStatusCode)
+            {
+                LastLoginMessage = await ReadMessageAsync(response);
                 return null;
+            }
 
             // Đọc LoginResponse (có Token)
             var loginResp = await response.Content.ReadFromJsonAsync<LoginResponse>();
@@ -71,7 +129,15 @@ namespace EventManager.UI.Services
             var response = await _httpClient.GetAsync("api/canbo/dashboard/summary");
             if (response.IsSuccessStatusCode)
                 return await response.Content.ReadFromJsonAsync<DashboardSummaryDto>();
-            return null;
+            throw new Exception(await ReadMessageAsync(response));
+        }
+
+        public async Task<List<CanBoDashboardEventDto>> GetCanBoAllEventsAsync()
+        {
+            var response = await _httpClient.GetAsync("api/canbo/dashboard/events");
+            if (response.IsSuccessStatusCode)
+                return await response.Content.ReadFromJsonAsync<List<CanBoDashboardEventDto>>() ?? new List<CanBoDashboardEventDto>();
+            throw new Exception(await ReadMessageAsync(response));
         }
 
         /// <summary>
@@ -123,6 +189,15 @@ namespace EventManager.UI.Services
         {
             var response = await _httpClient.PostAsJsonAsync("api/canbo/documents", newDoc);
             return response.IsSuccessStatusCode;
+        }
+
+        /// <summary>Tải nội dung file tài liệu về. Trả (null, lỗi) nếu không có file.</summary>
+        public async Task<(byte[] Data, string Message)> DownloadDocumentAsync(int id)
+        {
+            var response = await _httpClient.GetAsync($"api/canbo/documents/{id}/download");
+            if (response.IsSuccessStatusCode)
+                return (await response.Content.ReadAsByteArrayAsync(), "");
+            return (null, await ReadMessageAsync(response));
         }
 
         public async Task<bool> DeleteDocumentAsync(int id)
@@ -189,35 +264,27 @@ namespace EventManager.UI.Services
         // ==========================================
         public async Task<List<ParticipantEventDto>> GetParticipantEventsAsync()
         {
-            try
-            {
-                var response = await _httpClient.GetAsync("api/canbo/participants/events");
-                if (response.IsSuccessStatusCode)
-                    return await response.Content.ReadFromJsonAsync<List<ParticipantEventDto>>() ?? new List<ParticipantEventDto>();
-            }
-            catch { }
-            return new List<ParticipantEventDto>();
+            var response = await _httpClient.GetAsync("api/canbo/participants/events");
+            if (response.IsSuccessStatusCode)
+                return await response.Content.ReadFromJsonAsync<List<ParticipantEventDto>>() ?? new List<ParticipantEventDto>();
+            throw new Exception(await ReadMessageAsync(response));
         }
 
         public async Task<List<ParticipantItemDto>> GetParticipantsByEventAsync(long? suKienId, string? search = null, string? diemDanh = null)
         {
-            try
-            {
-                var parts = new List<string>();
-                if (suKienId.HasValue && suKienId.Value > 0)
-                    parts.Add($"suKienId={suKienId.Value}");
-                if (!string.IsNullOrWhiteSpace(search))
-                    parts.Add($"search={Uri.EscapeDataString(search.Trim())}");
-                if (!string.IsNullOrWhiteSpace(diemDanh) && diemDanh != "Tất cả")
-                    parts.Add($"diemDanh={Uri.EscapeDataString(diemDanh.Trim())}");
+            var parts = new List<string>();
+            if (suKienId.HasValue && suKienId.Value > 0)
+                parts.Add($"suKienId={suKienId.Value}");
+            if (!string.IsNullOrWhiteSpace(search))
+                parts.Add($"search={Uri.EscapeDataString(search.Trim())}");
+            if (!string.IsNullOrWhiteSpace(diemDanh) && diemDanh != "Tất cả")
+                parts.Add($"diemDanh={Uri.EscapeDataString(diemDanh.Trim())}");
 
-                string url = "api/canbo/participants/by-event" + (parts.Count > 0 ? "?" + string.Join("&", parts) : "");
-                var response = await _httpClient.GetAsync(url);
-                if (response.IsSuccessStatusCode)
-                    return await response.Content.ReadFromJsonAsync<List<ParticipantItemDto>>() ?? new List<ParticipantItemDto>();
-            }
-            catch { }
-            return new List<ParticipantItemDto>();
+            string url = "api/canbo/participants/by-event" + (parts.Count > 0 ? "?" + string.Join("&", parts) : "");
+            var response = await _httpClient.GetAsync(url);
+            if (response.IsSuccessStatusCode)
+                return await response.Content.ReadFromJsonAsync<List<ParticipantItemDto>>() ?? new List<ParticipantItemDto>();
+            throw new Exception(await ReadMessageAsync(response));
         }
 
         public async Task<(bool Success, string Message)> UpdateParticipantAttendanceSingleAsync(long dangKyId, string diemDanh)
@@ -295,6 +362,42 @@ namespace EventManager.UI.Services
         }
 
         // --- Đăng ký tham gia ---
+        // ==========================================
+        // KẾ HOẠCH SỰ KIỆN (Cán bộ gửi, Admin duyệt)
+        // ==========================================
+        public async Task<List<CanBoPlanDto>> GetMyPlansAsync()
+        {
+            var response = await _httpClient.GetAsync("api/canbo/plans");
+            if (response.IsSuccessStatusCode)
+                return await response.Content.ReadFromJsonAsync<List<CanBoPlanDto>>() ?? new List<CanBoPlanDto>();
+            throw new Exception(await ReadMessageAsync(response));
+        }
+
+        public async Task<(bool Success, string Message)> SavePlanAsync(CanBoPlanDto plan)
+        {
+            var response = plan.Id > 0
+                ? await _httpClient.PutAsJsonAsync($"api/canbo/plans/{plan.Id}", plan)
+                : await _httpClient.PostAsJsonAsync("api/canbo/plans", plan);
+            return (response.IsSuccessStatusCode, await ReadMessageAsync(response));
+        }
+
+        public async Task<(bool Success, string Message)> DeletePlanAsync(int id)
+        {
+            var response = await _httpClient.DeleteAsync($"api/canbo/plans/{id}");
+            return (response.IsSuccessStatusCode, await ReadMessageAsync(response));
+        }
+
+        // ==========================================
+        // THÔNG BÁO CHO SINH VIÊN (đã được Admin đăng)
+        // ==========================================
+        public async Task<List<StudentNotificationDto>> GetStudentNotificationsAsync()
+        {
+            var response = await _httpClient.GetAsync("api/sinhvien/notifications");
+            if (response.IsSuccessStatusCode)
+                return await response.Content.ReadFromJsonAsync<List<StudentNotificationDto>>() ?? new List<StudentNotificationDto>();
+            throw new Exception(await ReadMessageAsync(response));
+        }
+
         public async Task<List<RegistrationDto>> GetMyRegistrationsAsync(int userId)
         {
             var response = await _httpClient.GetAsync($"api/sinhvien/registrations?userId={userId}");

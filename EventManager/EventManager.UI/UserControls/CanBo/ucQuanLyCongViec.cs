@@ -35,10 +35,10 @@ namespace EventManager.UI.UserControls.CanBo
             ApplyRoundedRegion(btnCreateTask, 6);
 
             // Cấu hình vẽ viền cho các card
-            SetupCardPainting(cardTotal, "📋", "Tổng công việc", () => _summary.TongCongViec.ToString(), Color.FromArgb(239, 246, 255), Color.FromArgb(37, 99, 235));
-            SetupCardPainting(cardInProgress, "🕒", "Đang thực hiện", () => _summary.DangThucHien.ToString(), Color.FromArgb(255, 247, 237), Color.FromArgb(234, 88, 12));
-            SetupCardPainting(cardCompleted, "✔️", "Hoàn thành", () => _summary.HoanThanh.ToString(), Color.FromArgb(240, 253, 244), Color.FromArgb(22, 163, 74));
-            SetupCardPainting(cardOverdue, "🔔", "Quá hạn", () => _summary.QuaHan.ToString(), Color.FromArgb(254, 242, 242), Color.FromArgb(220, 38, 38));
+            SetupCardPainting(cardTotal, "", "Tổng công việc", () => _summary.TongCongViec.ToString(), Color.FromArgb(239, 246, 255), Color.FromArgb(37, 99, 235));
+            SetupCardPainting(cardInProgress, "", "Đang thực hiện", () => _summary.DangThucHien.ToString(), Color.FromArgb(255, 247, 237), Color.FromArgb(234, 88, 12));
+            SetupCardPainting(cardCompleted, "", "Hoàn thành", () => _summary.HoanThanh.ToString(), Color.FromArgb(240, 253, 244), Color.FromArgb(22, 163, 74));
+            SetupCardPainting(cardOverdue, "", "Quá hạn", () => _summary.QuaHan.ToString(), Color.FromArgb(254, 242, 242), Color.FromArgb(220, 38, 38));
 
             // Vẽ thanh tiến độ trung bình trên pnlAverageProgress
             pnlAverageProgress.Paint += (s, e) =>
@@ -130,8 +130,8 @@ namespace EventManager.UI.UserControls.CanBo
                 using var circleBrush = new SolidBrush(circleBg);
                 e.Graphics.FillEllipse(circleBrush, circleX, circleY, circleSize, circleSize);
 
-                // Icon text
-                using var iconFont = new Font("Segoe UI", 13F);
+                // Icon: dùng font icon có sẵn của Windows (emoji vẽ bằng DrawString sẽ thành ô vuông)
+                using var iconFont = new Font("Segoe MDL2 Assets", 13F);
                 using var iconBrush = new SolidBrush(iconColor);
                 var iconRect = new Rectangle(circleX, circleY, circleSize, circleSize);
                 var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
@@ -420,16 +420,16 @@ namespace EventManager.UI.UserControls.CanBo
             {
                 int startX = e.CellBounds.X + 6;
                 int iconY = e.CellBounds.Y + (e.CellBounds.Height - 24) / 2;
-                using var iconFont = new Font("Segoe UI", 9.5F);
+                using var iconFont = new Font("Segoe MDL2 Assets", 11F);
 
                 // ✏️ Sửa
-                DrawActionIcon(e.Graphics, "✏️", startX, iconY, Color.FromArgb(71, 85, 105), iconFont);
+                DrawActionIcon(e.Graphics, "", startX, iconY, Color.FromArgb(71, 85, 105), iconFont);
                 // 👤 Phân công
-                DrawActionIcon(e.Graphics, "👤", startX + 26, iconY, Color.FromArgb(37, 99, 235), iconFont);
+                DrawActionIcon(e.Graphics, "", startX + 26, iconY, Color.FromArgb(37, 99, 235), iconFont);
                 // ✔️ Hoàn thành
-                DrawActionIcon(e.Graphics, "✔️", startX + 52, iconY, Color.FromArgb(22, 163, 74), iconFont);
+                DrawActionIcon(e.Graphics, "", startX + 52, iconY, Color.FromArgb(22, 163, 74), iconFont);
                 // 🗑️ Xóa
-                DrawActionIcon(e.Graphics, "🗑️", startX + 78, iconY, Color.FromArgb(220, 38, 38), iconFont);
+                DrawActionIcon(e.Graphics, "", startX + 78, iconY, Color.FromArgb(220, 38, 38), iconFont);
 
                 e.Handled = true;
             }
