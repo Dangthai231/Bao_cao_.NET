@@ -47,7 +47,11 @@ builder.Services.AddAuthorization();
 
 // ── 3. Controllers + OpenAPI ─────────────────────────────────────────
 // ActiveUserFilter: chặn ngay tài khoản đã bị khóa dù token còn hạn
-builder.Services.AddControllers(options => options.Filters.Add<ActiveUserFilter>());
+builder.Services.AddControllers(options =>
+{
+    options.Filters.Add<ActiveUserFilter>();
+    options.Filters.Add<EventManager.Api.Data.DbLockExceptionFilter>();
+});
 builder.Services.AddOpenApi();
 
 var app = builder.Build();

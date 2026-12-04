@@ -65,6 +65,8 @@ namespace EventManager.Api.Controllers.Admin
         [HttpPut("{id:int}")]
         public async Task<IActionResult> Update(int id, [FromBody] AdminEventRequest request)
         {
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+            await _context.Database.ExecuteSqlInterpolatedAsync($"SELECT Id FROM Events WHERE Id = {id} FOR UPDATE");
             var ev = await _context.Events.FindAsync(id);
             if (ev == null) return Missing();
 
@@ -82,6 +84,7 @@ namespace EventManager.Api.Controllers.Admin
 
             Apply(ev, request);
             await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
             return Success("Cập nhật sự kiện thành công!");
         }
 
@@ -270,7 +273,8 @@ namespace EventManager.Api.Controllers.Admin
                 MaxParticipants = e.MaxParticipants,
                 ManagerId = e.ManagerId,
                 ManagerName = e.ManagerId != null ? managers.GetValueOrDefault(e.ManagerId.Value) : null,
-                RegisteredCount = counts.GetValueOrDefault(e.Id)
+                RegisteredCount = counts.GetValueOrDefault(e.Id),
+                DisplayStatus = SinhVien.SinhVienHelper.GetDisplayStatus(e, DateTime.Now)
             }).ToList();
         }
     }

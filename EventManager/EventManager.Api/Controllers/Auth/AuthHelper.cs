@@ -1,4 +1,5 @@
 using EventManager.Api.Data;
+using EventManager.Api.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.EntityFrameworkCore;
@@ -29,6 +30,59 @@ namespace EventManager.Api.Controllers.Auth
                 "SINHVIEN" or "HOCSINH" => SinhVien,
                 _ => role ?? ""
             };
+        }
+
+        internal static IQueryable<Event> ManagedEvents(AppDbContext context, ClaimsPrincipal user)
+        {
+            if (user.IsInRole(Admin)) return context.Events;
+            int userId = GetUserId(user);
+            return context.Events.Where(e => e.ManagerId == userId);
+        }
+
+        internal static IQueryable<CongViec> ManagedTasks(AppDbContext context, ClaimsPrincipal user)
+        {
+            // Xem được: công việc thuộc sự kiện mình phụ trách hoặc được phân công cho mình.
+            // Công việc chưa gắn sự kiện chỉ người được phân công (và Admin) thấy.
+            if (user.IsInRole(Admin)) return context.CongViecs;
+            int userId = GetUserId(user);
+            var events = ManagedEvents(context, user);
+            return context.CongViecs.Where(t => t.NhanSuId == userId ||
+                (t.SuKienId != null && events.Any(e => e.Id == t.SuKienId)));
+        }
+
+        /// <summary>Sửa/xóa/phân công lại: chỉ Admin hoặc cán bộ phụ trách sự kiện của công việc.</summary>
+        internal static IQueryable<CongViec> EditableTasks(AppDbContext context, ClaimsPrincipal user)
+        {
+            if (user.IsInRole(Admin)) return context.CongViecs;
+            var events = ManagedEvents(context, user);
+            return context.CongViecs.Where(t => t.SuKienId != null && events.Any(e => e.Id == t.SuKienId));
+        }
+
+        /// <summary>Quyền chi tiết của tài khoản: null = chưa phân quyền riêng (dùng toàn bộ chức năng)</summary>
+        internal static async Task<List<string>?> GrantedPermissionsAsync(AppDbContext context, ClaimsPrincipal user)
+        {
+            int userId = GetUserId(user);
+            var granted = await context.AdminPermissions.AsNoTracking()
+                .Where(p => p.UserId == userId).Select(p => p.Permission).ToListAsync();
+            return granted.Count == 0 ? null : granted;
+        }
+
+        /// <summary>
+        /// Kiểm tra quyền chi tiết. Cán bộ/Sinh viên: cần ít nhất một quyền trong anyOf (danh sách rỗng = không yêu cầu).
+        /// Admin bị giới hạn quyền (có phân quyền riêng và còn Admin khác hoạt động): cần quyền Admin tương ứng,
+        /// cùng quy tắc với AdminControllerBase, để không vượt quyền qua API Cán bộ.
+        /// </summary>
+        internal static async Task<bool> HasAnyPermissionAsync(AppDbContext context, ClaimsPrincipal user, string adminPermission, params string[] anyOf)
+        {
+            var granted = await GrantedPermissionsAsync(context, user);
+            if (granted == null) return true;
+            if (user.IsInRole(Admin))
+            {
+                if (granted.Contains(adminPermission)) return true;
+                int id = GetUserId(user);
+                return !await context.Users.AnyAsync(u => u.Id != id && u.IsActive && u.Role == Admin);
+            }
+            return anyOf.Length == 0 || anyOf.Any(granted.Contains);
         }
 
         public static bool IsStudent(string? role) => NormalizeRole(role) == SinhVien;

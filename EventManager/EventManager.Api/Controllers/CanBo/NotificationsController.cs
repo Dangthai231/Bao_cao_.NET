@@ -15,6 +15,7 @@ namespace EventManager.Api.Controllers.CanBo
     [Route("api/canbo/notifications")]
     [Authorize(Roles = AuthHelper.CanBo + "," + AuthHelper.Admin)]
     [ApiController]
+    [Permission(Admin = "Quản lý thông báo")]
     public class NotificationsController : ControllerBase
     {
         private readonly AppDbContext _context;
@@ -37,15 +38,18 @@ namespace EventManager.Api.Controllers.CanBo
             var creatorNames = await _context.Users.AsNoTracking()
                 .ToDictionaryAsync(u => u.Id, u => u.FullName ?? u.Username);
 
-            var result = notifications.Select(n => new NotificationDto
+            var result = notifications
+                .Where(n => n.CreatedById == currentUserId || User.IsInRole(AuthHelper.Admin)
+                    || (n.Status == "Đã đăng" && NotificationRules.Audience(n.TargetAudience) is "Tất cả" or "Cán bộ"))
+                .Select(n => new NotificationDto
             {
                 Id = n.Id,
                 NotificationCode = string.IsNullOrWhiteSpace(n.NotificationCode) ? $"TB{n.Id:D3}" : n.NotificationCode,
                 Title = n.Title ?? n.Message ?? string.Empty,
                 Content = n.Content ?? n.Message ?? string.Empty,
-                TargetAudience = string.IsNullOrWhiteSpace(n.TargetAudience) ? "Tất cả người tham gia" : n.TargetAudience,
+                TargetAudience = NotificationRules.Audience(n.TargetAudience),
                 SendDate = n.SendDate != default ? n.SendDate : n.SentAt,
-                Status = string.IsNullOrWhiteSpace(n.Status) ? "Đã gửi" : n.Status,
+                Status = NotificationRules.DisplayStatus(n.Status),
                 ReviewNote = n.ReviewNote,
                 CreatedById = n.CreatedById,
                 CreatedByName = creatorNames.TryGetValue(n.CreatedById, out var name) ? name : null,
@@ -57,16 +61,13 @@ namespace EventManager.Api.Controllers.CanBo
 
         // 2. POST: api/canbo/notifications - Tạo mới thông báo
         // Cán bộ chỉ được đặt các trạng thái này; duyệt / đăng / gỡ là việc của Admin
-        private static readonly string[] CanBoStatuses = { "Nháp", "Đã gửi", "Đã hủy" };
         // Thông báo Admin đã duyệt hoặc đã đăng thì Cán bộ không sửa / xóa được nữa
-        private static readonly string[] LockedStatuses = { "Đã duyệt", "Đã đăng", "Đã gỡ" };
+        private static readonly string[] LockedStatuses = { "Đã đăng", "Đã gỡ", "Đã hủy" };
 
         // Thông báo do chính tài khoản này tạo (Admin được xử lý mọi thông báo)
         private bool IsOwner(Notification n)
             => User.IsInRole(AuthHelper.Admin) || n.CreatedById == AuthHelper.GetUserId(User);
 
-        private static string CanBoStatus(string? requested)
-            => CanBoStatuses.Contains(requested ?? "") ? requested! : "Đã gửi";
 
         [HttpPost]
         public async Task<IActionResult> CreateNotification([FromBody] NotificationDto request)
@@ -78,52 +79,29 @@ namespace EventManager.Api.Controllers.CanBo
 
             try
             {
-                // Tự động sinh mã NotificationCode nếu chưa có (TB001, TB002, ...)
-                string code = request.NotificationCode ?? string.Empty;
-                if (string.IsNullOrWhiteSpace(code))
-                {
-                    int maxNum = 0;
-                    var existingCodes = await _context.Notifications
-                        .Select(n => n.NotificationCode)
-                        .Where(c => c != null && c.StartsWith("TB"))
-                        .ToListAsync();
-
-                    foreach (var c in existingCodes)
-                    {
-                        if (c != null && c.Length > 2 && int.TryParse(c.Substring(2), out int num))
-                        {
-                            if (num > maxNum) maxNum = num;
-                        }
-                    }
-
-                    var maxId = await _context.Notifications.AnyAsync()
-                        ? await _context.Notifications.MaxAsync(n => n.Id)
-                        : 0;
-                    if (maxId > maxNum) maxNum = maxId;
-
-                    code = $"TB{(maxNum + 1):D3}";
-                }
-
                 var contentText = request.Content ?? string.Empty;
                 var messageText = string.IsNullOrWhiteSpace(contentText) ? request.Title : contentText;
 
                 var newNotification = new Notification
                 {
-                    NotificationCode = code,
                     Title = request.Title.Trim(),
                     Content = contentText,
                     Message = messageText,
-                    TargetAudience = string.IsNullOrWhiteSpace(request.TargetAudience) ? "Tất cả người tham gia" : request.TargetAudience,
+                    TargetAudience = NotificationRules.Audience(request.TargetAudience),
                     SendDate = request.SendDate != default ? request.SendDate : DateTime.Now,
-                    Status = CanBoStatus(request.Status),
+                    Status = "Chờ duyệt",
                     SentAt = request.SendDate != default ? request.SendDate : DateTime.Now,
                     CreatedById = AuthHelper.GetUserId(User)
                 };
 
-                _context.Notifications.Add(newNotification);
-                await _context.SaveChangesAsync();
+                // Mã thông báo luôn do hệ thống sinh để tránh trùng
+                await NotificationRules.AddWithNewCodeAsync(_context, newNotification);
 
-                return Ok(new { message = "Tạo thông báo thành công!", notificationCode = code });
+                return Ok(new { message = "Tạo thông báo thành công!", notificationCode = newNotification.NotificationCode });
+            }
+            catch (DbLockTimeoutException ex)
+            {
+                return StatusCode(503, new { message = ex.Message });
             }
             catch (Exception ex)
             {
@@ -142,6 +120,7 @@ namespace EventManager.Api.Controllers.CanBo
 
             try
             {
+                await using var transaction = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
                 var notif = await _context.Notifications
                     .FirstOrDefaultAsync(n => n.NotificationCode == code);
 
@@ -176,14 +155,16 @@ namespace EventManager.Api.Controllers.CanBo
                 notif.Title = request.Title;
                 notif.Content = contentText;
                 notif.Message = messageText;
-                notif.TargetAudience = string.IsNullOrWhiteSpace(request.TargetAudience) ? "Tất cả người tham gia" : request.TargetAudience;
+                notif.TargetAudience = NotificationRules.Audience(request.TargetAudience);
                 notif.SendDate = request.SendDate != default ? request.SendDate : DateTime.Now;
                 // Sửa lại thông báo bị từ chối => gửi lại cho Admin duyệt
-                notif.Status = CanBoStatus(request.Status);
+                notif.Status = "Chờ duyệt";
+                notif.ReviewNote = null;
                 notif.SentAt = notif.SendDate;
 
                 await _context.SaveChangesAsync();
 
+                await transaction.CommitAsync();
                 return Ok(new { message = "Cập nhật thông báo thành công!" });
             }
             catch (Exception ex)
@@ -203,6 +184,7 @@ namespace EventManager.Api.Controllers.CanBo
 
             try
             {
+                await using var transaction = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
                 var notif = await _context.Notifications
                     .FirstOrDefaultAsync(n => n.NotificationCode == code);
 
@@ -227,10 +209,11 @@ namespace EventManager.Api.Controllers.CanBo
                     return Conflict(new { message = $"Thông báo đang ở trạng thái \"{notif.Status}\" (Admin đã xử lý), không thể xóa." });
                 }
 
-                _context.Notifications.Remove(notif);
+                notif.Status = "Đã gỡ";
                 await _context.SaveChangesAsync();
 
-                return Ok(new { message = $"Đã xóa thành công thông báo: {code}" });
+                await transaction.CommitAsync();
+                return Ok(new { message = $"Đã rút thông báo: {code}" });
             }
             catch (Exception ex)
             {

@@ -46,30 +46,10 @@ namespace EventManager.Api.Controllers.Auth
                 return Unauthorized(new { message = "Sai tài khoản hoặc mật khẩu." });
             }
 
-            // 3. Xác minh mật khẩu bằng BCrypt.Verify
-            //    Hỗ trợ cả user cũ (Password plain-text) lẫn user mới (PasswordHash)
-            bool passwordValid;
-            if (!string.IsNullOrEmpty(user.PasswordHash))
-            {
-                // User mới: dùng BCrypt
-                passwordValid = BCrypt.Net.BCrypt.Verify(request.Password, user.PasswordHash);
-            }
-            else
-            {
-                // User cũ chưa migrate: so sánh plain-text (tạm thời)
-#pragma warning disable CS0618
-                passwordValid = user.Password == request.Password;
-
-                // Đăng nhập đúng -> chuyển luôn sang BCrypt và xóa mật khẩu chữ thường,
-                // để các chức năng đổi mật khẩu (kiểm tra bằng PasswordHash) dùng được.
-                if (passwordValid)
-                {
-                    user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.Password);
-                    user.Password = string.Empty;
-                    _context.SaveChanges();
-                }
-#pragma warning restore CS0618
-            }
+            // 3. Xác minh mật khẩu bằng BCrypt.Verify. Mọi tài khoản đã được chuyển sang BCrypt nên
+            //    không còn so sánh mật khẩu chữ thường; tài khoản không có hash coi như sai mật khẩu.
+            bool passwordValid = !string.IsNullOrEmpty(user.PasswordHash)
+                && BCrypt.Net.BCrypt.Verify(request.Password, user.PasswordHash);
 
             if (!passwordValid)
             {
@@ -130,6 +110,15 @@ namespace EventManager.Api.Controllers.Auth
         {
             var raw = _config["Jwt:ExpiryHours"];
             return double.TryParse(raw, out double h) ? h : 8;
+        }
+
+        // GET /api/auth/my-permissions - quyền chi tiết của tài khoản đang đăng nhập (UI dùng để ẩn/khóa chức năng)
+        [Microsoft.AspNetCore.Authorization.Authorize]
+        [HttpGet("my-permissions")]
+        public async Task<IActionResult> MyPermissions()
+        {
+            var granted = await AuthHelper.GrantedPermissionsAsync(_context, User);
+            return Ok(new { restricted = granted != null && !User.IsInRole(AuthHelper.Admin), permissions = granted ?? new List<string>() });
         }
     }
 }

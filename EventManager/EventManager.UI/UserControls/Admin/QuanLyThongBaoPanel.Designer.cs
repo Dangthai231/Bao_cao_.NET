@@ -282,7 +282,7 @@ namespace EventManager.UI.UserControls.Admin
             cboTrangThaiLoc.AccessibleName = "Lọc theo trạng thái";
             cboTrangThaiLoc.Dock = DockStyle.Top;
             cboTrangThaiLoc.DropDownStyle = ComboBoxStyle.DropDownList;
-            cboTrangThaiLoc.Items.AddRange(new object[] { "Tất cả", "Chờ duyệt", "Đã duyệt", "Đã đăng", "Từ chối", "Đã gỡ" });
+            cboTrangThaiLoc.Items.AddRange(new object[] { "Tất cả", "Chờ duyệt", "Đã đăng", "Từ chối", "Đã gỡ" });
             cboTrangThaiLoc.SelectedIndex = 0;
             //
             // pnlDoiTuong

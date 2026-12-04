@@ -55,16 +55,60 @@ namespace EventManager.UI.Forms.Canbo
             txtTimKiemChung.KeyDown += TxtTimKiemChung_KeyDown;
             btnTimKiemChung.Click += async (_, _) => await TimKiemAsync();
 
+            Disposed += (_, _) => DisposeKeptPages();
             OpenHome();
+
+            // Khóa nút menu của chức năng chưa được Admin cấp quyền (đồng bộ với kiểm tra quyền ở API)
+            Shown += async (_, _) => await PermissionGate.ApplyAsync(this, new Dictionary<Button, string[]>
+            {
+                [btnTasks] = new[] { "Theo dõi tiến độ", "Phân công nhiệm vụ", "Cập nhật tiến độ công việc" },
+                [btnPlans] = new[] { "Lập kế hoạch sự kiện", "Chỉnh sửa kế hoạch", "Gửi kế hoạch xét duyệt" },
+                [btnDocuments] = new[] { "Quản lý tài liệu sự kiện" },
+                [btnParticipants] = new[] { "Quản lý người tham gia", "Quản lý điểm danh", "Tra cứu kết quả điểm danh" },
+                [btnReports] = new[] { "Lập báo cáo" },
+            }, _permissionTip);
         }
+
+        private readonly ToolTip _permissionTip = new();
 
         public void OpenHome() => ShowPage(btnHome, new ucCanBoHome());
         public void OpenReports() => ShowPage(btnReports, new ucBaoCaoThongKe());
         public void OpenDocuments() => ShowPage(btnDocuments, new ucQuanLyTaiLieu());
         public void OpenTasks() => ShowPage(btnTasks, new ucQuanLyCongViec());
         public void OpenParticipants() => ShowPage(btnParticipants, new ucQuanLyNguoiThamGia());
-        public void OpenNotifications() => ShowPage(btnNotifications, new ucManageNotifications());
-        public void OpenPlans() => ShowPage(btnPlans, new ucKeHoachSuKien());
+        public void OpenNotifications() => ShowPage(btnNotifications, KeepPage(btnNotifications, () => new ucManageNotifications()));
+        public void OpenPlans() => ShowPage(btnPlans, KeepPage(btnPlans, () => new ucKeHoachSuKien()));
+
+        // Trang có ô nhập liệu (kế hoạch, soạn thông báo, hồ sơ) được giữ lại khi chuyển trang
+        // để không mất nội dung đang nhập; các trang khác tạo mới để luôn tải dữ liệu mới nhất.
+        private readonly Dictionary<Button, UserControl> _keptPages = new();
+
+        private UserControl KeepPage(Button menuButton, Func<UserControl> create)
+        {
+            if (!_keptPages.TryGetValue(menuButton, out var page) || page.IsDisposed)
+            {
+                page = create();
+                _keptPages[menuButton] = page;
+            }
+            return page;
+        }
+
+        private void ClearContent()
+        {
+            while (pnlContent.Controls.Count > 0)
+            {
+                var old = pnlContent.Controls[0];
+                if (old is UserControl uc && _keptPages.ContainsValue(uc)) pnlContent.Controls.Remove(old);
+                else old.Dispose();
+            }
+        }
+
+        private void DisposeKeptPages()
+        {
+            foreach (var page in _keptPages.Values) if (!page.IsDisposed) page.Dispose();
+            _keptPages.Clear();
+        }
+
 
         private void ShowPage(Button menuButton, UserControl page)
         {
@@ -74,8 +118,8 @@ namespace EventManager.UI.Forms.Canbo
             menuButton.BackColor = Color.FromArgb(37, 99, 235);
             lblManHinh.Text = menuButton.Text;
 
-            while (pnlContent.Controls.Count > 0)
-                pnlContent.Controls[0].Dispose();
+            if (pnlContent.Controls.Count == 1 && pnlContent.Controls[0] == page) return;
+            ClearContent();
 
             page.Dock = DockStyle.Fill;
             pnlContent.Controls.Add(page);
@@ -114,11 +158,17 @@ namespace EventManager.UI.Forms.Canbo
             btnTimKiemChung.Text = "…";
             try
             {
-                var eventsTask = _apiService.GetCanBoAllEventsAsync();
-                var tasksTask = _apiService.GetTasksAsync();
-                var docsTask = _apiService.GetDocumentsAsync();
-                var notifsTask = _apiService.GetNotificationsAsync();
-                var participantsTask = _apiService.GetParticipantsByEventAsync(null, keyword);
+                // Mỗi nguồn tìm riêng: thiếu quyền ở một chức năng (403) không làm hỏng cả kết quả tìm kiếm
+                static async Task<List<T>> OrEmpty<T>(Task<List<T>> task)
+                {
+                    try { return await task ?? new List<T>(); }
+                    catch { return new List<T>(); }
+                }
+                var eventsTask = OrEmpty(_apiService.GetCanBoAllEventsAsync());
+                var tasksTask = OrEmpty(_apiService.GetTasksAsync());
+                var docsTask = OrEmpty(_apiService.GetDocumentsAsync());
+                var notifsTask = OrEmpty(_apiService.GetNotificationsAsync());
+                var participantsTask = OrEmpty(_apiService.GetParticipantsByEventAsync(null, keyword));
 
                 await Task.WhenAll(eventsTask, tasksTask, docsTask, notifsTask, participantsTask);
                 if (IsDisposed || Disposing) return;

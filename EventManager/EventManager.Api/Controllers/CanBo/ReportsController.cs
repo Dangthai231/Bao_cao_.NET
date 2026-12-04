@@ -1,3 +1,4 @@
+using EventManager.Api.Controllers.SinhVien;
 using EventManager.Api.Controllers.Auth;
 using Microsoft.AspNetCore.Authorization;
 using EventManager.Api.Data;
@@ -27,6 +28,7 @@ namespace EventManager.Api.Controllers.CanBo
         /// Trả về dữ liệu thống kê để vẽ biểu đồ ở FE.
         /// </summary>
         [HttpGet("statistics")]
+        [Permission("Lập báo cáo", Admin = "Báo cáo")]
         public async Task<IActionResult> GetStatistics(
             [FromQuery] DateTime? fromDate,
             [FromQuery] DateTime? toDate)
@@ -36,18 +38,22 @@ namespace EventManager.Api.Controllers.CanBo
             var to   = toDate   ?? new DateTime(DateTime.Now.Year, 12, 31, 23, 59, 59);
 
             // ── Sự kiện ──────────────────────────────────────────────
-            var eventsQuery = _context.Events
+            var eventsQuery = AuthHelper.ManagedEvents(_context, User)
                 .Where(e => e.StartDate >= from && e.StartDate <= to);
 
             // Chỉ SELECT các cột cần thiết để tránh lỗi khi DB chưa có cột mới
             var allEvents = await eventsQuery
-                .Select(e => new { e.Id, e.Status, e.StartDate })
+                .Select(e => new { e.Id, e.Status, e.StartDate, e.EndDate })
                 .ToListAsync();
+            // Trạng thái tính theo thời gian, cùng quy tắc với phân hệ Sinh viên và Admin
+            var now = DateTime.Now;
+            var statuses = allEvents.Select(e => SinhVien.SinhVienHelper.GetDisplayStatus(
+                new Models.Event { Status = e.Status, StartDate = e.StartDate, EndDate = e.EndDate }, now)).ToList();
 
             var total      = allEvents.Count;
-            var ongoing    = allEvents.Count(e => e.Status == "Ongoing");
-            var completed  = allEvents.Count(e => e.Status == "Completed");
-            var cancelled  = allEvents.Count(e => e.Status == "Cancelled");
+            var ongoing    = statuses.Count(s => s == SinhVien.SinhVienHelper.EventUpcoming || s == SinhVien.SinhVienHelper.EventHappening);
+            var completed  = statuses.Count(s => s == SinhVien.SinhVienHelper.EventFinished);
+            var cancelled  = statuses.Count(s => s == SinhVien.SinhVienHelper.EventCancelled);
 
             // Số sự kiện theo tháng
             var eventsByMonth = Enumerable.Range(1, 12).ToDictionary(
@@ -60,11 +66,10 @@ namespace EventManager.Api.Controllers.CanBo
 
             var participants = await _context.Participants
                 .Where(p => eventIds.Contains(p.EventId) && p.ConfirmationStatus != "Đã hủy") // bỏ lượt đã hủy
-                .Select(p => new { p.EventId, p.Attended, p.RegisteredAt })
                 .ToListAsync();
 
             var totalParticipants   = participants.Count;
-            var attendedParticipants = participants.Count(p => p.Attended);
+            var attendedParticipants = participants.Count(p => SinhVienHelper.GetAttendanceStatus(p) == SinhVienHelper.AttendancePresent);
 
             // Người tham gia đăng ký theo tháng
             var participantsByMonth = Enumerable.Range(1, 12).ToDictionary(

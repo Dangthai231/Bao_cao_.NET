@@ -117,6 +117,8 @@ namespace EventManager.Api.DTOs
         public int? ManagerId { get; set; }
         public string? ManagerName { get; set; }
         public int RegisteredCount { get; set; }
+        /// <summary>Trạng thái theo thời gian, dùng chung 3 phân hệ: Sắp diễn ra / Đang diễn ra / Đã kết thúc / Đã hủy</summary>
+        public string DisplayStatus { get; set; } = string.Empty;
     }
 
     public class AdminTaskDto

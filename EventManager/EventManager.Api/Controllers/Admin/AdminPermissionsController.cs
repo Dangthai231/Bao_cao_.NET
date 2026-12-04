@@ -85,8 +85,10 @@ public class AdminPermissionsController(AppDbContext context) : AdminControllerB
         var catalog = CatalogFor(user.Role);
         if (catalog.Count == 0 || request.Permissions == null || request.Permissions.Except(catalog).Any())
             return Invalid("Danh sách chứa quyền không hợp lệ với vai trò tài khoản.");
-        if (user.Role == AdminHelper.RoleAdmin && request.Permissions.Count == 0)
-            return Invalid("Hãy chọn ít nhất một quyền cho tài khoản Admin.");
+        // Danh sách rỗng = "chưa phân quyền riêng" (dùng toàn bộ chức năng) nên không cho lưu rỗng;
+        // muốn chặn toàn bộ thì khóa tài khoản.
+        if (request.Permissions.Count == 0)
+            return Invalid("Hãy chọn ít nhất một quyền. Muốn chặn toàn bộ chức năng, hãy khóa tài khoản.");
 
         var permissions = request.Permissions.ToHashSet();
         var existing = await _context.AdminPermissions.Where(p => p.UserId == id).ToListAsync();

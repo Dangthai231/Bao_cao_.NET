@@ -29,6 +29,7 @@ namespace EventManager.Api.Controllers.SinhVien
 
         // GET: api/sinhvien/events?userId=3&keyword=hội thảo&fromDate=2026-11-01&toDate=2026-12-31
         [HttpGet]
+        [Permission("Tra cứu sự kiện", "Xem thông tin chi tiết sự kiện", "Đăng ký tham gia sự kiện")]
         public async Task<IActionResult> GetEvents(int userId, string? keyword, DateTime? fromDate, DateTime? toDate)
         {
             var query = _context.Events.AsQueryable();
@@ -62,6 +63,7 @@ namespace EventManager.Api.Controllers.SinhVien
 
         // GET: api/sinhvien/events/13?userId=3
         [HttpGet("{id}")]
+        [Permission("Xem thông tin chi tiết sự kiện", "Tra cứu sự kiện")]
         public async Task<IActionResult> GetEventDetail(int id, int userId)
         {
             var ev = await _context.Events.FindAsync(id);

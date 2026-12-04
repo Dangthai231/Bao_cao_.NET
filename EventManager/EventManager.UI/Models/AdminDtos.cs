@@ -117,6 +117,7 @@ namespace EventManager.UI.Models
         public int? ManagerId { get; set; }
         public string? ManagerName { get; set; }
         public int RegisteredCount { get; set; }
+        public string DisplayStatus { get; set; } = string.Empty; // trạng thái theo thời gian (giống phân hệ Sinh viên)
     }
 
     public class AdminTaskDto

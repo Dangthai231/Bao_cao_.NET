@@ -58,16 +58,28 @@ namespace EventManager.UI.UserControls.CanBo
         private readonly ApiService _apiService = ApiService.Instance;
         private List<NotificationDto> _allNotifications = new();
         private NotificationDto? _selectedNotification;
+        private (string Title, string Content, int Event, int Audience) _loadedFields;
+
+        private (string Title, string Content, int Event, int Audience) EditorFields =>
+            (txtTitle.Text, txtContent.Text, cboRelatedEvent.SelectedIndex, cboTargetAudience.SelectedIndex);
         private FilterTab _activeTab = FilterTab.Mine;
         private int _hoverRowIndex = -1;
         private int _hoverActionIndex = -1; // 0 = Edit/View, 1 = Delete
         private bool _isLoading;
+        private readonly System.Windows.Forms.Timer _refreshTimer = new() { Interval = 15_000 };
         private bool _isSaving;
         private bool _isReadOnlyMode;
 
         public ucManageNotifications()
         {
             InitializeComponent();
+            _refreshTimer.Tick += async (_, _) =>
+            {
+                if (Visible && !IsDisposed && !_isSaving) await ReloadNotificationsAsync(silent: true);
+            };
+            VisibleChanged += (_, _) => _refreshTimer.Enabled = Visible && !IsDisposed;
+            Disposed += (_, _) => _refreshTimer.Dispose();
+            _refreshTimer.Enabled = Visible;
             if (LicenseManager.UsageMode == LicenseUsageMode.Designtime) return;
 
             EnableDoubleBuffering(dgvNotifications);
@@ -138,7 +150,6 @@ namespace EventManager.UI.UserControls.CanBo
             StyleActionButton(btnNew, "new", isOutline: true, Color.FromArgb(203, 213, 225));
             StyleActionButton(btnDelete, "delete", isOutline: false, Color.FromArgb(220, 38, 38));
             StyleActionButton(btnUpdate, "update", isOutline: true, Color.FromArgb(203, 213, 225));
-            StyleActionButton(btnSaveDraft, "draft", isOutline: true, Color.FromArgb(203, 213, 225));
             StyleActionButton(btnSend, "send", isOutline: false, Color.FromArgb(37, 99, 235));
         }
 
@@ -193,7 +204,6 @@ namespace EventManager.UI.UserControls.CanBo
             btnNew.Click += (_, _) => ResetForm();
             btnDelete.Click += async (_, _) => await DeleteSelectedAsync();
             btnUpdate.Click += async (_, _) => await SaveNotificationAsync(submitMode: "update");
-            btnSaveDraft.Click += async (_, _) => await SaveNotificationAsync(submitMode: "draft");
             btnSend.Click += async (_, _) => await SaveNotificationAsync(submitMode: "send");
         }
 
@@ -247,7 +257,7 @@ namespace EventManager.UI.UserControls.CanBo
             }
         }
 
-        private async Task ReloadNotificationsAsync()
+        private async Task ReloadNotificationsAsync(bool silent = false)
         {
             if (_isLoading) return;
             _isLoading = true;
@@ -257,13 +267,26 @@ namespace EventManager.UI.UserControls.CanBo
                 var list = await _apiService.GetNotificationsAsync();
                 if (IsDisposed || Disposing) return;
 
-                _allNotifications = list ?? new List<NotificationDto>();
-                RefreshSummaryAndTabs();
-                ApplyFilterAndBindGrid();
+                bool listChanged = !silent || System.Text.Json.JsonSerializer.Serialize(_allNotifications)
+                    != System.Text.Json.JsonSerializer.Serialize(list);
+                if (listChanged)
+                {
+                    _allNotifications = list ?? new List<NotificationDto>();
+                    RefreshSummaryAndTabs();
+                    ApplyFilterAndBindGrid();
+                }
+                if (silent && _selectedNotification != null && EditorFields == _loadedFields)
+                {
+                    var updated = _allNotifications.FirstOrDefault(n => n.Id == _selectedNotification.Id);
+                    if (updated == null) ResetForm();
+                    else if (updated.Status != _selectedNotification.Status
+                        || (listChanged && _isReadOnlyMode))
+                        LoadNotificationIntoForm(updated, focusTitle: false);
+                }
             }
             catch (Exception ex)
             {
-                if (!IsDisposed && !Disposing)
+                if (!silent && !IsDisposed && !Disposing)
                     MessageBox.Show("Không thể tải danh sách thông báo: " + ex.Message, "Lỗi kết nối",
                         MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
@@ -294,17 +317,14 @@ namespace EventManager.UI.UserControls.CanBo
         private static bool IsLockedStatus(string? rawStatus)
         {
             string norm = NormalizeStatus(rawStatus);
-            return norm is "Đã duyệt" or "Đã đăng" or "Đã gỡ";
+            return norm is "Đã đăng" or "Đã gỡ";
         }
 
         private static bool IsReceivedAudience(string? targetAudience)
         {
             string s = (targetAudience ?? string.Empty).Trim().ToLowerInvariant();
             return string.IsNullOrEmpty(s)
-                || s.Contains("tất cả")
-                || s.Contains("cán bộ")
-                || s.Contains("ban tổ chức")
-                || s.Contains("toàn trường");
+                || s is "tất cả" or "cán bộ";
         }
 
         private List<NotificationDto> GetMineList() => _allNotifications.Where(n => n.IsMine).ToList();
@@ -313,9 +333,9 @@ namespace EventManager.UI.UserControls.CanBo
         {
             var mine = GetMineList();
             int total = mine.Count;
-            int published = mine.Count(n => NormalizeStatus(n.Status) is "Đã đăng" or "Đã duyệt");
+            int published = mine.Count(n => NormalizeStatus(n.Status) is "Đã đăng");
             int pending = mine.Count(n => NormalizeStatus(n.Status) == "Chờ duyệt");
-            int draftOrRejected = mine.Count(n => NormalizeStatus(n.Status) is "Nháp" or "Từ chối" or "Đã hủy" or "Đã gỡ");
+            int draftOrRejected = mine.Count(n => NormalizeStatus(n.Status) is "Từ chối" or "Đã gỡ");
             int received = _allNotifications.Count(n => NormalizeStatus(n.Status) == "Đã đăng" && IsReceivedAudience(n.TargetAudience));
 
             lblKpiTotalValue.Text = total.ToString();
@@ -326,7 +346,7 @@ namespace EventManager.UI.UserControls.CanBo
             btnTabMine.Text = $"Của tôi ({total})";
             btnTabPublished.Text = $"Đã đăng ({published})";
             btnTabPending.Text = $"Chờ duyệt ({pending})";
-            btnTabDraft.Text = $"Nháp / Từ chối ({draftOrRejected})";
+            btnTabDraft.Text = $"Từ chối / Đã gỡ ({draftOrRejected})";
             btnTabReceived.Text = $"Nhận được ({received})";
 
             LayoutTabs();
@@ -384,9 +404,9 @@ namespace EventManager.UI.UserControls.CanBo
             IEnumerable<NotificationDto> source = _activeTab switch
             {
                 FilterTab.Mine => GetMineList(),
-                FilterTab.Published => GetMineList().Where(n => NormalizeStatus(n.Status) is "Đã đăng" or "Đã duyệt"),
+                FilterTab.Published => GetMineList().Where(n => NormalizeStatus(n.Status) is "Đã đăng"),
                 FilterTab.Pending => GetMineList().Where(n => NormalizeStatus(n.Status) == "Chờ duyệt"),
-                FilterTab.DraftOrRejected => GetMineList().Where(n => NormalizeStatus(n.Status) is "Nháp" or "Từ chối" or "Đã hủy" or "Đã gỡ"),
+                FilterTab.DraftOrRejected => GetMineList().Where(n => NormalizeStatus(n.Status) is "Từ chối" or "Đã gỡ"),
                 FilterTab.Received => _allNotifications.Where(n => NormalizeStatus(n.Status) == "Đã đăng" && IsReceivedAudience(n.TargetAudience)),
                 _ => GetMineList()
             };
@@ -582,6 +602,7 @@ namespace EventManager.UI.UserControls.CanBo
             }
 
             ApplyEditableState(editable);
+            _loadedFields = EditorFields;
             if (focusTitle && editable) txtTitle.Focus();
         }
 
@@ -626,7 +647,6 @@ namespace EventManager.UI.UserControls.CanBo
 
             btnDelete.Invalidate();
             btnUpdate.Invalidate();
-            btnSaveDraft.Invalidate();
             btnSend.Invalidate();
         }
 
@@ -655,7 +675,7 @@ namespace EventManager.UI.UserControls.CanBo
 
         private void SetTargetAudienceCombo(string? audience)
         {
-            string val = string.IsNullOrWhiteSpace(audience) ? "Tất cả người tham gia" : audience.Trim();
+            string val = string.IsNullOrWhiteSpace(audience) ? "Tất cả" : audience.Trim();
             int idx = cboTargetAudience.Items.IndexOf(val);
             if (idx < 0)
             {
@@ -700,7 +720,7 @@ namespace EventManager.UI.UserControls.CanBo
             if (submitMode == "update" && _selectedNotification == null)
             {
                 MessageBox.Show(
-                    "Vui lòng chọn một thông báo trong bảng bên trái để cập nhật, hoặc bấm \"Lưu nháp\" / \"Gửi thông báo\" để tạo mới.",
+                    "Vui lòng chọn một thông báo trong bảng bên trái để cập nhật, hoặc bấm \"Gửi thông báo\" để tạo mới.",
                     "Chưa chọn thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
@@ -720,21 +740,14 @@ namespace EventManager.UI.UserControls.CanBo
                 return;
             }
 
-            string targetStatus = submitMode switch
-            {
-                "draft" => "Nháp",
-                "send" => "Đã gửi",
-                _ => DetermineUpdateStatus(_selectedNotification?.Status)
-            };
-
             var dto = new NotificationDto
             {
                 NotificationCode = _selectedNotification?.NotificationCode ?? string.Empty,
                 Title = title,
                 Content = ComposeContentWithSelectedEvent(cleanContent),
-                TargetAudience = cboTargetAudience.SelectedItem?.ToString() ?? "Tất cả người tham gia",
+                TargetAudience = cboTargetAudience.SelectedItem?.ToString() ?? "Tất cả",
                 SendDate = DateTime.Now,
-                Status = targetStatus
+                Status = "Chờ duyệt"
             };
 
             _isSaving = true;
@@ -754,19 +767,8 @@ namespace EventManager.UI.UserControls.CanBo
                     return;
                 }
 
-                string feedback = submitMode switch
-                {
-                    "draft" => "Đã lưu thông báo ở trạng thái Nháp!",
-                    "send" => "Gửi thông báo thành công! Thông báo đang chờ Admin duyệt.",
-                    _ => message
-                };
-                MessageBox.Show(feedback, "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
-
-                if (submitMode == "draft")
-                    _activeTab = FilterTab.DraftOrRejected;
-                else if (submitMode == "send")
-                    _activeTab = FilterTab.Pending;
-
+                MessageBox.Show(message, "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                _activeTab = FilterTab.Pending;
                 await ReloadNotificationsAsync();
                 ResetForm();
             }
@@ -783,23 +785,13 @@ namespace EventManager.UI.UserControls.CanBo
             }
         }
 
-        private static string DetermineUpdateStatus(string? existingStatus)
-        {
-            return NormalizeStatus(existingStatus) switch
-            {
-                "Nháp" => "Nháp",
-                "Đã hủy" => "Đã hủy",
-                _ => "Đã gửi"
-            };
-        }
-
         private async Task DeleteSelectedAsync()
         {
             if (_isSaving) return;
 
             if (_selectedNotification == null)
             {
-                MessageBox.Show("Vui lòng chọn thông báo cần xóa ở bảng bên trái!", "Chưa chọn thông báo",
+                MessageBox.Show("Vui lòng chọn thông báo cần rút ở bảng bên trái!", "Chưa chọn thông báo",
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
@@ -812,8 +804,8 @@ namespace EventManager.UI.UserControls.CanBo
             }
 
             var confirm = MessageBox.Show(
-                $"Bạn có chắc chắn muốn xóa thông báo \"{_selectedNotification.Title}\" ({_selectedNotification.NotificationCode})?",
-                "Xác nhận xóa", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+                $"Bạn có chắc chắn muốn rút thông báo \"{_selectedNotification.Title}\" ({_selectedNotification.NotificationCode})?",
+                "Xác nhận rút", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
             if (confirm != DialogResult.Yes) return;
 
             _isSaving = true;
@@ -829,7 +821,7 @@ namespace EventManager.UI.UserControls.CanBo
                     return;
                 }
 
-                MessageBox.Show(message, "Đã xóa", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(message, "Đã rút", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 await ReloadNotificationsAsync();
                 ResetForm();
             }
@@ -851,7 +843,6 @@ namespace EventManager.UI.UserControls.CanBo
             btnNew.Enabled = enabled;
             btnDelete.Enabled = enabled;
             btnUpdate.Enabled = enabled;
-            btnSaveDraft.Enabled = enabled;
             btnSend.Enabled = enabled;
         }
 
@@ -1052,7 +1043,7 @@ namespace EventManager.UI.UserControls.CanBo
 
         private static (Color Back, Color Fore) GetStatusPalette(string status) => status switch
         {
-            "Đã đăng" or "Đã duyệt" => (Color.FromArgb(220, 252, 231), Color.FromArgb(21, 128, 61)),
+            "Đã đăng" => (Color.FromArgb(220, 252, 231), Color.FromArgb(21, 128, 61)),
             "Chờ duyệt" or "Đã gửi" => (Color.FromArgb(254, 243, 199), Color.FromArgb(180, 83, 9)),
             "Từ chối" or "Đã hủy" or "Đã gỡ" => (Color.FromArgb(254, 226, 226), Color.FromArgb(220, 38, 38)),
             _ => (Color.FromArgb(241, 245, 249), Color.FromArgb(71, 85, 105))

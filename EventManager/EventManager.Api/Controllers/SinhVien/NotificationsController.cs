@@ -1,3 +1,4 @@
+using EventManager.Api.DTOs;
 using EventManager.Api.Controllers.Auth;
 using EventManager.Api.Data;
 using Microsoft.AspNetCore.Authorization;
@@ -15,7 +16,6 @@ namespace EventManager.Api.Controllers.SinhVien
     [ApiController]
     public class StudentNotificationsController : SinhVienControllerBase
     {
-        private static readonly string[] StudentAudiences = { "Tất cả người tham gia", "Sinh viên", "Toàn trường", "" };
         private readonly AppDbContext _context;
 
         public StudentNotificationsController(AppDbContext context)
@@ -33,14 +33,14 @@ namespace EventManager.Api.Controllers.SinhVien
                 .ToListAsync();
             // Lọc đối tượng nhận trên bộ nhớ (danh sách thông báo nhỏ)
             var list = published
-                .Where(n => StudentAudiences.Contains(n.TargetAudience ?? ""))
+                .Where(n => NotificationRules.Audience(n.TargetAudience) is "Tất cả" or "Sinh viên")
                 .Select(n => new
                 {
                     n.Id,
                     Code = n.NotificationCode,
                     Title = n.Title ?? n.Message,
                     Content = string.IsNullOrEmpty(n.Content) ? n.Message : n.Content,
-                    n.TargetAudience,
+                    TargetAudience = NotificationRules.Audience(n.TargetAudience),
                     n.SendDate
                 })
                 .ToList();

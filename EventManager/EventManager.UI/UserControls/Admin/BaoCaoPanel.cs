@@ -70,7 +70,9 @@ namespace EventManager.UI.UserControls.Admin
                 lblLuotDangKy.Text = "Lượt đăng ký\r\n" + report.Registered;
                 lblThamGia.Text = "Đã tham gia\r\n" + report.Attended;
                 lblVangMat.Text = "Vắng mặt\r\n" + report.Absent;
-                lblDiemTB.Text = "Điểm đánh giá TB\r\n" + report.AverageRating.ToString("0.0");
+                // Chức năng Đánh giá đã ẩn khỏi menu Sinh viên nên ô này hiển thị tỉ lệ tham gia thay cho điểm đánh giá
+                double rate = report.Registered == 0 ? 0 : report.Attended * 100.0 / report.Registered;
+                lblDiemTB.Text = "Tỉ lệ tham gia\r\n" + rate.ToString("0.#") + "%";
 
                 var points = chartTheoThang.Series[0].Points;
                 points.Clear();

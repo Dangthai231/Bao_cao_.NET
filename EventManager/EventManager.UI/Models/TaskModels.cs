@@ -5,6 +5,7 @@ namespace EventManager.UI.Models
     public class TaskItemDto
     {
         public long Id { get; set; }
+        public bool CanEdit { get; set; } // false = chỉ được cập nhật tiến độ (việc được giao)
         public string MaCv { get; set; } = string.Empty;
         public string TenCongViec { get; set; } = string.Empty;
         public string? MoTa { get; set; }

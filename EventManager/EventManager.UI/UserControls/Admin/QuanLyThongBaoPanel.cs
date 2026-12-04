@@ -6,14 +6,15 @@ using System.ComponentModel;
 namespace EventManager.UI.UserControls.Admin
 {
     /// <summary>
-    /// Quản lý thông báo: tạo, cập nhật, duyệt / từ chối, đăng, gỡ, tra cứu.
+    /// Quản lý thông báo: tạo (đăng ngay), cập nhật, duyệt (= đăng) / từ chối, gỡ, tra cứu.
     /// Mỗi tab lọc theo một trạng thái.
     /// </summary>
     public partial class QuanLyThongBaoPanel : UserControl
     {
         private readonly ApiService _apiService = ApiService.Instance;
         private int _page;
-        private readonly AdminDataLoader _loader = new();
+        private bool _isLoading;
+        private readonly System.Windows.Forms.Timer _refreshTimer = new() { Interval = 15_000 };
         private DateTime? _fromDate;
         private DateTime? _throughDate;
         private List<AdminNotificationDto> _notifications = new List<AdminNotificationDto>();
@@ -24,6 +25,13 @@ namespace EventManager.UI.UserControls.Admin
         public QuanLyThongBaoPanel()
         {
             InitializeComponent();
+            _refreshTimer.Tick += async (_, _) =>
+            {
+                if (Visible && !IsDisposed) await LoadDataAsync(silent: true);
+            };
+            VisibleChanged += (_, _) => _refreshTimer.Enabled = Visible && !IsDisposed;
+            Disposed += (_, _) => _refreshTimer.Dispose();
+            _refreshTimer.Enabled = Visible;
             if (AdminHelper.IsDesignMode) return;
 
             AdminHelper.ArrangeFilterButtons(pnlThaoTac, pnlNutLoc, btnTimKiem, btnXoaLoc, cboDoiTuongLoc,
@@ -42,7 +50,7 @@ namespace EventManager.UI.UserControls.Admin
             AdminGridHelper.AddColumn(dgvThongBao, "SendDate", "Ngày gửi", "dd/MM/yyyy HH:mm");
             AdminGridHelper.AddColumn(dgvThongBao, "Status", "Trạng thái");
             AdminGridHelper.AddActionColumns(dgvThongBao, item => GetActions((AdminNotificationDto)item),
-                "Chi tiết", "Sửa", "Duyệt", "Từ chối", "Đăng", "Gỡ");
+                "Chi tiết", "Sửa", "Duyệt", "Từ chối", "Gỡ");
             AdminGridHelper.StyleActionColumns(dgvThongBao, 44);
             AdminGridHelper.UseActionIcons(dgvThongBao);
             dgvThongBao.CellContentClick += dgvThongBao_CellContentClick;
@@ -91,18 +99,25 @@ namespace EventManager.UI.UserControls.Admin
         private static string[] GetActions(AdminNotificationDto n)
         {
             if (AdminHelper.IsPendingNotification(n.Status)) return new[] { "Chi tiết", "Sửa", "Duyệt", "Từ chối" };
-            // Luồng: Chờ duyệt → Đã duyệt / Từ chối → Đã đăng → Đã gỡ
-            if (n.Status == "Đã duyệt") return new[] { "Chi tiết", "Sửa", "Đăng" };
+            // Luồng: Chờ duyệt → Đã đăng (khi duyệt) / Từ chối; Đã đăng → Đã gỡ
             if (n.Status == "Từ chối") return new[] { "Chi tiết", "Sửa" };
-            if (n.Status == "Đã đăng") return new[] { "Chi tiết", "Gỡ" };
+            if (n.Status == "Đã đăng") return new[] { "Chi tiết", "Sửa", "Gỡ" };
             return new[] { "Chi tiết" };
         }
 
-        // 1. Xem danh sách thông báo (tải từ API)
-        private Task LoadDataAsync() => _loader.LoadAsync(this, lblTrangThai, "Đang tải dữ liệu…",
-            () => _apiService.GetAdminNotificationsAsync(""),
-            notifications =>
+        // 1. Xem danh sách thông báo (tải từ API).
+        //    silent = true: tải ngầm 15 giây/lần, không hiện "đang tải", dữ liệu không đổi thì bỏ qua.
+        private async Task LoadDataAsync(bool silent = false)
+        {
+            if (_isLoading || IsDisposed) return;
+            _isLoading = true;
+            if (!silent) lblTrangThai.Text = "Đang tải dữ liệu…";
+            try
             {
+                var notifications = await _apiService.GetAdminNotificationsAsync("");
+                if (IsDisposed) return;
+                if (silent && System.Text.Json.JsonSerializer.Serialize(_notifications)
+                    == System.Text.Json.JsonSerializer.Serialize(notifications)) return;
                 _notifications = notifications;
                 var previousFilter = cboDoiTuongLoc.SelectedItem as string;
                 cboDoiTuongLoc.Items.Clear();
@@ -114,11 +129,22 @@ namespace EventManager.UI.UserControls.Admin
                 int pending = _notifications.Count(n => AdminHelper.IsPendingNotification(n.Status));
                 lblTong.Text = "Tổng\r\n" + _notifications.Count;
                 lblChoDuyet.Text = "Chờ duyệt\r\n" + pending;
-                lblDaDuyet.Text = "Đã duyệt\r\n" + _notifications.Count(n => n.Status == "Đã duyệt");
+                lblDaDuyet.Text = "Đã gỡ\r\n" + _notifications.Count(n => n.Status == "Đã gỡ");
                 lblDaDang.Text = "Đã đăng\r\n" + _notifications.Count(n => n.Status == "Đã đăng");
 
                 ApDungBoLoc();
-            });
+            }
+            catch (Exception ex)
+            {
+                if (IsDisposed) return;
+                lblTrangThai.Text = "Không tải được dữ liệu";
+                if (!silent) AdminHelper.ShowError(ex);
+            }
+            finally
+            {
+                _isLoading = false;
+            }
+        }
 
         // 2. Tra cứu: lọc theo tab trạng thái, từ khóa, ngày rồi phân trang
         private void ApDungBoLoc()
@@ -142,12 +168,17 @@ namespace EventManager.UI.UserControls.Admin
             rows = rows.Where(n => (_fromDate == null || n.SendDate.Date >= _fromDate.Value)
                 && (_throughDate == null || n.SendDate.Date <= _throughDate.Value)
                 && (cboDoiTuongLoc.SelectedIndex <= 0 || n.TargetAudience == cboDoiTuongLoc.SelectedItem as string)).ToList();
+            // Giữ dòng đang chọn sau khi tải lại
+            var selectedId = (dgvThongBao.CurrentRow?.DataBoundItem as AdminNotificationDto)?.Id;
             _page = AdminGridHelper.BindPage(dgvThongBao, pnlSoTrang, rows, _page, page =>
             {
                 if (page == _page) return;
                 _page = page;
                 ApDungBoLoc();
             });
+            var selectedRow = dgvThongBao.Rows.Cast<DataGridViewRow>()
+                .FirstOrDefault(row => selectedId != null && (row.DataBoundItem as AdminNotificationDto)?.Id == selectedId);
+            if (selectedRow != null) dgvThongBao.CurrentCell = selectedRow.Cells[0];
             lblTrangThai.Text = rows.Count == 0
                 ? (status == AdminHelper.StatusPending && !_notifications.Any(n => AdminHelper.IsPendingNotification(n.Status))
                     ? "Không có thông báo chờ duyệt."
@@ -155,7 +186,7 @@ namespace EventManager.UI.UserControls.Admin
                 : $"Hiển thị {rows.Count} thông báo";
         }
 
-        // 3. Bấm nút trên lưới: xem, sửa, duyệt, từ chối, đăng, gỡ
+        // 3. Bấm nút trên lưới: xem, sửa, duyệt, từ chối, gỡ
         private async void dgvThongBao_CellContentClick(object? sender, DataGridViewCellEventArgs e)
         {
             string? action = AdminGridHelper.GetClickedAction(dgvThongBao, e);
@@ -179,10 +210,6 @@ namespace EventManager.UI.UserControls.Admin
                     if (!AdminHelper.AskReview(this, approved, $"Duyệt thông báo {n.NotificationCode}?",
                             "Từ chối thông báo " + n.NotificationCode, out reason)) return;
                     result = await _apiService.ReviewNotificationAsync(n.Id, approved, reason);
-                    break;
-                case "Đăng":
-                    if (!AdminHelper.Confirm($"Đăng thông báo {n.NotificationCode}?")) return;
-                    result = await _apiService.PublishNotificationAsync(n.Id);
                     break;
                 case "Gỡ":
                     if (!AdminHelper.Confirm($"Gỡ thông báo {n.NotificationCode} khỏi danh sách đã đăng?")) return;

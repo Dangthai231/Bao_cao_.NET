@@ -92,7 +92,7 @@ namespace EventManager.UI.UserControls.Admin
                 cboCanBoLoc.SelectedIndex = Math.Max(0, cboCanBoLoc.Items.IndexOf(previousFilter ?? ""));
 
                 lblTongSuKien.Text = "Tổng sự kiện\r\n" + _events.Count;
-                lblSapDienRa.Text = "Sắp diễn ra\r\n" + _events.Count(ev => ev.Status == "Ongoing" && ev.StartDate >= DateTime.Now);
+                lblSapDienRa.Text = "Sắp diễn ra\r\n" + _events.Count(ev => ev.DisplayStatus == "Sắp diễn ra");
                 lblLuotDangKy.Text = "Lượt đăng ký\r\n" + _events.Sum(ev => ev.RegisteredCount);
                 int pending = _plans.Count(plan => plan.Status == AdminHelper.StatusPending);
                 lblKeHoachChoDuyet.Text = "KH chờ duyệt\r\n" + pending;

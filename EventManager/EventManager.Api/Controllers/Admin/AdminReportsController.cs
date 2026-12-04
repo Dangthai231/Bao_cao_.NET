@@ -1,5 +1,7 @@
+using EventManager.Api.Controllers.SinhVien;
 using EventManager.Api.Data;
 using EventManager.Api.DTOs;
+using EventManager.Api.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -24,10 +26,10 @@ namespace EventManager.Api.Controllers.Admin
         [HttpGet]
         public async Task<IActionResult> GetReport()
         {
-            // Chỉ lấy các cột cần dùng thay vì tải toàn bộ bản ghi
+            // Chỉ lấy các cột cần dùng (đủ để SinhVienHelper.GetAttendanceStatus tính trạng thái điểm danh)
             var participants = await _context.Participants.AsNoTracking()
                 .Where(p => p.ConfirmationStatus != AdminHelper.RegistrationCancelled)
-                .Select(p => new { p.EventId, p.Attended, p.AttendanceStatus })
+                .Select(p => new Participant { EventId = p.EventId, Attended = p.Attended, AttendanceStatus = p.AttendanceStatus })
                 .ToListAsync();
             var events = await _context.Events.AsNoTracking()
                 .Select(e => new { e.Id, e.Title, e.MaxParticipants, e.StartDate })
@@ -38,8 +40,8 @@ namespace EventManager.Api.Controllers.Admin
             var report = new AdminReportDto
             {
                 Registered = participants.Count,
-                Attended = participants.Count(p => p.Attended || p.AttendanceStatus == "Có mặt" || p.AttendanceStatus == "Đã điểm danh"),
-                Absent = participants.Count(p => p.AttendanceStatus == "Vắng mặt" || p.AttendanceStatus == "Vắng"),
+                Attended = participants.Count(p => SinhVienHelper.GetAttendanceStatus(p) == SinhVienHelper.AttendancePresent),
+                Absent = participants.Count(p => SinhVienHelper.GetAttendanceStatus(p) == SinhVienHelper.AttendanceAbsent),
                 AverageRating = ratings.Count == 0 ? 0 : Math.Round(ratings.Average(), 1)
             };
 

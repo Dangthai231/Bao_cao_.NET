@@ -13,6 +13,7 @@ namespace EventManager.Api.Controllers.CanBo
     [Route("api/canbo/dashboard")]
     [Authorize(Roles = AuthHelper.CanBo + "," + AuthHelper.Admin)]
     [ApiController]
+    [Permission]
     public class DashboardController : ControllerBase
     {
         private readonly AppDbContext _context;
@@ -26,35 +27,42 @@ namespace EventManager.Api.Controllers.CanBo
         public async Task<IActionResult> GetSummary()
         {
             var now = DateTime.Now;
+            var events = AuthHelper.ManagedEvents(_context, User);
+            var participants = _context.Participants.Where(p => events.Any(e => e.Id == p.EventId));
+            int userId = AuthHelper.GetUserId(User);
+            var ownNotifications = _context.Notifications.Where(n => n.CreatedById == userId);
 
-            var upcoming = await _context.Events.AsNoTracking()
+            var upcoming = await events.AsNoTracking()
                 .Where(e => e.StartDate >= now && e.Status == "Ongoing")
                 .OrderBy(e => e.StartDate)
                 .Take(10)
                 .ToListAsync();
 
             // Công việc chưa xong (bảng cong_viec của Cán bộ)
-            int pendingTasksCount = await _context.CongViecs.CountAsync(t => t.TrangThai != "Hoàn thành");
+            int pendingTasksCount = await AuthHelper.ManagedTasks(_context, User).CountAsync(t => t.TrangThai != "Hoàn thành");
             // Thông báo Cán bộ đã gửi nhưng Admin chưa duyệt / chưa đăng
-            int pendingNotificationsCount = await _context.Notifications.CountAsync(n => n.Status == "Nháp" || n.Status == "Chờ duyệt" || n.Status == "Đã gửi");
+            var ownStatuses = await ownNotifications.Select(n => n.Status).ToListAsync();
+            int pendingNotificationsCount = ownStatuses.Count(status => NotificationRules.DisplayStatus(status) == "Chờ duyệt");
             // Sinh viên đã đăng ký (chưa hủy) nhưng chưa được điểm danh — lấy từ bảng Participants dùng chung
-            int unmarkedParticipantsCount = await _context.Participants.CountAsync(p =>
-                p.ConfirmationStatus != "Đã hủy" && (p.AttendanceStatus == null || p.AttendanceStatus == "" || p.AttendanceStatus == "Chưa điểm danh"));
+            int unmarkedParticipantsCount = await participants.CountAsync(p =>
+                p.ConfirmationStatus != "Đã hủy" && (p.AttendanceStatus == "Chưa điểm danh" || (!p.Attended && (p.AttendanceStatus == null || p.AttendanceStatus == ""))));
             // Chỉ thông báo Admin đã đăng mới là "đã đăng" (sinh viên nhìn thấy)
-            int publishedNotifications = await _context.Notifications.CountAsync(n => n.Status == "Đã đăng");
+            int publishedNotifications = ownStatuses.Count(status => status == "Đã đăng");
 
             var summary = new DashboardSummaryDto
             {
-                ActiveEvents = await _context.Events.CountAsync(e => e.Status == "Ongoing"),
+                // Sự kiện chưa kết thúc (sắp / đang diễn ra) theo cùng quy tắc với phân hệ Sinh viên
+                ActiveEvents = (await events.AsNoTracking().Where(e => e.Status == "Ongoing").ToListAsync())
+                    .Count(e => SinhVien.SinhVienHelper.GetDisplayStatus(e, now) is SinhVien.SinhVienHelper.EventUpcoming or SinhVien.SinhVienHelper.EventHappening),
                 PendingTasks = pendingTasksCount,
-                TotalParticipants = await _context.Participants.CountAsync(p => p.ConfirmationStatus != "Đã hủy"),
+                TotalParticipants = await participants.CountAsync(p => p.ConfirmationStatus != "Đã hủy"),
                 EventDocuments = await _context.Documents.CountAsync(),
                 SentNotifications = publishedNotifications,
                 CompletedReports = await _context.Reports.CountAsync(r => r.IsCompleted),
 
                 TotalAccounts = await _context.Users.CountAsync(),
-                TotalEvents = await _context.Events.CountAsync(),
-                UpcomingCount = await _context.Events.CountAsync(e => e.StartDate >= now && e.Status == "Ongoing"),
+                TotalEvents = await events.CountAsync(),
+                UpcomingCount = await events.CountAsync(e => e.StartDate >= now && e.Status == "Ongoing"),
                 PublishedNotifications = publishedNotifications,
                 PendingTasksCount = pendingTasksCount,
                 PendingNotificationsCount = pendingNotificationsCount,
@@ -77,7 +85,7 @@ namespace EventManager.Api.Controllers.CanBo
         [HttpGet("events")]
         public async Task<IActionResult> GetAllEvents()
         {
-            var events = await _context.Events.AsNoTracking()
+            var events = await AuthHelper.ManagedEvents(_context, User).AsNoTracking()
                 .OrderByDescending(e => e.StartDate)
                 .ToListAsync();
 

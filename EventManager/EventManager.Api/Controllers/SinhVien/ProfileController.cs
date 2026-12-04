@@ -27,6 +27,7 @@ namespace EventManager.Api.Controllers.SinhVien
 
         // GET: api/sinhvien/profile/3
         [HttpGet("{userId}")]
+        [Permission("Xem thông tin cá nhân", "Cập nhật thông tin cá nhân")]
         public async Task<IActionResult> GetProfile(int userId)
         {
             var user = await _context.Users.FindAsync(userId);
@@ -50,6 +51,7 @@ namespace EventManager.Api.Controllers.SinhVien
 
         // PUT: api/sinhvien/profile/3
         [HttpPut("{userId}")]
+        [Permission("Cập nhật thông tin cá nhân")]
         public async Task<IActionResult> UpdateProfile(int userId, [FromBody] UpdateProfileRequest request)
         {
             var user = await _context.Users.FindAsync(userId);
