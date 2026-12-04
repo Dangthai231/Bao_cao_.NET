@@ -32,5 +32,10 @@ namespace EventManager.UI.Forms.Admin
             if (plan.EventId.HasValue)
                 dgvChiTiet.Rows.Add("Sự kiện đã tạo", "Mã sự kiện " + plan.EventId.Value);
         }
+
+        private void DuyetKeHoachForm_Load(object sender, EventArgs e)
+        {
+
+        }
     }
 }

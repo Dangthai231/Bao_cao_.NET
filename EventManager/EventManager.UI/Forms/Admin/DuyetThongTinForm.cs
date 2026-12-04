@@ -1,6 +1,4 @@
 using EventManager.UI.Models;
-using System.Drawing;
-using System.Windows.Forms;
 
 namespace EventManager.UI.Forms.Admin
 {
@@ -9,6 +7,8 @@ namespace EventManager.UI.Forms.Admin
     /// </summary>
     public partial class DuyetThongTinForm : Form
     {
+        private static readonly Font ChangedFont = new Font("Segoe UI", 10, FontStyle.Bold);
+
         public DuyetThongTinForm()
         {
             InitializeComponent();
@@ -17,10 +17,6 @@ namespace EventManager.UI.Forms.Admin
         public DuyetThongTinForm(AdminChangeRequestDto request) : this()
         {
             Text = $"Yêu cầu thay đổi thông tin - {request.Username}";
-
-            dgvChiTiet.Columns.Add("colThongTin", "Thông tin");
-            dgvChiTiet.Columns.Add("colHienTai", "Hiện tại");
-            dgvChiTiet.Columns.Add("colDeXuat", "Đề xuất");
 
             AddRow("Họ tên", request.CurrentFullName, request.NewFullName);
             AddRow("Email", request.CurrentEmail, request.NewEmail);
@@ -32,13 +28,13 @@ namespace EventManager.UI.Forms.Admin
                 AddRow("Lý do từ chối", "", request.ReviewNote);
         }
 
-        private void AddRow(string label, string current, string proposed)
+        private void AddRow(string label, string? current, string? proposed)
         {
             int index = dgvChiTiet.Rows.Add(label, current ?? "", proposed ?? "");
 
             // In đậm dòng có thay đổi để Admin dễ thấy
             if ((current ?? "") != (proposed ?? "") && current != "")
-                dgvChiTiet.Rows[index].DefaultCellStyle.Font = new Font("Segoe UI", 10, FontStyle.Bold);
+                dgvChiTiet.Rows[index].DefaultCellStyle.Font = ChangedFont;
         }
     }
 }

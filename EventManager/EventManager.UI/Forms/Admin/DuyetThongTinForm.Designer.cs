@@ -11,6 +11,9 @@ namespace EventManager.UI.Forms.Admin
             DataGridViewCellStyle gridCellStyle = new DataGridViewCellStyle();
             gridCellStyle.WrapMode = DataGridViewTriState.True;
             dgvChiTiet = new DataGridView();
+            colThongTin = new DataGridViewTextBoxColumn();
+            colHienTai = new DataGridViewTextBoxColumn();
+            colDeXuat = new DataGridViewTextBoxColumn();
             btnDong = new Button();
             ((System.ComponentModel.ISupportInitialize)dgvChiTiet).BeginInit();
             SuspendLayout();
@@ -23,6 +26,13 @@ namespace EventManager.UI.Forms.Admin
             dgvChiTiet.RowHeadersVisible=false;
             dgvChiTiet.AutoSizeColumnsMode=DataGridViewAutoSizeColumnsMode.Fill;
             dgvChiTiet.AutoSizeRowsMode=DataGridViewAutoSizeRowsMode.AllCells;
+            dgvChiTiet.Columns.AddRange(new DataGridViewColumn[] { colThongTin, colHienTai, colDeXuat });
+            colThongTin.Name = "colThongTin";
+            colThongTin.HeaderText = "Thông tin";
+            colHienTai.Name = "colHienTai";
+            colHienTai.HeaderText = "Hiện tại";
+            colDeXuat.Name = "colDeXuat";
+            colDeXuat.HeaderText = "Đề xuất";
             DataGridViewCellStyle cellStyle1 = new DataGridViewCellStyle();
             cellStyle1.BackColor = Color.White;
             cellStyle1.ForeColor = Color.FromArgb(28, 46, 70);
@@ -84,6 +94,9 @@ namespace EventManager.UI.Forms.Admin
         }
 
         private DataGridView dgvChiTiet;
+        private DataGridViewTextBoxColumn colThongTin;
+        private DataGridViewTextBoxColumn colHienTai;
+        private DataGridViewTextBoxColumn colDeXuat;
         private Button btnDong;
     }
 }

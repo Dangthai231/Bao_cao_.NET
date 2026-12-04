@@ -1,6 +1,3 @@
-using System;
-using System.Windows.Forms;
-
 namespace EventManager.UI.Forms.Admin
 {
     /// <summary>
@@ -21,7 +18,7 @@ namespace EventManager.UI.Forms.Admin
             Text = title;
         }
 
-        private void btnXacNhan_Click(object sender, EventArgs e)
+        private void btnXacNhan_Click(object? sender, EventArgs e)
         {
             if (Reason.Length == 0)
             {
@@ -33,12 +30,10 @@ namespace EventManager.UI.Forms.Admin
         }
 
         /// <summary>Hiện hộp thoại, trả về lý do hoặc null nếu người dùng bấm Hủy</summary>
-        public static string Ask(IWin32Window owner, string title)
+        public static string? Ask(IWin32Window owner, string title)
         {
-            using (var form = new NhapLyDoForm(title))
-            {
-                return form.ShowDialog(owner) == DialogResult.OK ? form.Reason : null;
-            }
+            using var form = new NhapLyDoForm(title);
+            return form.ShowDialog(owner) == DialogResult.OK ? form.Reason : null;
         }
     }
 }

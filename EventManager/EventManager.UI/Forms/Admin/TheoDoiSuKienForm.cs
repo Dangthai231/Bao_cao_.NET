@@ -1,5 +1,4 @@
 using EventManager.UI.Models;
-using System.Windows.Forms;
 
 namespace EventManager.UI.Forms.Admin
 {
@@ -11,6 +10,8 @@ namespace EventManager.UI.Forms.Admin
         public TheoDoiSuKienForm()
         {
             InitializeComponent();
+            // Căn giữa tiêu đề cột Tiến độ (Designer không lưu được căn lề tiêu đề từng cột)
+            colTienDo.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter;
         }
 
         public TheoDoiSuKienForm(AdminProgressDto progress) : this()
@@ -25,17 +26,7 @@ namespace EventManager.UI.Forms.Admin
                 return;
             }
 
-            dgvCongViec.Columns.Add("colCongViec", "Công việc");
-            dgvCongViec.Columns.Add("colTrangThai", "Trạng thái");
-            dgvCongViec.Columns.Add("colPhuTrach", "Phụ trách");
-            dgvCongViec.Columns.Add("colTienDo", "Tiến độ");
-            dgvCongViec.Columns.Add("colHanChot", "Hạn chót");
-            dgvCongViec.Columns["colCongViec"].FillWeight = 190;
-            dgvCongViec.Columns["colCongViec"].DefaultCellStyle.WrapMode = DataGridViewTriState.True;
-            dgvCongViec.Columns["colTienDo"].FillWeight = 65;
-            dgvCongViec.Columns["colTienDo"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
-            dgvCongViec.Columns["colTienDo"].HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter;
-
+            // Cột lưới đã khai báo trong Designer; ở đây chỉ đổ dữ liệu
             foreach (var task in progress.Tasks)
             {
                 dgvCongViec.Rows.Add(
@@ -43,9 +34,8 @@ namespace EventManager.UI.Forms.Admin
                     task.Status,
                     task.Owner,
                     task.Progress + "%",
-                    task.Deadline.HasValue ? task.Deadline.Value.ToString("dd/MM/yyyy") : "");
+                    task.Deadline?.ToString("dd/MM/yyyy") ?? "");
             }
-
         }
     }
 }

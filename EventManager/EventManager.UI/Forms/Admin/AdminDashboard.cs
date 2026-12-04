@@ -1,26 +1,25 @@
 using EventManager.UI.Models;
 using EventManager.UI.Services;
 using EventManager.UI.UserControls.Admin;
-using System;
-using System.Drawing;
-using System.Linq;
-using System.Threading.Tasks;
-using System.Windows.Forms;
 
 namespace EventManager.UI.Forms.Admin
 {
     public partial class AdminDashboard : Form
     {
         private readonly ApiService _apiService = ApiService.Instance;
+
+        /// <summary>Ẩn/hiện menu theo quyền của Admin đang đăng nhập (API vẫn kiểm tra lại)</summary>
         internal void SetPermissions(IReadOnlyCollection<string> permissions)
         {
-            btnSuKien.Enabled = permissions.Contains("Quản lý sự kiện");
-            btnThongBao.Enabled = permissions.Contains("Quản lý thông báo");
-            btnTaiKhoan.Enabled = permissions.Contains("Quản lý tài khoản");
-            btnPhanQuyen.Enabled = permissions.Contains("Phân quyền");
-            btnBaoCao.Enabled = permissions.Contains("Báo cáo");
-            btnTimKiemChung.Enabled = btnTaiKhoan.Enabled || btnSuKien.Enabled || btnThongBao.Enabled;
+            btnSuKien.Enabled = permissions.Contains(AdminHelper.PermEvents);
+            btnThongBao.Enabled = permissions.Contains(AdminHelper.PermNotifications);
+            btnTaiKhoan.Enabled = permissions.Contains(AdminHelper.PermAccounts);
+            btnPhanQuyen.Enabled = permissions.Contains(AdminHelper.PermPermissions);
+            btnBaoCao.Enabled = permissions.Contains(AdminHelper.PermReports);
+            btnTimKiemChung.Enabled = CanSearch;
         }
+
+        private bool CanSearch => btnTaiKhoan.Enabled || btnSuKien.Enabled || btnThongBao.Enabled;
 
         public AdminDashboard()
         {
@@ -64,7 +63,7 @@ namespace EventManager.UI.Forms.Admin
             btnSuKien.Click += (s, e) => ShowPage(btnSuKien, new QuanLySuKienPanel());
             btnThongBao.Click += (s, e) => ShowPage(btnThongBao, new QuanLyThongBaoPanel());
             btnTaiKhoan.Click += (s, e) => ShowPage(btnTaiKhoan, new QuanLyTaiKhoanPanel());
-            btnPhanQuyen.Click += (s, e) => ShowPage(btnPhanQuyen, new PhanQuyenPanel(session.UserId));
+            btnPhanQuyen.Click += (s, e) => ShowPage(btnPhanQuyen, new PhanQuyenPanel());
             btnBaoCao.Click += (s, e) => ShowPage(btnBaoCao, new BaoCaoPanel());
             btnCaiDat.Click += (s, e) => ShowPage(btnCaiDat, new CaiDatPanel(session));
 
@@ -78,26 +77,19 @@ namespace EventManager.UI.Forms.Admin
         public void OpenEvents(bool plansTab)
         {
             if (!btnSuKien.Enabled) return;
-            var page = new QuanLySuKienPanel();
-            page.ShowPlansTab = plansTab;
-            ShowPage(btnSuKien, page);
+            ShowPage(btnSuKien, new QuanLySuKienPanel { ShowPlansTab = plansTab });
         }
 
         public void OpenNotifications(bool pendingOnly)
         {
             if (!btnThongBao.Enabled) return;
-            var page = new QuanLyThongBaoPanel();
-            page.ShowPendingTab = pendingOnly;
-            ShowPage(btnThongBao, page);
+            ShowPage(btnThongBao, new QuanLyThongBaoPanel { ShowPendingTab = pendingOnly });
         }
 
         public void OpenAccounts(bool requestsTab, string keyword = "")
         {
             if (!btnTaiKhoan.Enabled) return;
-            var page = new QuanLyTaiKhoanPanel();
-            page.ShowRequestsTab = requestsTab;
-            page.InitialKeyword = keyword;
-            ShowPage(btnTaiKhoan, page);
+            ShowPage(btnTaiKhoan, new QuanLyTaiKhoanPanel { ShowRequestsTab = requestsTab, InitialKeyword = keyword });
         }
 
         private void ShowPage(Button menuButton, UserControl page)
@@ -115,7 +107,7 @@ namespace EventManager.UI.Forms.Admin
             pnlContent.Controls.Add(page);
         }
 
-        private async void txtTimKiemChung_KeyDown(object sender, KeyEventArgs e)
+        private async void txtTimKiemChung_KeyDown(object? sender, KeyEventArgs e)
         {
             if (e.KeyCode != Keys.Enter) return;
             e.SuppressKeyPress = true;
@@ -132,11 +124,12 @@ namespace EventManager.UI.Forms.Admin
             btnTimKiemChung.Text = "…";
             try
             {
-                var accounts = btnTaiKhoan.Enabled ? _apiService.GetAccountsAsync() : Task.FromResult(new List<AdminAccountDto>());
-                var events = btnSuKien.Enabled ? _apiService.GetAdminEventsAsync(keyword) : Task.FromResult(new List<AdminEventDto>());
-                var notifications = btnThongBao.Enabled ? _apiService.GetAdminNotificationsAsync(keyword) : Task.FromResult(new List<AdminNotificationDto>());
-                var plans = btnSuKien.Enabled ? _apiService.GetPlansAsync() : Task.FromResult(new List<AdminPlanDto>());
-                var requests = btnTaiKhoan.Enabled ? _apiService.GetChangeRequestsAsync() : Task.FromResult(new List<AdminChangeRequestDto>());
+                // Chỉ tìm trong các chức năng mà Admin này có quyền (nút menu đang bật); 5 yêu cầu chạy song song
+                var accounts = IfAllowed(btnTaiKhoan, () => _apiService.GetAccountsAsync());
+                var events = IfAllowed(btnSuKien, () => _apiService.GetAdminEventsAsync(keyword));
+                var notifications = IfAllowed(btnThongBao, () => _apiService.GetAdminNotificationsAsync(keyword));
+                var plans = IfAllowed(btnSuKien, _apiService.GetPlansAsync);
+                var requests = IfAllowed(btnTaiKhoan, _apiService.GetChangeRequestsAsync);
                 await Task.WhenAll(accounts, events, notifications, plans, requests);
                 if (IsDisposed || Disposing)
                     return;
@@ -166,14 +159,18 @@ namespace EventManager.UI.Forms.Admin
                 if (!IsDisposed && !Disposing)
                 {
                     btnTimKiemChung.Text = "Tìm";
-                    btnTimKiemChung.Enabled = btnTaiKhoan.Enabled || btnSuKien.Enabled || btnThongBao.Enabled;
+                    btnTimKiemChung.Enabled = CanSearch;
                 }
             }
         }
 
+        /// <summary>Có quyền (nút menu bật) thì gọi API, không thì trả về danh sách rỗng</summary>
+        private static Task<List<T>> IfAllowed<T>(Button menuButton, Func<Task<List<T>>> load)
+            => menuButton.Enabled ? load() : Task.FromResult(new List<T>());
+
         private sealed record SearchResult(string Category, string Title, string Detail);
 
-        private void HienKetQuaTimKiem(string keyword, System.Collections.Generic.List<SearchResult> results)
+        private void HienKetQuaTimKiem(string keyword, List<SearchResult> results)
         {
             using var dialog = new Form
             {

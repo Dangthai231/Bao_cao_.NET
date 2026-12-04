@@ -3,6 +3,9 @@ using EventManager.UI.Services;
 
 namespace EventManager.UI.UserControls.Admin
 {
+    /// <summary>
+    /// Phân quyền: chọn tài khoản, xem quyền hiện có, tích / bỏ tích quyền rồi lưu.
+    /// </summary>
     public partial class PhanQuyenPanel : UserControl
     {
         private readonly ApiService _apiService = ApiService.Instance;
@@ -15,10 +18,8 @@ namespace EventManager.UI.UserControls.Admin
         public PhanQuyenPanel()
         {
             InitializeComponent();
-        }
+            if (AdminHelper.IsDesignMode) return;
 
-        public PhanQuyenPanel(int currentUserId) : this()
-        {
             cboVaiTro.Items.AddRange(new object[]
             {
                 new RoleOption(null, "Tất cả vai trò"),
@@ -55,6 +56,7 @@ namespace EventManager.UI.UserControls.Admin
             btnLuuQuyen.Text = _permissions?.Permissions.Count > 0 ? "Thay đổi quyền" : "Cấp quyền";
         }
 
+        // 1. Tải danh sách tài khoản
         private async Task LoadDataAsync()
         {
             if (_busy) return;
@@ -78,6 +80,7 @@ namespace EventManager.UI.UserControls.Admin
             }
         }
 
+        // 2. Tìm tài khoản theo từ khóa và vai trò
         private async Task ShowAccountsAsync()
         {
             int? selectedId = (lstTaiKhoan.SelectedItem as AdminAccountDto)?.Id;
@@ -99,6 +102,7 @@ namespace EventManager.UI.UserControls.Admin
             await SelectAccountAsync();
         }
 
+        // 3. Chọn tài khoản => tải quyền hiện có
         private async Task SelectAccountAsync()
         {
             int version = ++_selectionVersion;
@@ -144,6 +148,7 @@ namespace EventManager.UI.UserControls.Admin
             }
         }
 
+        // 4. Hiện danh sách quyền dạng ô tích
         private void HienThiQuyenHienTai(AdminPermissionDto rights, HashSet<string> granted)
         {
             bool usesRoleAccess = rights.Role is "CanBo" or "SinhVien";
@@ -230,6 +235,7 @@ namespace EventManager.UI.UserControls.Admin
             e.DrawFocusRectangle();
         }
 
+        // 5. Lưu thay đổi quyền
         private async Task SaveAsync()
         {
             if (_busy || _permissions is not { CanEdit: true } current ||

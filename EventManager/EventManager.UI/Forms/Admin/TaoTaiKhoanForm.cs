@@ -1,7 +1,5 @@
 using EventManager.UI.Models;
-using System;
-using System.Drawing;
-using System.Windows.Forms;
+using EventManager.UI.UserControls.Admin;
 
 namespace EventManager.UI.Forms.Admin
 {
@@ -10,8 +8,6 @@ namespace EventManager.UI.Forms.Admin
     /// </summary>
     public partial class TaoTaiKhoanForm : Form
     {
-        private const int MinPasswordLength = 6;
-
         private enum Mode { Create, Edit, ResetPassword }
         private Mode _mode = Mode.Create;
         private bool _showOptionalFields;
@@ -22,7 +18,7 @@ namespace EventManager.UI.Forms.Admin
         private bool RequiresClassName => IsStudent && (_mode == Mode.Create || _hasClassName);
 
         /// <summary>Dữ liệu người dùng nhập, đọc sau khi form trả về OK</summary>
-        public AdminAccountRequest Result { get; private set; }
+        public AdminAccountRequest Result { get; private set; } = new();
 
         // Tạo tài khoản mới
         public TaoTaiKhoanForm()
@@ -71,6 +67,10 @@ namespace EventManager.UI.Forms.Admin
             UpdateFieldLayout();
         }
 
+        /// <summary>
+        /// Ẩn/hiện từng dòng nhập theo chế độ form (tạo / sửa / đặt lại mật khẩu) và vai trò,
+        /// rồi co chiều cao cửa sổ vừa với nội dung.
+        /// </summary>
         private void UpdateFieldLayout()
         {
             bool reset = _mode == Mode.ResetPassword;
@@ -126,34 +126,39 @@ namespace EventManager.UI.Forms.Admin
             cboVaiTro.Enabled = false;
         }
 
-        private void btnLuu_Click(object sender, EventArgs e)
+        private void btnLuu_Click(object? sender, EventArgs e)
         {
-            string error = CheckInput();
+            string? error = CheckInput();
             if (error != null)
             {
-                MessageBox.Show(error, "Thông tin không hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                AdminHelper.ShowWarning(null, error, "Thông tin không hợp lệ");
                 return;
             }
 
             bool includeOptional = _mode != Mode.ResetPassword;
-            bool includeStudentFields = _mode == Mode.Edit || (includeOptional && cboVaiTro.Text == "SinhVien");
+            bool includeStudentFields = _mode == Mode.Edit || (includeOptional && IsStudent);
             Result = new AdminAccountRequest
             {
                 Username = txtTenDangNhap.Text.Trim(),
                 FullName = txtHoTen.Text.Trim(),
                 Role = cboVaiTro.Text,
-                Email = !includeOptional || string.IsNullOrWhiteSpace(txtEmail.Text) ? null : txtEmail.Text.Trim(),
-                PhoneNumber = !includeOptional || string.IsNullOrWhiteSpace(txtDienThoai.Text) ? null : txtDienThoai.Text.Trim(),
+                Email = includeOptional ? Clean(txtEmail) : null,
+                PhoneNumber = includeOptional ? Clean(txtDienThoai) : null,
                 // Gửi kèm Mã SV và Lớp: API cập nhật cả 2 trường này, thiếu sẽ bị ghi đè thành rỗng
-                StudentCode = !includeStudentFields || string.IsNullOrWhiteSpace(txtMaSo.Text) ? null : txtMaSo.Text.Trim(),
-                ClassName = !includeStudentFields || string.IsNullOrWhiteSpace(txtLop.Text) ? null : txtLop.Text.Trim(),
+                StudentCode = includeStudentFields ? Clean(txtMaSo) : null,
+                ClassName = includeStudentFields ? Clean(txtLop) : null,
                 Password = txtMatKhau.Text
             };
             DialogResult = DialogResult.OK;
         }
 
-        private string CheckInput()
+        /// <summary>Ô trống => null, ngược lại cắt khoảng trắng</summary>
+        private static string? Clean(TextBox box)
+            => string.IsNullOrWhiteSpace(box.Text) ? null : box.Text.Trim();
+
+        private string? CheckInput()
         {
+            const int MinPasswordLength = AdminHelper.MinPasswordLength;
             if (_mode == Mode.ResetPassword)
                 return txtMatKhau.Text.Length < MinPasswordLength ? $"Mật khẩu mới phải có ít nhất {MinPasswordLength} ký tự." : null;
 

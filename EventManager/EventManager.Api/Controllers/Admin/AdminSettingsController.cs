@@ -2,7 +2,6 @@ using EventManager.Api.Data;
 using EventManager.Api.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using System.Threading.Tasks;
 
 namespace EventManager.Api.Controllers.Admin
 {

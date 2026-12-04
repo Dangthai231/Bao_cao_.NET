@@ -4,9 +4,6 @@ using EventManager.Api.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace EventManager.Api.Controllers.Admin
 {
@@ -36,9 +33,11 @@ namespace EventManager.Api.Controllers.Admin
                 query = query.Where(n => n.Status == status);
 
             var list = await query.OrderByDescending(n => n.SendDate).ToListAsync();
-            var names = await _context.Users.AsNoTracking().ToDictionaryAsync(u => u.Id, u => u.FullName ?? u.Username);
+            var creatorIds = list.Select(n => n.CreatedById).Distinct().ToList();
+            var names = await _context.Users.AsNoTracking().Where(u => creatorIds.Contains(u.Id))
+                .ToDictionaryAsync(u => u.Id, u => u.FullName ?? u.Username);
 
-            var result = list.Select(n => new AdminNotificationDto
+            return Ok(list.Select(n => new AdminNotificationDto
             {
                 Id = n.Id,
                 NotificationCode = string.IsNullOrWhiteSpace(n.NotificationCode) ? $"TB{n.Id:D3}" : n.NotificationCode,
@@ -47,18 +46,16 @@ namespace EventManager.Api.Controllers.Admin
                 TargetAudience = n.TargetAudience,
                 Status = n.Status,
                 SendDate = n.SendDate,
-                CreatorName = names.ContainsKey(n.CreatedById) ? names[n.CreatedById] : null,
+                CreatorName = names.GetValueOrDefault(n.CreatedById),
                 ReviewNote = n.ReviewNote
-            }).ToList();
-            return Ok(result);
+            }).ToList());
         }
 
         // POST: api/admin/notifications - Tạo thông báo (trạng thái Chờ duyệt)
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] AdminNotificationRequest request)
         {
-            if (string.IsNullOrWhiteSpace(request.Title) || string.IsNullOrWhiteSpace(request.Content))
-                return Invalid("Vui lòng nhập tiêu đề và nội dung thông báo.");
+            if (IsIncomplete(request)) return Invalid(IncompleteMessage);
 
             var notification = new Notification
             {
@@ -77,77 +74,74 @@ namespace EventManager.Api.Controllers.Admin
 
         // PUT: api/admin/notifications/5 - Cập nhật thông báo (sau khi sửa phải duyệt lại)
         [HttpPut("{id:int}")]
-        public async Task<IActionResult> Update(int id, [FromBody] AdminNotificationRequest request)
-        {
-            await using var transaction = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
-            var notification = await _context.Notifications.FindAsync(id);
-            if (notification == null) return Missing();
-            if (notification.Status == AdminHelper.NotifPublished || notification.Status == AdminHelper.NotifRemoved)
-                return WrongState(notification.Status);
-            if (string.IsNullOrWhiteSpace(request.Title) || string.IsNullOrWhiteSpace(request.Content))
-                return Invalid("Vui lòng nhập tiêu đề và nội dung thông báo.");
-
-            Apply(notification, request);
-            notification.Status = AdminHelper.StatusPending;
-            notification.ReviewNote = null;
-
-            await _context.SaveChangesAsync();
-            await transaction.CommitAsync();
-            return Success("Cập nhật thông báo thành công, thông báo chuyển về Chờ duyệt.");
-        }
+        public Task<IActionResult> Update(int id, [FromBody] AdminNotificationRequest request)
+            => ChangeAsync(id,
+                status => status != AdminHelper.NotifPublished && status != AdminHelper.NotifRemoved,
+                IsIncomplete(request) ? IncompleteMessage : null,
+                n =>
+                {
+                    Apply(n, request);
+                    n.Status = AdminHelper.StatusPending;
+                    n.ReviewNote = null;
+                },
+                "Cập nhật thông báo thành công, thông báo chuyển về Chờ duyệt.");
 
         // PUT: api/admin/notifications/5/review - Duyệt / từ chối
         [HttpPut("{id:int}/review")]
-        public async Task<IActionResult> Review(int id, [FromBody] AdminReviewRequest request)
-        {
-            await using var transaction = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
-            var notification = await _context.Notifications.FindAsync(id);
-            if (notification == null) return Missing();
-            if (!AdminHelper.PendingNotificationStatuses.Contains(notification.Status ?? ""))
-                return WrongState(notification.Status);
-            if (!request.Approved && string.IsNullOrWhiteSpace(request.Reason))
-                return Invalid("Vui lòng nhập lý do từ chối.");
-
-            notification.Status = AdminHelper.ReviewStatus(request.Approved);
-            notification.ReviewNote = request.Reason;
-
-            await _context.SaveChangesAsync();
-            await transaction.CommitAsync();
-            return Success(request.Approved ? "Đã duyệt thông báo." : "Đã từ chối thông báo.");
-        }
+        public Task<IActionResult> Review(int id, [FromBody] AdminReviewRequest request)
+            => ChangeAsync(id,
+                status => AdminHelper.PendingNotificationStatuses.Contains(status ?? ""),
+                AdminHelper.MissingRejectReason(request) ? "Vui lòng nhập lý do từ chối." : null,
+                n =>
+                {
+                    n.Status = AdminHelper.ReviewStatus(request.Approved);
+                    n.ReviewNote = request.Reason;
+                },
+                request.Approved ? "Đã duyệt thông báo." : "Đã từ chối thông báo.");
 
         // PUT: api/admin/notifications/5/publish - Đăng thông báo đã duyệt
         [HttpPut("{id:int}/publish")]
-        public async Task<IActionResult> Publish(int id)
-        {
-            await using var transaction = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
-            var notification = await _context.Notifications.FindAsync(id);
-            if (notification == null) return Missing();
-            if (notification.Status != AdminHelper.StatusApproved) return WrongState(notification.Status);
-
-            notification.Status = AdminHelper.NotifPublished;
-            notification.SendDate = DateTime.Now;
-            notification.SentAt = DateTime.Now;
-
-            await _context.SaveChangesAsync();
-            await transaction.CommitAsync();
-            return Success("Đăng thông báo thành công!");
-        }
+        public Task<IActionResult> Publish(int id)
+            => ChangeAsync(id, status => status == AdminHelper.StatusApproved, null,
+                n =>
+                {
+                    n.Status = AdminHelper.NotifPublished;
+                    n.SendDate = DateTime.Now;
+                    n.SentAt = DateTime.Now;
+                },
+                "Đăng thông báo thành công!");
 
         // PUT: api/admin/notifications/5/withdraw - Gỡ thông báo đã đăng
         [HttpPut("{id:int}/withdraw")]
-        public async Task<IActionResult> Withdraw(int id)
+        public Task<IActionResult> Withdraw(int id)
+            => ChangeAsync(id, status => status == AdminHelper.NotifPublished, null,
+                n => n.Status = AdminHelper.NotifRemoved,
+                "Đã gỡ thông báo.");
+
+        /// <summary>
+        /// Khung chung cho mọi thao tác đổi thông báo:
+        /// khóa transaction → tìm thông báo → kiểm tra trạng thái hiện tại (allowed)
+        /// → báo lỗi dữ liệu gửi lên (inputError) → cập nhật (change) → lưu.
+        /// </summary>
+        private async Task<IActionResult> ChangeAsync(int id, Func<string?, bool> allowed, string? inputError,
+            Action<Notification> change, string message)
         {
-            await using var transaction = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
+            await using var transaction = await BeginSerializableAsync();
             var notification = await _context.Notifications.FindAsync(id);
             if (notification == null) return Missing();
-            if (notification.Status != AdminHelper.NotifPublished) return WrongState(notification.Status);
+            if (!allowed(notification.Status)) return WrongState(notification.Status);
+            if (inputError != null) return Invalid(inputError);
 
-            notification.Status = AdminHelper.NotifRemoved;
+            change(notification);
             await _context.SaveChangesAsync();
             await transaction.CommitAsync();
-            return Success("Đã gỡ thông báo.");
+            return Success(message);
         }
+
+        private const string IncompleteMessage = "Vui lòng nhập tiêu đề và nội dung thông báo.";
+
+        private static bool IsIncomplete(AdminNotificationRequest request)
+            => string.IsNullOrWhiteSpace(request.Title) || string.IsNullOrWhiteSpace(request.Content);
 
         private static void Apply(Notification notification, AdminNotificationRequest request)
         {
@@ -160,22 +154,15 @@ namespace EventManager.Api.Controllers.Admin
         /// <summary>Sinh mã TBxxx tiếp theo, cùng cách đánh mã với phân hệ Cán bộ</summary>
         private async Task<string> NextCodeAsync()
         {
-            int maxNumber = 0;
             var codes = await _context.Notifications
                 .Where(n => n.NotificationCode != null && n.NotificationCode.StartsWith("TB"))
-                .Select(n => n.NotificationCode)
+                .Select(n => n.NotificationCode!)
                 .ToListAsync();
+            int maxNumber = codes.Select(c => int.TryParse(c.Substring(2), out int n) ? n : 0).DefaultIfEmpty().Max();
 
-            foreach (var code in codes)
-            {
-                if (code != null && int.TryParse(code.Substring(2), out int number) && number > maxNumber)
-                    maxNumber = number;
-            }
-
-            int maxId = await _context.Notifications.AnyAsync() ? await _context.Notifications.MaxAsync(n => n.Id) : 0;
-            if (maxId > maxNumber) maxNumber = maxId;
-
-            return $"TB{maxNumber + 1:D3}";
+            // Mã cũ có thể được hiển thị theo Id (TB + Id) nên số mới phải lớn hơn cả Id lớn nhất
+            int maxId = await _context.Notifications.MaxAsync(n => (int?)n.Id) ?? 0;
+            return $"TB{Math.Max(maxNumber, maxId) + 1:D3}";
         }
     }
 }

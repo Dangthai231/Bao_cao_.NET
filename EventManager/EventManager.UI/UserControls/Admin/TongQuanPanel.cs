@@ -1,8 +1,5 @@
 using EventManager.UI.Forms.Admin;
 using EventManager.UI.Services;
-using System;
-using System.Threading.Tasks;
-using System.Windows.Forms;
 
 namespace EventManager.UI.UserControls.Admin
 {
@@ -12,7 +9,7 @@ namespace EventManager.UI.UserControls.Admin
     public partial class TongQuanPanel : UserControl
     {
         private readonly ApiService _apiService = ApiService.Instance;
-        private int _loadVersion;
+        private readonly AdminDataLoader _loader = new();
 
         public TongQuanPanel()
         {
@@ -34,21 +31,16 @@ namespace EventManager.UI.UserControls.Admin
             Load += async (s, e) => await LoadDataAsync();
         }
 
-        private AdminDashboard Dashboard => FindForm() as AdminDashboard;
+        private AdminDashboard? Dashboard => FindForm() as AdminDashboard;
 
-        private async Task LoadDataAsync()
-        {
-            int version = ++_loadVersion;
-            try
+        private Task LoadDataAsync() => _loader.LoadAsync(this, lblTrangThai, "Đang tải...",
+            () => _apiService.GetAdminDashboardAsync(),
+            data =>
             {
-                lblTrangThai.Text = "Đang tải...";
-                var data = await _apiService.GetAdminDashboardAsync();
-                if (IsDisposed || version != _loadVersion) return;
-
                 Dashboard?.SetPermissions(data.Permissions);
-                btnXemSuKien.Enabled = btnKeHoachChoDuyet.Enabled = data.Permissions.Contains("Quản lý sự kiện");
-                btnThongBaoChoDuyet.Enabled = data.Permissions.Contains("Quản lý thông báo");
-                btnYeuCauDoiThongTin.Enabled = data.Permissions.Contains("Quản lý tài khoản");
+                btnXemSuKien.Enabled = btnKeHoachChoDuyet.Enabled = data.Permissions.Contains(AdminHelper.PermEvents);
+                btnThongBaoChoDuyet.Enabled = data.Permissions.Contains(AdminHelper.PermNotifications);
+                btnYeuCauDoiThongTin.Enabled = data.Permissions.Contains(AdminHelper.PermAccounts);
 
                 lblTongTaiKhoan.Text = "Tổng tài khoản\r\n" + data.TotalAccounts;
                 lblTongSuKien.Text = "Tổng sự kiện\r\n" + data.TotalEvents;
@@ -61,13 +53,6 @@ namespace EventManager.UI.UserControls.Admin
                 btnYeuCauDoiThongTin.Text = $"Yêu cầu đổi thông tin ({data.PendingProfiles})";
                 dgvSapDienRa.DataSource = data.UpcomingEvents;
                 lblTrangThai.Text = "Đã tải dữ liệu";
-            }
-            catch (Exception ex)
-            {
-                if (IsDisposed || version != _loadVersion) return;
-                lblTrangThai.Text = "Không tải được dữ liệu";
-                AdminHelper.ShowError(ex);
-            }
-        }
+            });
     }
 }

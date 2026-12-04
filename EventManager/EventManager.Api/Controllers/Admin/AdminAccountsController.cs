@@ -3,10 +3,8 @@ using EventManager.Api.DTOs;
 using EventManager.Api.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.EntityFrameworkCore;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace EventManager.Api.Controllers.Admin
 {
@@ -19,14 +17,17 @@ namespace EventManager.Api.Controllers.Admin
     [Authorize(Roles = "Admin")]
     public class AdminAccountsController : AdminControllerBase
     {
+        private const string ManageAdminDenied = "Chỉ Admin toàn quyền được quản lý tài khoản Admin.";
+
         public AdminAccountsController(AppDbContext context) : base(context)
         {
         }
 
         protected override string? RequiredPermission => AdminHelper.PermAccounts;
 
-        protected override bool AllowsPermission(Microsoft.AspNetCore.Mvc.Filters.ActionExecutingContext context,
-            IReadOnlyCollection<string> granted)
+        // Danh sách tài khoản còn được dùng ở màn Phân quyền (mọi vai trò)
+        // và màn Phân công cán bộ của Quản lý sự kiện (chỉ vai trò CanBo).
+        protected override bool AllowsPermission(ActionExecutingContext context, IReadOnlyCollection<string> granted)
             => base.AllowsPermission(context, granted)
                 || (context.ActionDescriptor.RouteValues.TryGetValue("action", out var action)
                     && action == nameof(GetAccounts)
@@ -65,8 +66,7 @@ namespace EventManager.Api.Controllers.Admin
         public async Task<IActionResult> GetAccount(int id)
         {
             var user = await _context.Users.FindAsync(id);
-            if (user == null) return Missing();
-            return Ok(ToDto(user));
+            return user == null ? Missing() : Ok(ToDto(user));
         }
 
         // POST: api/admin/accounts - Tạo tài khoản
@@ -75,19 +75,18 @@ namespace EventManager.Api.Controllers.Admin
         {
             if (string.IsNullOrWhiteSpace(request.Username) || string.IsNullOrWhiteSpace(request.FullName))
                 return Invalid("Vui lòng nhập tên đăng nhập và họ tên.");
-            await using var transaction = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
+            await using var transaction = await BeginSerializableAsync();
             if (request.Role == AdminHelper.RoleAdmin && !await IsFullAdminAsync())
-                return StatusCode(403, new { message = "Chỉ Admin toàn quyền được tạo tài khoản Admin." });
+                return Forbidden("Chỉ Admin toàn quyền được tạo tài khoản Admin.");
 
             if (!AdminHelper.IsValidRole(request.Role))
                 return Invalid("Vai trò không hợp lệ.");
             if (!AdminHelper.IsValidPassword(request.Password))
-                return Invalid($"Mật khẩu phải có ít nhất {AdminHelper.MinPasswordLength} ký tự.");
+                return Invalid(AdminHelper.PasswordError);
             if (!AdminHelper.IsValidEmail(request.Email))
                 return Invalid("Email không hợp lệ.");
-
             if (!AdminHelper.IsValidPhone(request.PhoneNumber))
-                return Invalid("Số điện thoại phải gồm 10-11 chữ số và bắt đầu bằng 0.");
+                return Invalid(AdminHelper.PhoneError);
 
             string username = request.Username.Trim();
             string? email = AdminHelper.Clean(request.Email);
@@ -99,13 +98,11 @@ namespace EventManager.Api.Controllers.Admin
                 return Invalid("Vui lòng nhập lớp.");
 
             if (await _context.Users.AnyAsync(u => u.Username == username))
-                return Conflict(new { message = "Tên đăng nhập đã tồn tại." });
-            if (email != null && await _context.Users.AnyAsync(u => u.Email == email))
-                return Conflict(new { message = "Email đã được dùng cho tài khoản khác." });
-            if (studentCode != null && await _context.Users.AnyAsync(u => u.StudentCode == studentCode))
-                return Conflict(new { message = "Mã sinh viên đã được dùng cho tài khoản khác." });
+                return Duplicate("Tên đăng nhập đã tồn tại.");
+            string? duplicate = await FindDuplicateAsync(0, email, studentCode);
+            if (duplicate != null) return Duplicate(duplicate);
 
-            var user = new User
+            _context.Users.Add(new User
             {
                 Username = username,
                 FullName = request.FullName.Trim(),
@@ -116,9 +113,7 @@ namespace EventManager.Api.Controllers.Admin
                 StudentCode = studentCode,
                 PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.Password),
                 IsActive = true
-            };
-
-            _context.Users.Add(user);
+            });
             await _context.SaveChangesAsync();
             await transaction.CommitAsync();
             return Success("Tạo tài khoản thành công!");
@@ -130,43 +125,33 @@ namespace EventManager.Api.Controllers.Admin
         {
             var user = await _context.Users.FindAsync(id);
             if (user == null) return Missing();
-            if (user.Role == AdminHelper.RoleAdmin && !await IsFullAdminAsync())
-                return StatusCode(403, new { message = "Chỉ Admin toàn quyền được quản lý tài khoản Admin." });
+            if (!await CanManageAsync(user)) return Forbidden(ManageAdminDenied);
 
             if (string.IsNullOrWhiteSpace(request.FullName))
                 return Invalid("Họ tên không được để trống.");
             if (!AdminHelper.IsValidEmail(request.Email))
                 return Invalid("Email không hợp lệ.");
             if (!AdminHelper.IsValidPhone(request.PhoneNumber))
-                return Invalid("Số điện thoại phải gồm 10-11 chữ số và bắt đầu bằng 0.");
+                return Invalid(AdminHelper.PhoneError);
 
             string? email = AdminHelper.Clean(request.Email);
             string? studentCode = AdminHelper.Clean(request.StudentCode);
             string? className = AdminHelper.Clean(request.ClassName);
+            // Sinh viên đã có mã SV / lớp thì không được xóa trống
             if (user.Role == AdminHelper.RoleSinhVien && !string.IsNullOrWhiteSpace(user.StudentCode) && studentCode == null)
                 return Invalid("Vui lòng nhập mã sinh viên.");
             if (user.Role == AdminHelper.RoleSinhVien && !string.IsNullOrWhiteSpace(user.ClassName) && className == null)
                 return Invalid("Vui lòng nhập lớp.");
 
-            if (email != null && await _context.Users.AnyAsync(u => u.Id != id && u.Email == email))
-                return Conflict(new { message = "Email đã được dùng cho tài khoản khác." });
-            if (studentCode != null && await _context.Users.AnyAsync(u => u.Id != id && u.StudentCode == studentCode))
-                return Conflict(new { message = "Mã sinh viên đã được dùng cho tài khoản khác." });
+            string? duplicate = await FindDuplicateAsync(id, email, studentCode);
+            if (duplicate != null) return Duplicate(duplicate);
 
             user.FullName = request.FullName.Trim();
             user.Email = email;
             user.PhoneNumber = AdminHelper.Clean(request.PhoneNumber);
             user.ClassName = className;
             user.StudentCode = studentCode;
-
-            // Đồng bộ thông tin sang các phiếu đăng ký sự kiện (giống khi duyệt yêu cầu đổi thông tin)
-            var registrations = await _context.Participants.Where(p => p.UserId == user.Id).ToListAsync();
-            foreach (var registration in registrations)
-            {
-                registration.FullName = user.FullName ?? registration.FullName;
-                registration.Email = user.Email;
-                registration.PhoneNumber = user.PhoneNumber;
-            }
+            await SyncRegistrationsAsync(user);
 
             await _context.SaveChangesAsync();
             return Success("Cập nhật tài khoản thành công!");
@@ -176,12 +161,10 @@ namespace EventManager.Api.Controllers.Admin
         [HttpPut("{id:int}/state")]
         public async Task<IActionResult> ChangeState(int id, [FromBody] AdminLockRequest request)
         {
-            await using var transaction = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
+            await using var transaction = await BeginSerializableAsync();
             var user = await _context.Users.FindAsync(id);
             if (user == null) return Missing();
-            if (user.Role == AdminHelper.RoleAdmin && !await IsFullAdminAsync())
-                return StatusCode(403, new { message = "Chỉ Admin toàn quyền được quản lý tài khoản Admin." });
-
+            if (!await CanManageAsync(user)) return Forbidden(ManageAdminDenied);
 
             if (!request.IsActive)
             {
@@ -204,15 +187,12 @@ namespace EventManager.Api.Controllers.Admin
         [HttpPut("{id:int}/password")]
         public async Task<IActionResult> ResetPassword(int id, [FromBody] AdminPasswordRequest request)
         {
-            await using var transaction = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
+            await using var transaction = await BeginSerializableAsync();
             var user = await _context.Users.FindAsync(id);
             if (user == null) return Missing();
-            if (user.Role == AdminHelper.RoleAdmin && !await IsFullAdminAsync())
-                return StatusCode(403, new { message = "Chỉ Admin toàn quyền được quản lý tài khoản Admin." });
-
-
+            if (!await CanManageAsync(user)) return Forbidden(ManageAdminDenied);
             if (!AdminHelper.IsValidPassword(request.Password))
-                return Invalid($"Mật khẩu phải có ít nhất {AdminHelper.MinPasswordLength} ký tự.");
+                return Invalid(AdminHelper.PasswordError);
 
             user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.Password);
             await _context.SaveChangesAsync();
@@ -228,11 +208,11 @@ namespace EventManager.Api.Controllers.Admin
             var userIds = requests.Select(r => r.UserId).Distinct().ToList();
             var users = await _context.Users.AsNoTracking().Where(u => userIds.Contains(u.Id)).ToDictionaryAsync(u => u.Id);
 
-            var result = new List<AdminChangeRequestDto>();
-            foreach (var r in requests)
+            var result = requests.Select(r =>
             {
-                users.TryGetValue(r.UserId, out var user);
-                result.Add(new AdminChangeRequestDto
+                var user = users.GetValueOrDefault(r.UserId);
+                // Trường không đề xuất thay đổi => giữ giá trị hiện tại
+                return new AdminChangeRequestDto
                 {
                     Id = r.Id,
                     UserId = r.UserId,
@@ -248,8 +228,8 @@ namespace EventManager.Api.Controllers.Admin
                     NewEmail = r.Email ?? user?.Email,
                     NewPhoneNumber = r.PhoneNumber ?? user?.PhoneNumber,
                     NewClassName = r.ClassName ?? user?.ClassName
-                });
-            }
+                };
+            }).ToList();
             return Ok(result);
         }
 
@@ -257,11 +237,11 @@ namespace EventManager.Api.Controllers.Admin
         [HttpPut("requests/{id:int}")]
         public async Task<IActionResult> ReviewChangeRequest(int id, [FromBody] AdminReviewRequest request)
         {
-            await using var transaction = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
+            await using var transaction = await BeginSerializableAsync();
             var changeRequest = await _context.ProfileChangeRequests.FindAsync(id);
             if (changeRequest == null) return Missing();
             if (changeRequest.Status != AdminHelper.StatusPending) return WrongState(changeRequest.Status);
-            if (!request.Approved && string.IsNullOrWhiteSpace(request.Reason))
+            if (AdminHelper.MissingRejectReason(request))
                 return Invalid("Vui lòng nhập lý do từ chối.");
 
             var user = await _context.Users.FindAsync(changeRequest.UserId);
@@ -279,15 +259,7 @@ namespace EventManager.Api.Controllers.Admin
                 user.Email = changeRequest.Email ?? user.Email;
                 user.PhoneNumber = changeRequest.PhoneNumber ?? user.PhoneNumber;
                 user.ClassName = changeRequest.ClassName ?? user.ClassName;
-
-                // Đồng bộ thông tin trên các phiếu đăng ký sự kiện của tài khoản này
-                var registrations = await _context.Participants.Where(p => p.UserId == user.Id).ToListAsync();
-                foreach (var registration in registrations)
-                {
-                    registration.FullName = user.FullName ?? registration.FullName;
-                    registration.Email = user.Email;
-                    registration.PhoneNumber = user.PhoneNumber;
-                }
+                await SyncRegistrationsAsync(user);
             }
 
             changeRequest.Status = AdminHelper.ReviewStatus(request.Approved);
@@ -297,20 +269,39 @@ namespace EventManager.Api.Controllers.Admin
             return Success(request.Approved ? "Đã duyệt yêu cầu." : "Đã từ chối yêu cầu.");
         }
 
-        private static AdminAccountDto ToDto(User u)
+        /// <summary>Kiểm tra email / mã SV đã thuộc tài khoản khác (excludeId = tài khoản đang sửa)</summary>
+        private async Task<string?> FindDuplicateAsync(int excludeId, string? email, string? studentCode)
         {
-            return new AdminAccountDto
-            {
-                Id = u.Id,
-                Username = u.Username,
-                FullName = u.FullName,
-                Role = u.Role,
-                Email = u.Email,
-                PhoneNumber = u.PhoneNumber,
-                ClassName = u.ClassName,
-                StudentCode = u.StudentCode,
-                IsActive = u.IsActive
-            };
+            if (email != null && await _context.Users.AnyAsync(u => u.Id != excludeId && u.Email == email))
+                return "Email đã được dùng cho tài khoản khác.";
+            if (studentCode != null && await _context.Users.AnyAsync(u => u.Id != excludeId && u.StudentCode == studentCode))
+                return "Mã sinh viên đã được dùng cho tài khoản khác.";
+            return null;
         }
+
+        /// <summary>Đồng bộ họ tên, email, SĐT mới sang các phiếu đăng ký sự kiện của tài khoản</summary>
+        private async Task SyncRegistrationsAsync(User user)
+        {
+            var registrations = await _context.Participants.Where(p => p.UserId == user.Id).ToListAsync();
+            foreach (var registration in registrations)
+            {
+                registration.FullName = user.FullName ?? registration.FullName;
+                registration.Email = user.Email;
+                registration.PhoneNumber = user.PhoneNumber;
+            }
+        }
+
+        private static AdminAccountDto ToDto(User u) => new AdminAccountDto
+        {
+            Id = u.Id,
+            Username = u.Username,
+            FullName = u.FullName,
+            Role = u.Role,
+            Email = u.Email,
+            PhoneNumber = u.PhoneNumber,
+            ClassName = u.ClassName,
+            StudentCode = u.StudentCode,
+            IsActive = u.IsActive
+        };
     }
 }

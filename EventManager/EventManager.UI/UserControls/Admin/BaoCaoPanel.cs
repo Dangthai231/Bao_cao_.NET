@@ -1,10 +1,6 @@
-﻿using EventManager.UI.Services;
-using System;
-using System.Linq;
-using System.Drawing;
+﻿using EventManager.UI.Models;
+using EventManager.UI.Services;
 using System.Windows.Forms.DataVisualization.Charting;
-using System.Threading.Tasks;
-using System.Windows.Forms;
 
 namespace EventManager.UI.UserControls.Admin
 {
@@ -14,7 +10,7 @@ namespace EventManager.UI.UserControls.Admin
     public partial class BaoCaoPanel : UserControl
     {
         private readonly ApiService _apiService = ApiService.Instance;
-        private int _loadVersion;
+        private readonly AdminDataLoader _loader = new();
 
         public BaoCaoPanel()
         {
@@ -50,7 +46,7 @@ namespace EventManager.UI.UserControls.Admin
         {
             if (e.RowIndex < 0 || e.ColumnIndex < 0 || e.Graphics == null ||
                 dgvTopSuKien.Columns[e.ColumnIndex].DataPropertyName != "Count" ||
-                dgvTopSuKien.Rows[e.RowIndex].DataBoundItem is not EventManager.UI.Models.AdminTopEventDto item ||
+                dgvTopSuKien.Rows[e.RowIndex].DataBoundItem is not AdminTopEventDto item ||
                 item.MaxParticipants <= 0) return;
 
             e.Paint(e.ClipBounds, DataGridViewPaintParts.All & ~DataGridViewPaintParts.ContentForeground);
@@ -67,14 +63,10 @@ namespace EventManager.UI.UserControls.Admin
             e.Handled = true;
         }
 
-        private async Task LoadDataAsync()
-        {
-            int version = ++_loadVersion;
-            try
+        private Task LoadDataAsync() => _loader.LoadAsync(this, lblTrangThai, null,
+            () => _apiService.GetAdminReportAsync(),
+            report =>
             {
-                var report = await _apiService.GetAdminReportAsync();
-                if (IsDisposed || version != _loadVersion) return;
-
                 lblLuotDangKy.Text = "Lượt đăng ký\r\n" + report.Registered;
                 lblThamGia.Text = "Đã tham gia\r\n" + report.Attended;
                 lblVangMat.Text = "Vắng mặt\r\n" + report.Absent;
@@ -88,13 +80,6 @@ namespace EventManager.UI.UserControls.Admin
 
                 lblTrangThai.Text = "Tài khoản theo vai trò: " +
                     string.Join(" | ", report.Roles.Select(r => $"{r.Role}: {r.Count}"));
-            }
-            catch (Exception ex)
-            {
-                if (IsDisposed || version != _loadVersion) return;
-                lblTrangThai.Text = "Không tải được dữ liệu";
-                AdminHelper.ShowError(ex);
-            }
-        }
+            });
     }
 }

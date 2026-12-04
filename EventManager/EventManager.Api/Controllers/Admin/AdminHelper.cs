@@ -1,10 +1,10 @@
-using EventManager.Api.Models;
-using Microsoft.EntityFrameworkCore;
 using EventManager.Api.Data;
+using EventManager.Api.DTOs;
+using EventManager.Api.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
-using System.Collections.Generic;
-using System.Linq;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using System.Security.Claims;
 
 namespace EventManager.Api.Controllers.Admin
@@ -30,6 +30,15 @@ namespace EventManager.Api.Controllers.Admin
         public const string NotifDraft = "Nháp";
         public const string NotifSentByCanBo = "Đã gửi"; // Cán bộ gửi lên, Admin cần duyệt
 
+        // Trạng thái sự kiện (CSDL lưu tiếng Anh)
+        public const string EventOngoing = "Ongoing";
+        public const string EventCompleted = "Completed";
+        public const string EventCancelled = "Cancelled";
+        public static readonly string[] EventStatuses = { EventOngoing, EventCompleted, EventCancelled };
+
+        // Trạng thái phiếu đăng ký bị hủy (không tính vào số lượt đăng ký)
+        public const string RegistrationCancelled = "Đã hủy";
+
         // Tên quyền (dùng cho Phân quyền)
         public const string PermAccounts = "Quản lý tài khoản";
         public const string PermPermissions = "Phân quyền";
@@ -38,6 +47,8 @@ namespace EventManager.Api.Controllers.Admin
         public const string PermReports = "Báo cáo";
 
         public const int MinPasswordLength = 6;
+        public static readonly string PasswordError = $"Mật khẩu phải có ít nhất {MinPasswordLength} ký tự.";
+        public const string PhoneError = "Số điện thoại phải gồm 10-11 chữ số và bắt đầu bằng 0.";
 
         /// <summary>
         /// Danh mục quyền riêng có thể cấp. Quyền riêng chỉ áp dụng cho tài khoản Admin
@@ -55,9 +66,7 @@ namespace EventManager.Api.Controllers.Admin
         };
 
         public static bool IsValidRole(string? role)
-        {
-            return role == RoleAdmin || role == RoleCanBo || role == RoleSinhVien;
-        }
+            => role == RoleAdmin || role == RoleCanBo || role == RoleSinhVien;
 
         public static bool IsValidPassword(string? password)
         {
@@ -81,14 +90,14 @@ namespace EventManager.Api.Controllers.Admin
 
         /// <summary>Cắt khoảng trắng; chuỗi rỗng => null (để không lưu "" vào CSDL)</summary>
         public static string? Clean(string? value)
-        {
-            return string.IsNullOrWhiteSpace(value) ? null : value.Trim();
-        }
+            => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
         public static string ReviewStatus(bool approved)
-        {
-            return approved ? StatusApproved : StatusRejected;
-        }
+            => approved ? StatusApproved : StatusRejected;
+
+        /// <summary>Từ chối thì bắt buộc phải có lý do</summary>
+        public static bool MissingRejectReason(AdminReviewRequest request)
+            => !request.Approved && string.IsNullOrWhiteSpace(request.Reason);
     }
 
     /// <summary>
@@ -96,7 +105,7 @@ namespace EventManager.Api.Controllers.Admin
     /// Trước mỗi request: kiểm tra tài khoản còn là Admin đang hoạt động trong CSDL
     /// và có quyền dùng chức năng của controller (nếu đã được phân quyền riêng).
     /// </summary>
-    public abstract class AdminControllerBase : ControllerBase, IActionFilter
+    public abstract class AdminControllerBase : ControllerBase, IAsyncActionFilter
     {
         protected readonly AppDbContext _context;
 
@@ -111,18 +120,7 @@ namespace EventManager.Api.Controllers.Admin
         protected virtual bool AllowsPermission(ActionExecutingContext context, IReadOnlyCollection<string> granted)
             => RequiredPermission != null && granted.Contains(RequiredPermission);
 
-        protected async Task<bool> IsFullAdminAsync()
-        {
-            int id = CurrentUserId;
-            return await _context.Users.AnyAsync(u => u.Id == id && u.IsActive && u.Role == AdminHelper.RoleAdmin)
-                && (!await _context.AdminPermissions.AnyAsync(p => p.UserId == id)
-                    || !await OtherActiveAdmins(id).AnyAsync());
-        }
-
         /// <summary>Id tài khoản đang đăng nhập (lấy từ JWT)</summary>
-        private IQueryable<User> OtherActiveAdmins(int id)
-            => _context.Users.Where(u => u.Id != id && u.IsActive && u.Role == AdminHelper.RoleAdmin);
-
         protected int CurrentUserId
         {
             get
@@ -132,52 +130,70 @@ namespace EventManager.Api.Controllers.Admin
             }
         }
 
-        [NonAction]
-        public void OnActionExecuting(ActionExecutingContext context)
+        /// <summary>Quyền Admin của một tài khoản, đọc từ CSDL</summary>
+        protected sealed record AdminAccess(bool IsActiveAdmin, List<string> Granted, bool IsOnlyActiveAdmin)
         {
-            int userId = CurrentUserId;
+            /// <summary>
+            /// Admin toàn quyền = Admin chưa bị phân quyền riêng,
+            /// hoặc là Admin hoạt động duy nhất (tránh tự khóa hệ thống).
+            /// </summary>
+            public bool IsFullAdmin => IsActiveAdmin && (Granted.Count == 0 || IsOnlyActiveAdmin);
+        }
 
-            bool isActiveAdmin = _context.Users.Any(u => u.Id == userId && u.IsActive && u.Role == AdminHelper.RoleAdmin);
-            if (!isActiveAdmin)
+        protected async Task<AdminAccess> LoadAccessAsync(int userId)
+        {
+            bool isActiveAdmin = await _context.Users.AnyAsync(u => u.Id == userId && u.IsActive && u.Role == AdminHelper.RoleAdmin);
+            if (!isActiveAdmin) return new AdminAccess(false, new List<string>(), false);
+
+            var granted = await _context.AdminPermissions.Where(p => p.UserId == userId).Select(p => p.Permission).ToListAsync();
+            // Chỉ cần biết "Admin duy nhất" khi tài khoản đã bị phân quyền riêng
+            bool isOnly = granted.Count > 0 && !await _context.Users.AnyAsync(
+                u => u.Id != userId && u.IsActive && u.Role == AdminHelper.RoleAdmin);
+            return new AdminAccess(true, granted, isOnly);
+        }
+
+        protected async Task<bool> IsFullAdminAsync() => (await LoadAccessAsync(CurrentUserId)).IsFullAdmin;
+
+        /// <summary>Tài khoản Admin chỉ được quản lý bởi Admin toàn quyền</summary>
+        protected async Task<bool> CanManageAsync(User user)
+            => user.Role != AdminHelper.RoleAdmin || await IsFullAdminAsync();
+
+        /// <summary>Transaction Serializable để tránh 2 Admin thao tác đồng thời trên cùng dữ liệu</summary>
+        protected Task<IDbContextTransaction> BeginSerializableAsync()
+            => _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
+
+        /// <summary>Chạy trước mọi action của controller Admin</summary>
+        [NonAction]
+        public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
+        {
+            var access = await LoadAccessAsync(CurrentUserId);
+            if (!access.IsActiveAdmin)
             {
-                context.Result = new ObjectResult(new { message = "Tài khoản không có quyền Admin hoặc đã bị khóa." }) { StatusCode = 403 };
+                context.Result = Forbidden("Tài khoản không có quyền Admin hoặc đã bị khóa.");
                 return;
             }
 
-            if (RequiredPermission == null) return;
-
-            // Chưa phân quyền riêng => được dùng toàn bộ chức năng Admin.
-            // Đã phân quyền riêng => chỉ dùng được chức năng đã được tích.
-            var granted = _context.AdminPermissions.Where(p => p.UserId == userId).Select(p => p.Permission).ToList();
-            if (granted.Count > 0 && !AllowsPermission(context, granted) && OtherActiveAdmins(userId).Any())
+            // Admin toàn quyền dùng được mọi chức năng; Admin bị phân quyền riêng chỉ dùng chức năng đã được tích.
+            if (RequiredPermission != null && !access.IsFullAdmin && !AllowsPermission(context, access.Granted))
             {
-                context.Result = new ObjectResult(new { message = $"Bạn chưa được cấp quyền \"{RequiredPermission}\"." }) { StatusCode = 403 };
+                context.Result = Forbidden($"Bạn chưa được cấp quyền \"{RequiredPermission}\".");
+                return;
             }
+
+            await next();
         }
 
-        [NonAction]
-        public void OnActionExecuted(ActionExecutedContext context)
-        {
-        }
+        protected IActionResult Success(string message = "Lưu thành công!") => Ok(new { message });
 
-        protected IActionResult Success(string message = "Lưu thành công!")
-        {
-            return Ok(new { message });
-        }
+        protected IActionResult Invalid(string message) => BadRequest(new { message });
 
-        protected IActionResult Invalid(string message)
-        {
-            return BadRequest(new { message });
-        }
+        protected IActionResult Duplicate(string message) => Conflict(new { message });
 
-        protected IActionResult Missing()
-        {
-            return NotFound(new { message = "Không tìm thấy dữ liệu." });
-        }
+        protected ObjectResult Forbidden(string message) => StatusCode(403, new { message });
+
+        protected IActionResult Missing() => NotFound(new { message = "Không tìm thấy dữ liệu." });
 
         protected IActionResult WrongState(string? current)
-        {
-            return Conflict(new { message = $"Trạng thái hiện tại ({current}) không cho phép thao tác này." });
-        }
+            => Conflict(new { message = $"Trạng thái hiện tại ({current}) không cho phép thao tác này." });
     }
 }

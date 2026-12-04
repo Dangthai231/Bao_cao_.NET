@@ -1,7 +1,4 @@
 using EventManager.UI.Models;
-using System;
-using System.Collections.Generic;
-using System.Windows.Forms;
 
 namespace EventManager.UI.Forms.Admin
 {
@@ -30,7 +27,7 @@ namespace EventManager.UI.Forms.Admin
                 cboCanBo.SelectedValue = ev.ManagerId.Value;
         }
 
-        private void btnLuu_Click(object sender, EventArgs e)
+        private void btnLuu_Click(object? sender, EventArgs e)
         {
             if (cboCanBo.SelectedValue is int id)
             {

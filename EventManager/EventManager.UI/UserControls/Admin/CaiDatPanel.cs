@@ -1,7 +1,5 @@
-﻿using EventManager.UI.Services;
-using System;
-using EventManager.UI.Models;
-using System.Windows.Forms;
+﻿using EventManager.UI.Models;
+using EventManager.UI.Services;
 
 namespace EventManager.UI.UserControls.Admin
 {
@@ -10,7 +8,6 @@ namespace EventManager.UI.UserControls.Admin
     /// </summary>
     public partial class CaiDatPanel : UserControl
     {
-        private const int MinPasswordLength = 6;
         private readonly ApiService _apiService = ApiService.Instance;
 
         public CaiDatPanel()
@@ -31,17 +28,15 @@ namespace EventManager.UI.UserControls.Admin
         {
             if (string.IsNullOrWhiteSpace(txtMatKhauCu.Text))
             {
-                MessageBox.Show("Vui lòng nhập mật khẩu hiện tại.", "Thiếu thông tin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                AdminHelper.ShowWarning(null, "Vui lòng nhập mật khẩu hiện tại.");
                 return;
             }
-            if (txtMatKhauMoi.Text.Length < MinPasswordLength)
+            string? error = txtMatKhauMoi.Text.Length < AdminHelper.MinPasswordLength ? $"Mật khẩu mới phải có ít nhất {AdminHelper.MinPasswordLength} ký tự."
+                : txtMatKhauMoi.Text != txtNhapLai.Text ? "Mật khẩu nhập lại không khớp."
+                : null;
+            if (error != null)
             {
-                MessageBox.Show($"Mật khẩu mới phải có ít nhất {MinPasswordLength} ký tự.", "Thông tin không hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-            if (txtMatKhauMoi.Text != txtNhapLai.Text)
-            {
-                MessageBox.Show("Mật khẩu nhập lại không khớp.", "Thông tin không hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                AdminHelper.ShowWarning(null, error, "Thông tin không hợp lệ");
                 return;
             }
 

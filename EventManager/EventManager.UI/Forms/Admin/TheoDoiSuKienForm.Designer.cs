@@ -9,6 +9,13 @@ namespace EventManager.UI.Forms.Admin
         private void InitializeComponent()
         {
             dgvCongViec = new DataGridView();
+            colCongViec = new DataGridViewTextBoxColumn();
+            colTrangThai = new DataGridViewTextBoxColumn();
+            colPhuTrach = new DataGridViewTextBoxColumn();
+            colTienDo = new DataGridViewTextBoxColumn();
+            colHanChot = new DataGridViewTextBoxColumn();
+            DataGridViewCellStyle colCongViecStyle = new DataGridViewCellStyle();
+            DataGridViewCellStyle colTienDoStyle = new DataGridViewCellStyle();
             btnDong = new Button();
             lblTenSuKien = new Label();
             lblTienDo = new Label();
@@ -26,6 +33,25 @@ namespace EventManager.UI.Forms.Admin
             dgvCongViec.RowHeadersVisible=false;
             dgvCongViec.AutoSizeColumnsMode=DataGridViewAutoSizeColumnsMode.Fill;
             dgvCongViec.AutoSizeRowsMode=DataGridViewAutoSizeRowsMode.AllCells;
+            dgvCongViec.Columns.AddRange(new DataGridViewColumn[] { colCongViec, colTrangThai, colPhuTrach, colTienDo, colHanChot });
+            // Cột "Công việc": rộng hơn, tự xuống dòng khi tên dài
+            colCongViec.Name = "colCongViec";
+            colCongViec.HeaderText = "Công việc";
+            colCongViec.FillWeight = 190F;
+            colCongViecStyle.WrapMode = DataGridViewTriState.True;
+            colCongViec.DefaultCellStyle = colCongViecStyle;
+            colTrangThai.Name = "colTrangThai";
+            colTrangThai.HeaderText = "Trạng thái";
+            colPhuTrach.Name = "colPhuTrach";
+            colPhuTrach.HeaderText = "Phụ trách";
+            // Cột "Tiến độ": hẹp, căn giữa
+            colTienDo.Name = "colTienDo";
+            colTienDo.HeaderText = "Tiến độ";
+            colTienDo.FillWeight = 65F;
+            colTienDoStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            colTienDo.DefaultCellStyle = colTienDoStyle;
+            colHanChot.Name = "colHanChot";
+            colHanChot.HeaderText = "Hạn chót";
             DataGridViewCellStyle cellStyle1 = new DataGridViewCellStyle();
             cellStyle1.BackColor = Color.White;
             cellStyle1.ForeColor = Color.FromArgb(28, 46, 70);
@@ -116,6 +142,11 @@ namespace EventManager.UI.Forms.Admin
         }
 
         private DataGridView dgvCongViec;
+        private DataGridViewTextBoxColumn colCongViec;
+        private DataGridViewTextBoxColumn colTrangThai;
+        private DataGridViewTextBoxColumn colPhuTrach;
+        private DataGridViewTextBoxColumn colTienDo;
+        private DataGridViewTextBoxColumn colHanChot;
         private Button btnDong;
         private Label lblTenSuKien;
         private Label lblTienDo;

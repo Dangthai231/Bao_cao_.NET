@@ -1,7 +1,5 @@
 using EventManager.UI.Models;
 using EventManager.UI.UserControls.Admin;
-using System;
-using System.Windows.Forms;
 
 namespace EventManager.UI.Forms.Admin
 {
@@ -13,7 +11,7 @@ namespace EventManager.UI.Forms.Admin
         private readonly bool _requiresLocation = true;
 
         /// <summary>Dữ liệu người dùng nhập, đọc sau khi form trả về OK</summary>
-        public AdminEventRequest Result { get; private set; }
+        public AdminEventRequest Result { get; private set; } = new();
 
         // Tạo sự kiện mới
         public SuKienForm()
@@ -46,29 +44,26 @@ namespace EventManager.UI.Forms.Admin
             cboTrangThai.SelectedItem = AdminHelper.EventStatusText(ev.Status);
         }
 
-        private void btnLuu_Click(object sender, EventArgs e)
+        private void btnLuu_Click(object? sender, EventArgs e)
         {
             if (string.IsNullOrWhiteSpace(txtTenSuKien.Text))
             {
-                MessageBox.Show(this, "Vui lòng nhập tên sự kiện.", "Thiếu thông tin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                txtTenSuKien.Focus();
+                Warn(txtTenSuKien, "Vui lòng nhập tên sự kiện.");
                 return;
             }
             if (_requiresLocation && string.IsNullOrWhiteSpace(txtDiaDiem.Text))
             {
-                MessageBox.Show(this, "Vui lòng nhập địa điểm tổ chức sự kiện.", "Thiếu thông tin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                txtDiaDiem.Focus();
+                Warn(txtDiaDiem, "Vui lòng nhập địa điểm tổ chức sự kiện.");
                 return;
             }
             if (cboTrangThai.SelectedIndex < 0)
             {
-                MessageBox.Show(this, "Vui lòng chọn trạng thái sự kiện.", "Thiếu thông tin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                cboTrangThai.Focus();
+                Warn(cboTrangThai, "Vui lòng chọn trạng thái sự kiện.");
                 return;
             }
             if (chkCoKetThuc.Checked && dtpKetThuc.Value < dtpBatDau.Value)
             {
-                MessageBox.Show("Thời gian kết thúc phải bằng hoặc sau thời gian bắt đầu.", "Thông tin không hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                AdminHelper.ShowWarning(null, "Thời gian kết thúc phải bằng hoặc sau thời gian bắt đầu.", "Thông tin không hợp lệ");
                 return;
             }
 
@@ -83,6 +78,12 @@ namespace EventManager.UI.Forms.Admin
                 Status = AdminHelper.EventStatusCode(cboTrangThai.Text)
             };
             DialogResult = DialogResult.OK;
+        }
+
+        private void Warn(Control field, string message)
+        {
+            AdminHelper.ShowWarning(this, message);
+            field.Focus();
         }
     }
 }
