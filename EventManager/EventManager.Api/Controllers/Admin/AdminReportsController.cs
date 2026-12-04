@@ -1,12 +1,10 @@
 using EventManager.Api.Controllers.SinhVien;
 using EventManager.Api.Data;
 using EventManager.Api.DTOs;
+using EventManager.Api.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace EventManager.Api.Controllers.Admin
 {
@@ -28,10 +26,15 @@ namespace EventManager.Api.Controllers.Admin
         [HttpGet]
         public async Task<IActionResult> GetReport()
         {
+            // Chỉ lấy các cột cần dùng (đủ để SinhVienHelper.GetAttendanceStatus tính trạng thái điểm danh)
             var participants = await _context.Participants.AsNoTracking()
-                .Where(p => p.ConfirmationStatus != "Đã hủy")
+                .Where(p => p.ConfirmationStatus != AdminHelper.RegistrationCancelled)
+                .Select(p => new Participant { EventId = p.EventId, Attended = p.Attended, AttendanceStatus = p.AttendanceStatus })
                 .ToListAsync();
-            var events = await _context.Events.AsNoTracking().ToListAsync();
+            var events = await _context.Events.AsNoTracking()
+                .Select(e => new { e.Id, e.Title, e.MaxParticipants, e.StartDate })
+                .ToListAsync();
+            var registrationsByEvent = participants.GroupBy(p => p.EventId).ToDictionary(g => g.Key, g => g.Count());
             var ratings = await _context.EventFeedbacks.AsNoTracking().Select(f => f.Rating).ToListAsync();
 
             var report = new AdminReportDto
@@ -61,7 +64,7 @@ namespace EventManager.Api.Controllers.Admin
                 {
                     Title = e.Title,
                     MaxParticipants = e.MaxParticipants,
-                    Count = participants.Count(p => p.EventId == e.Id)
+                    Count = registrationsByEvent.GetValueOrDefault(e.Id)
                 })
                 .OrderByDescending(x => x.Count)
                 .Take(5)

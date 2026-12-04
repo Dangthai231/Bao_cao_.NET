@@ -1,25 +1,17 @@
 using EventManager.UI.Forms.Admin;
 using EventManager.UI.Models;
 using EventManager.UI.Services;
-using System;
-using System.Collections.Generic;
 using System.ComponentModel;
-using System.Linq;
-using System.Threading.Tasks;
-using System.Windows.Forms;
 
 namespace EventManager.UI.UserControls.Admin
 {
     /// <summary>
-    /// Quản lý thông báo: tạo, cập nhật, duyệt / từ chối, đăng, gỡ, tra cứu.
+    /// Quản lý thông báo: tạo (đăng ngay), cập nhật, duyệt (= đăng) / từ chối, gỡ, tra cứu.
     /// Mỗi tab lọc theo một trạng thái.
     /// </summary>
     public partial class QuanLyThongBaoPanel : UserControl
     {
-        // Thứ tự trùng với thứ tự tab trong Designer
-
         private readonly ApiService _apiService = ApiService.Instance;
-        private const int PageSize = 10;
         private int _page;
         private bool _isLoading;
         private readonly System.Windows.Forms.Timer _refreshTimer = new() { Interval = 15_000 };
@@ -42,47 +34,16 @@ namespace EventManager.UI.UserControls.Admin
             _refreshTimer.Enabled = Visible;
             if (AdminHelper.IsDesignMode) return;
 
-            pnlThaoTac.SizeChanged += (_, _) => CapNhatBoCucBoLoc();
-            cboDoiTuongLoc.LocationChanged += (_, _) => CanNutVoiODoiTuong();
-            cboDoiTuongLoc.SizeChanged += (_, _) => CanNutVoiODoiTuong();
-            pnlDoiTuong.LocationChanged += (_, _) => CanNutVoiODoiTuong();
-            pnlNutLoc.LocationChanged += (_, _) => CanNutVoiODoiTuong();
-            btnTimKiem.SizeChanged += (_, _) => CanNutVoiODoiTuong();
-            CapNhatBoCucBoLoc();
-            CanNutVoiODoiTuong();
+            AdminHelper.ArrangeFilterButtons(pnlThaoTac, pnlNutLoc, btnTimKiem, btnXoaLoc, cboDoiTuongLoc,
+                oneRowMinWidth: 790, oneRowHeight: 82, twoRowHeight: 132);
 
-            var goiYBoLoc = new ToolTip();
-            goiYBoLoc.SetToolTip(btnTimKiem, "Tìm thông báo theo bộ lọc");
-            goiYBoLoc.SetToolTip(btnXoaLoc, "Xóa bộ lọc");
-            Disposed += (_, _) => goiYBoLoc.Dispose();
-            txtTimKiem.KeyDown += (_, e) =>
-            {
-                if (e.KeyCode != Keys.Enter) return;
-                e.SuppressKeyPress = true;
-                btnTimKiem.PerformClick();
-            };
+            AdminHelper.SetupFilter(this, txtTimKiem, btnTimKiem, btnXoaLoc, "Tìm thông báo theo bộ lọc");
 
+            // Lưới thông báo chỉ có 1 bộ cột nên tạo cột một lần
             AdminGridHelper.Setup(dgvThongBao);
             AdminGridHelper.ShowStatusWhenEmpty(dgvThongBao, lblTrangThai);
-            dgvThongBao.Columns.Add(new DataGridViewTextBoxColumn
-            {
-                Name = "colStt",
-                HeaderText = "STT",
-                AutoSizeMode = DataGridViewAutoSizeColumnMode.None,
-                Width = LogicalToDeviceUnits(58),
-                SortMode = DataGridViewColumnSortMode.NotSortable,
-                HeaderCell = { Style = { Alignment = DataGridViewContentAlignment.MiddleCenter } },
-                DefaultCellStyle = { Alignment = DataGridViewContentAlignment.MiddleCenter }
-            });
-            dgvThongBao.CellFormatting += (_, e) =>
-            {
-                if (e.RowIndex < 0 || e.ColumnIndex < 0 ||
-                    dgvThongBao.Columns[e.ColumnIndex].Name != "colStt")
-                    return;
-
-                e.Value = (_page * PageSize + e.RowIndex + 1).ToString();
-                e.FormattingApplied = true;
-            };
+            dgvThongBao.Columns.Add(AdminGridHelper.CreateRowNumberColumn(this));
+            AdminGridHelper.ShowRowNumbers(dgvThongBao, () => _page);
             AdminGridHelper.AddColumn(dgvThongBao, "NotificationCode", "Mã");
             AdminGridHelper.AddColumn(dgvThongBao, "Title", "Thông báo");
             AdminGridHelper.AddColumn(dgvThongBao, "CreatorName", "Người tạo");
@@ -90,17 +51,8 @@ namespace EventManager.UI.UserControls.Admin
             AdminGridHelper.AddColumn(dgvThongBao, "Status", "Trạng thái");
             AdminGridHelper.AddActionColumns(dgvThongBao, item => GetActions((AdminNotificationDto)item),
                 "Chi tiết", "Sửa", "Duyệt", "Từ chối", "Gỡ");
-            foreach (var column in dgvThongBao.Columns.OfType<DataGridViewButtonColumn>())
-            {
-                column.HeaderText = column.Text == "Chi tiết" ? "Xem" : column.Text;
-                column.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter;
-                column.AutoSizeMode = DataGridViewAutoSizeColumnMode.ColumnHeader;
-                column.MinimumWidth = LogicalToDeviceUnits(44);
-                column.CellTemplate!.ToolTipText = column.Text;
-            }
-            dgvThongBao.CellPainting += VeNutThongBao;
-            dgvThongBao.CellMouseEnter += AdminGridHelper.InvalidateActionButton;
-            dgvThongBao.CellMouseLeave += AdminGridHelper.InvalidateActionButton;
+            AdminGridHelper.StyleActionColumns(dgvThongBao, 44);
+            AdminGridHelper.UseActionIcons(dgvThongBao);
             dgvThongBao.CellContentClick += dgvThongBao_CellContentClick;
 
             cboDoiTuongLoc.Items.Add("Mọi đối tượng");
@@ -116,79 +68,45 @@ namespace EventManager.UI.UserControls.Admin
                 _throughDate = null;
                 cboDoiTuongLoc.SelectedIndex = 0;
                 cboTrangThaiLoc.SelectedIndex = 0;
-                _page = 0;
-                ApDungBoLoc();
+                ShowFirstPage();
             };
             btnTimKiem.Click += (s, e) =>
             {
-                if (!AdminHelper.TryReadDateRange(dtpTuNgay, dtpDenNgay, out var from, out var through))
-                {
-                    lblTrangThai.Text = "Từ ngày phải trước hoặc bằng đến ngày.";
-                    dtpDenNgay.Focus();
-                    return;
-                }
-
+                if (!AdminHelper.ReadDateFilter(dtpTuNgay, dtpDenNgay, lblTrangThai, out var from, out var through)) return;
                 _fromDate = from;
                 _throughDate = through;
-                _page = 0;
-                ApDungBoLoc();
+                ShowFirstPage();
             };
             btnLamMoi.Click += async (s, e) => await LoadDataAsync();
             btnTaoThongBao.Click += async (s, e) => await CreateAsync();
-            cboTrangThaiLoc.SelectedIndexChanged += (_, _) =>
-            {
-                _page = 0;
-                ApDungBoLoc();
-            };
+            cboTrangThaiLoc.SelectedIndexChanged += (_, _) => ShowFirstPage();
 
             Load += async (s, e) =>
             {
-                if (ShowPendingTab) cboTrangThaiLoc.SelectedItem = "Chờ duyệt";
+                if (ShowPendingTab) cboTrangThaiLoc.SelectedItem = AdminHelper.StatusPending;
                 await LoadDataAsync();
             };
+        }
+
+        /// <summary>Lọc lại và quay về trang 1</summary>
+        private void ShowFirstPage()
+        {
+            _page = 0;
+            ApDungBoLoc();
         }
 
         /// <summary>Các nút được phép theo trạng thái thông báo</summary>
         private static string[] GetActions(AdminNotificationDto n)
         {
             if (AdminHelper.IsPendingNotification(n.Status)) return new[] { "Chi tiết", "Sửa", "Duyệt", "Từ chối" };
+            // Luồng: Chờ duyệt → Đã đăng (khi duyệt) / Từ chối; Đã đăng → Đã gỡ
             if (n.Status == "Từ chối") return new[] { "Chi tiết", "Sửa" };
             if (n.Status == "Đã đăng") return new[] { "Chi tiết", "Sửa", "Gỡ" };
             return new[] { "Chi tiết" };
         }
 
-        private void CapNhatBoCucBoLoc()
-        {
-            bool motHang = pnlThaoTac.ClientSize.Width >= LogicalToDeviceUnits(790);
-            if ((pnlThaoTac.GetRow(pnlNutLoc) == 0) == motHang)
-                return;
-
-            pnlThaoTac.SuspendLayout();
-            pnlThaoTac.SetColumnSpan(pnlNutLoc, 1);
-            pnlThaoTac.SetCellPosition(pnlNutLoc, new TableLayoutPanelCellPosition(motHang ? 5 : 0, motHang ? 0 : 1));
-            pnlThaoTac.SetColumnSpan(pnlNutLoc, motHang ? 1 : 6);
-            pnlThaoTac.ColumnStyles[5].Width = motHang
-                ? btnTimKiem.Width + btnXoaLoc.Width + btnXoaLoc.Margin.Horizontal + LogicalToDeviceUnits(10)
-                : 0;
-            if (!motHang)
-                pnlNutLoc.Padding = new Padding(0, LogicalToDeviceUnits(8), 0, 0);
-            pnlThaoTac.Height = LogicalToDeviceUnits(motHang ? 82 : 132);
-            pnlThaoTac.ResumeLayout();
-            CanNutVoiODoiTuong();
-        }
-
-        private void CanNutVoiODoiTuong()
-        {
-            if (pnlThaoTac.GetRow(pnlNutLoc) != 0)
-                return;
-
-            int tamODoiTuong = pnlDoiTuong.Top + cboDoiTuongLoc.Top + cboDoiTuongLoc.Height / 2;
-            int khoangCachTren = Math.Max(0, tamODoiTuong - pnlNutLoc.Top - btnTimKiem.Height / 2);
-            var padding = new Padding(LogicalToDeviceUnits(10), khoangCachTren, 0, 0);
-            if (pnlNutLoc.Padding != padding)
-                pnlNutLoc.Padding = padding;
-        }
-
+        // 1. Xem danh sách thông báo (tải từ API).
+        //    silent = true: tải ngầm 15 giây/lần, không hiện "đang tải", dữ liệu không đổi thì bỏ qua.
         private async Task LoadDataAsync(bool silent = false)
         {
             if (_isLoading || IsDisposed) return;
@@ -228,6 +146,7 @@ namespace EventManager.UI.UserControls.Admin
             }
         }
 
+        // 2. Tra cứu: lọc theo tab trạng thái, từ khóa, ngày rồi phân trang
         private void ApDungBoLoc()
         {
             string status = cboTrangThaiLoc.SelectedItem as string ?? "Tất cả";
@@ -235,7 +154,7 @@ namespace EventManager.UI.UserControls.Admin
 
             if (status == "Tất cả")
                 rows = _notifications;
-            else if (status == "Chờ duyệt")
+            else if (status == AdminHelper.StatusPending)
                 rows = _notifications.Where(n => AdminHelper.IsPendingNotification(n.Status)).ToList();
             else
                 rows = _notifications.Where(n => n.Status == status).ToList();
@@ -249,44 +168,33 @@ namespace EventManager.UI.UserControls.Admin
             rows = rows.Where(n => (_fromDate == null || n.SendDate.Date >= _fromDate.Value)
                 && (_throughDate == null || n.SendDate.Date <= _throughDate.Value)
                 && (cboDoiTuongLoc.SelectedIndex <= 0 || n.TargetAudience == cboDoiTuongLoc.SelectedItem as string)).ToList();
-            int totalPages = Math.Max(1, (rows.Count + PageSize - 1) / PageSize);
-            _page = Math.Clamp(_page, 0, totalPages - 1);
+            // Giữ dòng đang chọn sau khi tải lại
             var selectedId = (dgvThongBao.CurrentRow?.DataBoundItem as AdminNotificationDto)?.Id;
-            dgvThongBao.DataSource = rows.Skip(_page * PageSize).Take(PageSize).ToList();
-            foreach (DataGridViewRow row in dgvThongBao.Rows)
-            {
-                if ((row.DataBoundItem as AdminNotificationDto)?.Id == selectedId && selectedId.HasValue)
-                {
-                    dgvThongBao.CurrentCell = row.Cells[0];
-                    break;
-                }
-            }
-            AdminGridHelper.ShowPages(pnlSoTrang, _page, totalPages, page =>
+            _page = AdminGridHelper.BindPage(dgvThongBao, pnlSoTrang, rows, _page, page =>
             {
                 if (page == _page) return;
                 _page = page;
                 ApDungBoLoc();
             });
+            var selectedRow = dgvThongBao.Rows.Cast<DataGridViewRow>()
+                .FirstOrDefault(row => selectedId != null && (row.DataBoundItem as AdminNotificationDto)?.Id == selectedId);
+            if (selectedRow != null) dgvThongBao.CurrentCell = selectedRow.Cells[0];
             lblTrangThai.Text = rows.Count == 0
-                ? (status == "Chờ duyệt" && !_notifications.Any(n => AdminHelper.IsPendingNotification(n.Status))
+                ? (status == AdminHelper.StatusPending && !_notifications.Any(n => AdminHelper.IsPendingNotification(n.Status))
                     ? "Không có thông báo chờ duyệt."
                     : "Không tìm thấy thông báo phù hợp.")
                 : $"Hiển thị {rows.Count} thông báo";
         }
 
-        private void VeNutThongBao(object? sender, DataGridViewCellPaintingEventArgs e)
+        // 3. Bấm nút trên lưới: xem, sửa, duyệt, từ chối, gỡ
+        private async void dgvThongBao_CellContentClick(object? sender, DataGridViewCellEventArgs e)
         {
-            if (AdminGridHelper.GetButtonAction(dgvThongBao, e.RowIndex, e.ColumnIndex) is string action)
-                AdminGridHelper.DrawActionIcon(dgvThongBao, e, action);
-        }
-
-        private async void dgvThongBao_CellContentClick(object sender, DataGridViewCellEventArgs e)
-        {
-            string action = AdminGridHelper.GetClickedAction(dgvThongBao, e);
+            string? action = AdminGridHelper.GetClickedAction(dgvThongBao, e);
             if (action == null) return;
 
-            var n = (AdminNotificationDto)dgvThongBao.Rows[e.RowIndex].DataBoundItem;
+            if (dgvThongBao.Rows[e.RowIndex].DataBoundItem is not AdminNotificationDto n) return;
             (bool Success, string Message) result;
+            string? reason;
 
             switch (action)
             {
@@ -297,13 +205,11 @@ namespace EventManager.UI.UserControls.Admin
                     await EditAsync(n);
                     return;
                 case "Duyệt":
-                    if (!AdminHelper.Confirm($"Duyệt thông báo {n.NotificationCode}?")) return;
-                    result = await _apiService.ReviewNotificationAsync(n.Id, true, null);
-                    break;
                 case "Từ chối":
-                    string reason = NhapLyDoForm.Ask(this, "Từ chối thông báo " + n.NotificationCode);
-                    if (reason == null) return;
-                    result = await _apiService.ReviewNotificationAsync(n.Id, false, reason);
+                    bool approved = action == "Duyệt";
+                    if (!AdminHelper.AskReview(this, approved, $"Duyệt thông báo {n.NotificationCode}?",
+                            "Từ chối thông báo " + n.NotificationCode, out reason)) return;
+                    result = await _apiService.ReviewNotificationAsync(n.Id, approved, reason);
                     break;
                 case "Gỡ":
                     if (!AdminHelper.Confirm($"Gỡ thông báo {n.NotificationCode} khỏi danh sách đã đăng?")) return;
@@ -314,35 +220,28 @@ namespace EventManager.UI.UserControls.Admin
             }
 
             if (AdminHelper.ShowResult(result))
-            {
                 await LoadDataAsync();
-            }
         }
 
+        // 4. Tạo thông báo
         private async Task CreateAsync()
         {
-            using (var form = new ThongBaoForm())
-            {
-                if (form.ShowDialog(this) != DialogResult.OK) return;
-                if (AdminHelper.ShowResult(await _apiService.CreateAdminNotificationAsync(form.Result)))
-                {
-                    await LoadDataAsync();
-                }
-            }
+            using var form = new ThongBaoForm();
+            if (form.ShowDialog(this) != DialogResult.OK) return;
+            if (AdminHelper.ShowResult(await _apiService.CreateAdminNotificationAsync(form.Result)))
+                await LoadDataAsync();
         }
 
+        // 5. Cập nhật thông báo
         private async Task EditAsync(AdminNotificationDto n)
         {
-            using (var form = new ThongBaoForm(n))
-            {
-                if (form.ShowDialog(this) != DialogResult.OK) return;
-                if (AdminHelper.ShowResult(await _apiService.UpdateAdminNotificationAsync(n.Id, form.Result)))
-                {
-                    await LoadDataAsync();
-                }
-            }
+            using var form = new ThongBaoForm(n);
+            if (form.ShowDialog(this) != DialogResult.OK) return;
+            if (AdminHelper.ShowResult(await _apiService.UpdateAdminNotificationAsync(n.Id, form.Result)))
+                await LoadDataAsync();
         }
 
+        // 6. Xem chi tiết thông báo
         private void ShowDetail(AdminNotificationDto n)
         {
             string text =

@@ -1,12 +1,7 @@
 using EventManager.UI.Forms.Admin;
 using EventManager.UI.Models;
 using EventManager.UI.Services;
-using System;
-using System.Collections.Generic;
 using System.ComponentModel;
-using System.Linq;
-using System.Threading.Tasks;
-using System.Windows.Forms;
 
 namespace EventManager.UI.UserControls.Admin
 {
@@ -16,10 +11,8 @@ namespace EventManager.UI.UserControls.Admin
     /// </summary>
     public partial class QuanLyTaiKhoanPanel : UserControl
     {
-        private const int PageSize = 10;
-
         private readonly ApiService _apiService = ApiService.Instance;
-        private int _loadVersion;
+        private readonly AdminDataLoader _loader = new();
         private List<AdminAccountDto> _accounts = new List<AdminAccountDto>();
         private List<AdminChangeRequestDto> _requests = new List<AdminChangeRequestDto>();
         private int _page;
@@ -37,30 +30,13 @@ namespace EventManager.UI.UserControls.Admin
             InitializeComponent();
             if (AdminHelper.IsDesignMode) return;
 
-            var goiYBoLoc = new ToolTip();
-            goiYBoLoc.SetToolTip(btnTimKiem, "Tìm tài khoản theo bộ lọc");
-            goiYBoLoc.SetToolTip(btnXoaLoc, "Xóa bộ lọc");
-            Disposed += (_, _) => goiYBoLoc.Dispose();
+            AdminHelper.SetupFilter(this, txtTimKiem, btnTimKiem, btnXoaLoc, "Tìm tài khoản theo bộ lọc", searchOnEnter: false);
 
             AdminGridHelper.Setup(dgvTaiKhoan);
             AdminGridHelper.ShowStatusWhenEmpty(dgvTaiKhoan, lblTrangThai);
+            AdminGridHelper.ShowRowNumbers(dgvTaiKhoan, () => _page);
+            AdminGridHelper.UseActionIcons(dgvTaiKhoan, GetAccountIconAction);
             dgvTaiKhoan.CellContentClick += dgvTaiKhoan_CellContentClick;
-            dgvTaiKhoan.CellFormatting += (_, e) =>
-            {
-                if (e.RowIndex < 0 || e.ColumnIndex < 0 ||
-                    dgvTaiKhoan.Columns[e.ColumnIndex].Name != "colStt")
-                    return;
-
-                e.Value = (_page * PageSize + e.RowIndex + 1).ToString();
-                e.FormattingApplied = true;
-            };
-            dgvTaiKhoan.CellPainting += (_, e) =>
-            {
-                if (GetAccountIconAction(e.RowIndex, e.ColumnIndex) is string action)
-                    AdminGridHelper.DrawActionIcon(dgvTaiKhoan, e, action);
-            };
-            dgvTaiKhoan.CellMouseEnter += AdminGridHelper.InvalidateActionButton;
-            dgvTaiKhoan.CellMouseLeave += AdminGridHelper.InvalidateActionButton;
             dgvTaiKhoan.CellToolTipTextNeeded += (_, e) =>
             {
                 if (GetAccountIconAction(e.RowIndex, e.ColumnIndex) is string action)
@@ -72,20 +48,18 @@ namespace EventManager.UI.UserControls.Admin
                 txtTimKiem.Clear();
                 cboVaiTro.SelectedIndex = 0;
                 cboTinhTrang.SelectedIndex = 0;
-                _page = 0;
-                ShowCurrentTab();
+                ShowFirstPage();
             };
-            btnTimKiem.Click += (s, e) => { _page = 0; ShowCurrentTab(); };
+            btnTimKiem.Click += (s, e) => ShowFirstPage();
             btnLamMoi.Click += async (s, e) => { _page = 0; await LoadDataAsync(); };
             btnTaoTaiKhoan.Click += async (s, e) => await CreateAccountAsync();
-            cboVaiTro.SelectedIndexChanged += (s, e) => { _page = 0; ShowCurrentTab(); };
-            cboTinhTrang.SelectedIndexChanged += (s, e) => { _page = 0; ShowCurrentTab(); };
+            cboVaiTro.SelectedIndexChanged += (s, e) => ShowFirstPage();
+            cboTinhTrang.SelectedIndexChanged += (s, e) => ShowFirstPage();
             tabTaiKhoan.SelectedIndexChanged += (s, e) =>
             {
                 // Dùng chung một lưới cho cả 2 tab
                 tabTaiKhoan.SelectedTab?.Controls.Add(dgvTaiKhoan);
-                _page = 0;
-                ShowCurrentTab();
+                ShowFirstPage();
             };
 
             Load += async (s, e) =>
@@ -96,19 +70,15 @@ namespace EventManager.UI.UserControls.Admin
             };
         }
 
-        private async Task LoadDataAsync()
-        {
-            int version = ++_loadVersion;
-            lblTrangThai.Text = "Đang tải dữ liệu…";
-            try
+        // 1. Xem danh sách tài khoản và yêu cầu đổi thông tin (tải từ API)
+        private Task LoadDataAsync() => _loader.LoadAsync(this, lblTrangThai, "Đang tải dữ liệu…",
+            async () => (Accounts: await _apiService.GetAccountsAsync(), Requests: await _apiService.GetChangeRequestsAsync()),
+            data =>
             {
-                var accounts = await _apiService.GetAccountsAsync();
-                var requests = await _apiService.GetChangeRequestsAsync();
-                if (IsDisposed || version != _loadVersion) return;
-                _accounts = accounts;
-                _requests = requests;
+                _accounts = data.Accounts;
+                _requests = data.Requests;
 
-                int pending = _requests.Count(r => r.Status == "Chờ duyệt");
+                int pending = _requests.Count(r => r.Status == AdminHelper.StatusPending);
                 lblTong.Text = "Tổng\r\n" + _accounts.Count;
                 lblHoatDong.Text = "Hoạt động\r\n" + _accounts.Count(a => a.IsActive);
                 lblBiKhoa.Text = "Bị khóa\r\n" + _accounts.Count(a => !a.IsActive);
@@ -116,13 +86,13 @@ namespace EventManager.UI.UserControls.Admin
                 tabYeuCau.Text = $"Yêu cầu hồ sơ ({pending} chờ duyệt)";
 
                 ShowCurrentTab();
-            }
-            catch (Exception ex)
-            {
-                if (IsDisposed || version != _loadVersion) return;
-                lblTrangThai.Text = "Không tải được dữ liệu";
-                AdminHelper.ShowError(ex);
-            }
+            });
+
+        /// <summary>Lọc lại và quay về trang 1</summary>
+        private void ShowFirstPage()
+        {
+            _page = 0;
+            ShowCurrentTab();
         }
 
         private void ShowCurrentTab()
@@ -145,16 +115,7 @@ namespace EventManager.UI.UserControls.Admin
                 .ToList();
 
             AdminGridHelper.Setup(dgvTaiKhoan);
-            dgvTaiKhoan.Columns.Add(new DataGridViewTextBoxColumn
-            {
-                Name = "colStt",
-                HeaderText = "STT",
-                AutoSizeMode = DataGridViewAutoSizeColumnMode.None,
-                Width = LogicalToDeviceUnits(58),
-                SortMode = DataGridViewColumnSortMode.NotSortable,
-                HeaderCell = { Style = { Alignment = DataGridViewContentAlignment.MiddleCenter } },
-                DefaultCellStyle = { Alignment = DataGridViewContentAlignment.MiddleCenter }
-            });
+            dgvTaiKhoan.Columns.Add(AdminGridHelper.CreateRowNumberColumn(this));
             AdminGridHelper.AddColumn(dgvTaiKhoan, "Id", "Mã");
             var idColumn = dgvTaiKhoan.Columns["colId"];
             idColumn.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
@@ -199,7 +160,7 @@ namespace EventManager.UI.UserControls.Admin
             AdminGridHelper.AddColumn(dgvTaiKhoan, "NewEmail", "Email đề xuất");
             AdminGridHelper.AddColumn(dgvTaiKhoan, "Status", "Trạng thái");
             AdminGridHelper.AddActionColumns(dgvTaiKhoan,
-                item => ((AdminChangeRequestDto)item).Status == "Chờ duyệt" ? new[] { "Chi tiết", "Duyệt", "Từ chối" } : new[] { "Chi tiết" },
+                item => ((AdminChangeRequestDto)item).Status == AdminHelper.StatusPending ? new[] { "Chi tiết", "Duyệt", "Từ chối" } : new[] { "Chi tiết" },
                 "Chi tiết", "Duyệt", "Từ chối");
 
             BindPage(_requests);
@@ -207,18 +168,16 @@ namespace EventManager.UI.UserControls.Admin
         }
 
         private void BindPage<T>(List<T> rows)
+            => _page = AdminGridHelper.BindPage(dgvTaiKhoan, pnlSoTrang, rows, _page, ChangePage);
+
+        private void ChangePage(int page)
         {
-            int totalPages = Math.Max(1, (rows.Count + PageSize - 1) / PageSize);
-            _page = Math.Clamp(_page, 0, totalPages - 1);
-            dgvTaiKhoan.DataSource = rows.Skip(_page * PageSize).Take(PageSize).ToList();
-            AdminGridHelper.ShowPages(pnlSoTrang, _page, totalPages, page =>
-            {
-                if (page == _page) return;
-                _page = page;
-                ShowCurrentTab();
-            });
+            if (page == _page) return;
+            _page = page;
+            ShowCurrentTab();
         }
 
+        /// <summary>Nút "Khóa/Mở" hiện biểu tượng khóa hoặc mở khóa tùy trạng thái tài khoản</summary>
         private string? GetAccountIconAction(int rowIndex, int columnIndex)
         {
             string? action = AdminGridHelper.GetButtonAction(dgvTaiKhoan, rowIndex, columnIndex);
@@ -230,12 +189,13 @@ namespace EventManager.UI.UserControls.Admin
                 : action;
         }
 
-        private async void dgvTaiKhoan_CellContentClick(object sender, DataGridViewCellEventArgs e)
+        // 2. Bấm nút trên lưới => gọi đúng thao tác bên dưới
+        private async void dgvTaiKhoan_CellContentClick(object? sender, DataGridViewCellEventArgs e)
         {
-            string action = AdminGridHelper.GetClickedAction(dgvTaiKhoan, e);
+            string? action = AdminGridHelper.GetClickedAction(dgvTaiKhoan, e);
             if (action == null) return;
 
-            object item = dgvTaiKhoan.Rows[e.RowIndex].DataBoundItem;
+            object? item = dgvTaiKhoan.Rows[e.RowIndex].DataBoundItem;
             if (item is AdminAccountDto account)
             {
                 switch (action)
@@ -257,26 +217,25 @@ namespace EventManager.UI.UserControls.Admin
             }
         }
 
+        // 3. Tạo tài khoản
         private async Task CreateAccountAsync()
         {
-            using (var form = new TaoTaiKhoanForm())
-            {
-                if (form.ShowDialog(this) != DialogResult.OK) return;
-                if (AdminHelper.ShowResult(await _apiService.CreateAccountAsync(form.Result)))
-                    await LoadDataAsync();
-            }
+            using var form = new TaoTaiKhoanForm();
+            if (form.ShowDialog(this) != DialogResult.OK) return;
+            if (AdminHelper.ShowResult(await _apiService.CreateAccountAsync(form.Result)))
+                await LoadDataAsync();
         }
 
+        // 4. Sửa tài khoản
         private async Task EditAccountAsync(AdminAccountDto account)
         {
-            using (var form = new TaoTaiKhoanForm(account))
-            {
-                if (form.ShowDialog(this) != DialogResult.OK) return;
-                if (AdminHelper.ShowResult(await _apiService.UpdateAccountAsync(account.Id, form.Result)))
-                    await LoadDataAsync();
-            }
+            using var form = new TaoTaiKhoanForm(account);
+            if (form.ShowDialog(this) != DialogResult.OK) return;
+            if (AdminHelper.ShowResult(await _apiService.UpdateAccountAsync(account.Id, form.Result)))
+                await LoadDataAsync();
         }
 
+        // 5. Khóa / mở khóa tài khoản
         private async Task ToggleLockAsync(AdminAccountDto account)
         {
             string action = account.IsActive ? "khóa" : "mở khóa";
@@ -286,34 +245,26 @@ namespace EventManager.UI.UserControls.Admin
                 await LoadDataAsync();
         }
 
+        // 6. Đặt lại mật khẩu
         private async Task ResetPasswordAsync(AdminAccountDto account)
         {
-            using (var form = TaoTaiKhoanForm.ForResetPassword(account))
-            {
-                if (form.ShowDialog(this) != DialogResult.OK) return;
-                AdminHelper.ShowResult(await _apiService.ResetPasswordAsync(account.Id, form.Result.Password));
-            }
+            using var form = TaoTaiKhoanForm.ForResetPassword(account);
+            if (form.ShowDialog(this) != DialogResult.OK) return;
+            AdminHelper.ShowResult(await _apiService.ResetPasswordAsync(account.Id, form.Result.Password ?? ""));
         }
 
+        // 7. Duyệt / từ chối yêu cầu đổi thông tin
         private async Task ReviewRequestAsync(AdminChangeRequestDto request, bool approved)
         {
-            string reason = null;
-            if (approved)
-            {
-                if (!AdminHelper.Confirm($"Duyệt yêu cầu thay đổi thông tin của \"{request.Username}\"?")) return;
-            }
-            else
-            {
-                reason = NhapLyDoForm.Ask(this, "Từ chối yêu cầu thay đổi thông tin");
-                if (reason == null) return;
-            }
+            if (!AdminHelper.AskReview(this, approved,
+                    $"Duyệt yêu cầu thay đổi thông tin của \"{request.Username}\"?",
+                    "Từ chối yêu cầu thay đổi thông tin", out string? reason)) return;
 
             if (AdminHelper.ShowResult(await _apiService.ReviewChangeRequestAsync(request.Id, approved, reason)))
-            {
                 await LoadDataAsync();
-            }
         }
 
+        // 8. Xem chi tiết tài khoản / yêu cầu
         private void ShowAccountDetail(AdminAccountDto a)
         {
             string text =
@@ -330,10 +281,8 @@ namespace EventManager.UI.UserControls.Admin
 
         private void ShowRequestDetail(AdminChangeRequestDto r)
         {
-            using (var form = new DuyetThongTinForm(r))
-            {
-                form.ShowDialog(this);
-            }
+            using var form = new DuyetThongTinForm(r);
+            form.ShowDialog(this);
         }
     }
 }

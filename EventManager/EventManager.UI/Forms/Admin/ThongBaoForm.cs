@@ -1,6 +1,5 @@
 using EventManager.UI.Models;
-using System;
-using System.Windows.Forms;
+using EventManager.UI.UserControls.Admin;
 
 namespace EventManager.UI.Forms.Admin
 {
@@ -10,7 +9,7 @@ namespace EventManager.UI.Forms.Admin
     public partial class ThongBaoForm : Form
     {
         /// <summary>Dữ liệu người dùng nhập, đọc sau khi form trả về OK</summary>
-        public AdminNotificationRequest Result { get; private set; }
+        public AdminNotificationRequest Result { get; private set; } = new();
 
         // Tạo thông báo mới
         public ThongBaoForm()
@@ -31,26 +30,12 @@ namespace EventManager.UI.Forms.Admin
                 cboDoiTuong.Text = n.TargetAudience;
         }
 
-        private void btnLuu_Click(object sender, EventArgs e)
+        private void btnLuu_Click(object? sender, EventArgs e)
         {
-            if (string.IsNullOrWhiteSpace(txtTieuDe.Text))
-            {
-                MessageBox.Show(this, "Vui lòng nhập tiêu đề thông báo.", "Thiếu thông tin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                txtTieuDe.Focus();
+            if (IsMissing(txtTieuDe, "Vui lòng nhập tiêu đề thông báo.")
+                || IsMissing(txtNoiDung, "Vui lòng nhập nội dung thông báo.")
+                || IsMissing(cboDoiTuong, "Vui lòng chọn đối tượng nhận thông báo."))
                 return;
-            }
-            if (string.IsNullOrWhiteSpace(txtNoiDung.Text))
-            {
-                MessageBox.Show(this, "Vui lòng nhập nội dung thông báo.", "Thiếu thông tin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                txtNoiDung.Focus();
-                return;
-            }
-            if (string.IsNullOrWhiteSpace(cboDoiTuong.Text))
-            {
-                MessageBox.Show(this, "Vui lòng chọn đối tượng nhận thông báo.", "Thiếu thông tin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                cboDoiTuong.Focus();
-                return;
-            }
 
             Result = new AdminNotificationRequest
             {
@@ -59,6 +44,15 @@ namespace EventManager.UI.Forms.Admin
                 TargetAudience = cboDoiTuong.Text.Trim()
             };
             DialogResult = DialogResult.OK;
+        }
+
+        /// <summary>Ô bắt buộc còn trống => cảnh báo và đưa con trỏ về ô đó</summary>
+        private bool IsMissing(Control field, string message)
+        {
+            if (!string.IsNullOrWhiteSpace(field.Text)) return false;
+            AdminHelper.ShowWarning(this, message);
+            field.Focus();
+            return true;
         }
     }
 }

@@ -5,10 +5,6 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MySqlConnector;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace EventManager.Api.Controllers.Admin
 {
@@ -21,8 +17,6 @@ namespace EventManager.Api.Controllers.Admin
     [Authorize(Roles = "Admin")]
     public class AdminEventsController : AdminControllerBase
     {
-        private static readonly List<string> ValidStatuses = new List<string> { "Ongoing", "Completed", "Cancelled" };
-
         public AdminEventsController(AppDbContext context) : base(context)
         {
         }
@@ -49,8 +43,7 @@ namespace EventManager.Api.Controllers.Admin
         {
             var ev = await _context.Events.FindAsync(id);
             if (ev == null) return Missing();
-            var list = await ToDtoList(new List<Event> { ev });
-            return Ok(list[0]);
+            return Ok((await ToDtoList(new List<Event> { ev }))[0]);
         }
 
         // POST: api/admin/events - Tạo sự kiện
@@ -84,7 +77,7 @@ namespace EventManager.Api.Controllers.Admin
             if (request.MaxParticipants > 0)
             {
                 int registered = await _context.Participants
-                    .CountAsync(p => p.EventId == id && p.ConfirmationStatus != "Đã hủy");
+                    .CountAsync(p => p.EventId == id && p.ConfirmationStatus != AdminHelper.RegistrationCancelled);
                 if (request.MaxParticipants < registered)
                     return Invalid($"Sự kiện đã có {registered} lượt đăng ký, số chỗ không được nhỏ hơn con số này.");
             }
@@ -127,44 +120,37 @@ namespace EventManager.Api.Controllers.Admin
                     .Where(c => c.SuKienId == ev.Id)
                     .Select(c => new { c.TenCongViec, c.TrangThai, c.NhanSu, c.TienDo, c.HanChot })
                     .ToListAsync();
-                foreach (var c in congViecs)
+                tasks.AddRange(congViecs.Select(c => new AdminTaskDto
                 {
-                    tasks.Add(new AdminTaskDto
-                    {
-                        Title = c.TenCongViec,
-                        Status = c.TrangThai,
-                        Owner = c.NhanSu,
-                        Progress = Math.Clamp(c.TienDo, 0, 100),
-                        Deadline = c.HanChot
-                    });
-                }
+                    Title = c.TenCongViec,
+                    Status = c.TrangThai,
+                    Owner = c.NhanSu,
+                    Progress = Math.Clamp(c.TienDo, 0, 100),
+                    Deadline = c.HanChot
+                }));
             }
-            catch (MySqlException ex) when (ex.Number == 1146)
+            catch (MySqlException ex) when (ex.Number == 1146) // bảng chưa tồn tại
             {
                 legacyTasksUnavailable = true;
             }
 
             // 2. Công việc cũ (bảng Tasks) gắn trực tiếp với EventId
             var eventTasks = await _context.Tasks.AsNoTracking().Where(t => t.EventId == id).ToListAsync();
-            foreach (var t in eventTasks)
+            tasks.AddRange(eventTasks.Select(t => new AdminTaskDto
             {
-                tasks.Add(new AdminTaskDto
-                {
-                    Title = t.Title,
-                    Status = t.Status,
-                    Progress = t.Status == "Completed" ? 100 : 0
-                });
-            }
+                Title = t.Title,
+                Status = t.Status,
+                Progress = t.Status == AdminHelper.EventCompleted ? 100 : 0 // bảng Tasks dùng chung giá trị "Completed"
+            }));
 
-            var result = new AdminProgressDto
+            return Ok(new AdminProgressDto
             {
                 EventId = ev.Id,
                 EventTitle = ev.Title,
                 Tasks = tasks,
                 LegacyTasksUnavailable = legacyTasksUnavailable,
                 Progress = tasks.Count == 0 ? 0 : (int)Math.Round(tasks.Average(t => t.Progress))
-            };
-            return Ok(result);
+            });
         }
 
         // GET: api/admin/events/plans - Danh sách kế hoạch tổ chức
@@ -172,7 +158,7 @@ namespace EventManager.Api.Controllers.Admin
         public async Task<IActionResult> GetPlans()
         {
             var plans = await _context.Plans.AsNoTracking().OrderByDescending(p => p.Id).ToListAsync();
-            var result = plans.Select(p => new AdminPlanDto
+            return Ok(plans.Select(p => new AdminPlanDto
             {
                 Id = p.Id,
                 PlanName = p.PlanName,
@@ -185,8 +171,7 @@ namespace EventManager.Api.Controllers.Admin
                 Status = p.Status,
                 ReviewNote = p.ReviewNote,
                 EventId = p.EventId
-            }).ToList();
-            return Ok(result);
+            }).ToList());
         }
 
         // PUT: api/admin/events/plans/5 - Duyệt / từ chối kế hoạch
@@ -194,11 +179,11 @@ namespace EventManager.Api.Controllers.Admin
         [HttpPut("plans/{id:int}")]
         public async Task<IActionResult> ReviewPlan(int id, [FromBody] AdminReviewRequest request)
         {
-            await using var transaction = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
+            await using var transaction = await BeginSerializableAsync();
             var plan = await _context.Plans.FindAsync(id);
             if (plan == null) return Missing();
             if (plan.Status != AdminHelper.StatusPending) return WrongState(plan.Status);
-            if (!request.Approved && string.IsNullOrWhiteSpace(request.Reason))
+            if (AdminHelper.MissingRejectReason(request))
                 return Invalid("Vui lòng nhập lý do từ chối.");
 
             if (request.Approved)
@@ -214,7 +199,6 @@ namespace EventManager.Api.Controllers.Admin
 
             // Cập nhật kế hoạch và tạo sự kiện trong cùng một transaction:
             // nếu tạo sự kiện lỗi thì kế hoạch vẫn ở trạng thái Chờ duyệt.
-
             plan.Status = AdminHelper.ReviewStatus(request.Approved);
             plan.ReviewNote = AdminHelper.Clean(request.Reason);
 
@@ -227,7 +211,7 @@ namespace EventManager.Api.Controllers.Admin
                     Location = plan.Location,
                     StartDate = plan.StartDate,
                     EndDate = plan.EndDate == default ? null : plan.EndDate,
-                    Status = "Ongoing",
+                    Status = AdminHelper.EventOngoing,
                     CreatedById = CurrentUserId,
                     ManagerId = plan.CreatedById // Cán bộ lập kế hoạch phụ trách luôn sự kiện
                 };
@@ -248,7 +232,7 @@ namespace EventManager.Api.Controllers.Admin
             if (request.StartDate == default) return "Vui lòng chọn thời gian bắt đầu.";
             if (request.EndDate.HasValue && request.EndDate < request.StartDate) return "Thời gian kết thúc phải sau thời gian bắt đầu.";
             if (request.MaxParticipants < 0) return "Số chỗ không được âm.";
-            if (!ValidStatuses.Contains(request.Status)) return "Trạng thái sự kiện không hợp lệ.";
+            if (!AdminHelper.EventStatuses.Contains(request.Status)) return "Trạng thái sự kiện không hợp lệ.";
             return null;
         }
 
@@ -272,7 +256,7 @@ namespace EventManager.Api.Controllers.Admin
 
             var eventIds = events.Select(e => e.Id).ToList();
             var counts = await _context.Participants.AsNoTracking()
-                .Where(p => eventIds.Contains(p.EventId) && p.ConfirmationStatus != "Đã hủy")
+                .Where(p => eventIds.Contains(p.EventId) && p.ConfirmationStatus != AdminHelper.RegistrationCancelled)
                 .GroupBy(p => p.EventId)
                 .Select(g => new { EventId = g.Key, Count = g.Count() })
                 .ToDictionaryAsync(x => x.EventId, x => x.Count);
@@ -288,8 +272,8 @@ namespace EventManager.Api.Controllers.Admin
                 Status = e.Status,
                 MaxParticipants = e.MaxParticipants,
                 ManagerId = e.ManagerId,
-                ManagerName = e.ManagerId != null && managers.ContainsKey(e.ManagerId.Value) ? managers[e.ManagerId.Value] : null,
-                RegisteredCount = counts.ContainsKey(e.Id) ? counts[e.Id] : 0,
+                ManagerName = e.ManagerId != null ? managers.GetValueOrDefault(e.ManagerId.Value) : null,
+                RegisteredCount = counts.GetValueOrDefault(e.Id),
                 DisplayStatus = SinhVien.SinhVienHelper.GetDisplayStatus(e, DateTime.Now)
             }).ToList();
         }

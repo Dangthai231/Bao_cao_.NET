@@ -1,8 +1,4 @@
-using System;
-using System.Drawing;
 using System.Drawing.Drawing2D;
-using System.Linq;
-using System.Windows.Forms;
 
 namespace EventManager.UI.UserControls.Admin
 {
@@ -12,6 +8,8 @@ namespace EventManager.UI.UserControls.Admin
     /// </summary>
     public static class AdminGridHelper
     {
+        public const int PageSize = 10;
+
         public static void DrawTab(object? sender, DrawItemEventArgs e)
         {
             if (sender is not TabControl tab || e.Index < 0 || e.Index >= tab.TabCount) return;
@@ -55,6 +53,67 @@ namespace EventManager.UI.UserControls.Admin
             Padding = new Padding(4, 2, 0, 0),
             Visible = false
         };
+
+        /// <summary>Gán dữ liệu của trang hiện tại vào lưới và vẽ thanh phân trang. Trả về số trang hợp lệ.</summary>
+        public static int BindPage<T>(DataGridView grid, FlowLayoutPanel pager, List<T> rows, int page, Action<int> selectPage)
+        {
+            int totalPages = Math.Max(1, (rows.Count + PageSize - 1) / PageSize);
+            page = Math.Clamp(page, 0, totalPages - 1);
+            grid.DataSource = rows.Skip(page * PageSize).Take(PageSize).ToList();
+            ShowPages(pager, page, totalPages, selectPage);
+            return page;
+        }
+
+        /// <summary>Cột STT (đánh số tiếp nối giữa các trang, xem ShowRowNumbers)</summary>
+        public static DataGridViewTextBoxColumn CreateRowNumberColumn(Control owner) => new DataGridViewTextBoxColumn
+        {
+            Name = "colStt",
+            HeaderText = "STT",
+            AutoSizeMode = DataGridViewAutoSizeColumnMode.None,
+            Width = owner.LogicalToDeviceUnits(58),
+            SortMode = DataGridViewColumnSortMode.NotSortable,
+            HeaderCell = { Style = { Alignment = DataGridViewContentAlignment.MiddleCenter } },
+            DefaultCellStyle = { Alignment = DataGridViewContentAlignment.MiddleCenter }
+        };
+
+        /// <summary>Gắn 1 lần: điền số thứ tự vào cột STT, currentPage cho biết trang đang xem</summary>
+        public static void ShowRowNumbers(DataGridView grid, Func<int> currentPage)
+        {
+            grid.CellFormatting += (_, e) =>
+            {
+                if (e.RowIndex < 0 || e.ColumnIndex < 0 || grid.Columns[e.ColumnIndex].Name != "colStt")
+                    return;
+
+                e.Value = (currentPage() * PageSize + e.RowIndex + 1).ToString();
+                e.FormattingApplied = true;
+            };
+        }
+
+        /// <summary>Gắn 1 lần: vẽ biểu tượng cho các nút thao tác. actionAt cho phép đổi tên thao tác theo dòng.</summary>
+        public static void UseActionIcons(DataGridView grid, Func<int, int, string?>? actionAt = null)
+        {
+            actionAt ??= (row, column) => GetButtonAction(grid, row, column);
+            grid.CellPainting += (_, e) =>
+            {
+                if (actionAt(e.RowIndex, e.ColumnIndex) is string action)
+                    DrawActionIcon(grid, e, action);
+            };
+            grid.CellMouseEnter += InvalidateActionButton;
+            grid.CellMouseLeave += InvalidateActionButton;
+        }
+
+        /// <summary>Cột nút dạng biểu tượng: tiêu đề ngắn, căn giữa, tooltip là tên thao tác</summary>
+        public static void StyleActionColumns(DataGridView grid, int minimumWidth)
+        {
+            foreach (var column in grid.Columns.OfType<DataGridViewButtonColumn>())
+            {
+                column.HeaderText = column.Text == "Chi tiết" ? "Xem" : column.Text;
+                column.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter;
+                column.AutoSizeMode = DataGridViewAutoSizeColumnMode.ColumnHeader;
+                column.MinimumWidth = grid.LogicalToDeviceUnits(minimumWidth);
+                column.CellTemplate!.ToolTipText = column.Text;
+            }
+        }
 
         public static void ShowPages(FlowLayoutPanel pager, int currentPage, int totalPages, Action<int> selectPage)
         {
@@ -120,15 +179,15 @@ namespace EventManager.UI.UserControls.Admin
         }
 
         /// <summary>Thêm cột hiển thị một thuộc tính của DTO</summary>
-        public static void AddColumn(DataGridView grid, string property, string header, string format = null)
+        public static void AddColumn(DataGridView grid, string property, string header, string? format = null)
         {
             var column = new DataGridViewTextBoxColumn
             {
                 Name = "col" + property,
                 DataPropertyName = property,
-                HeaderText = header
+                HeaderText = header,
+                MinimumWidth = 82
             };
-            column.MinimumWidth = 82;
             column.FillWeight = property switch
             {
                 "Title" or "FullName" or "Description" or "Content" => 170,
@@ -163,10 +222,9 @@ namespace EventManager.UI.UserControls.Admin
         }
 
         /// <summary>Sau khi gán DataSource: ẩn nút không dùng được ở trạng thái hiện tại của dòng</summary>
-        private static void HideUnavailableActions(object sender, DataGridViewBindingCompleteEventArgs e)
+        private static void HideUnavailableActions(object? sender, DataGridViewBindingCompleteEventArgs e)
         {
-            var grid = (DataGridView)sender;
-            if (!(grid.Tag is Func<object, string[]> allowedActions)) return;
+            if (sender is not DataGridView grid || grid.Tag is not Func<object, string[]> allowedActions) return;
 
             foreach (DataGridViewRow row in grid.Rows)
             {
@@ -174,7 +232,7 @@ namespace EventManager.UI.UserControls.Admin
                 string[] allowed = allowedActions(row.DataBoundItem);
                 foreach (DataGridViewColumn column in grid.Columns)
                 {
-                    if (column is DataGridViewButtonColumn && !allowed.Contains((string)column.Tag))
+                    if (column is DataGridViewButtonColumn && !allowed.Contains(column.Tag as string))
                         row.Cells[column.Index] = new DataGridViewTextBoxCell { Value = "" };
                 }
             }
@@ -187,10 +245,9 @@ namespace EventManager.UI.UserControls.Admin
         public static string? GetButtonAction(DataGridView grid, int rowIndex, int columnIndex)
         {
             if (rowIndex < 0 || rowIndex >= grid.Rows.Count || columnIndex < 0 || columnIndex >= grid.Columns.Count) return null;
-            var cell = grid.Rows[rowIndex].Cells[columnIndex];
-            if (cell is DataGridViewButtonCell)
-                return grid.Columns[columnIndex].Tag as string;
-            return null;
+            return grid.Rows[rowIndex].Cells[columnIndex] is DataGridViewButtonCell
+                ? grid.Columns[columnIndex].Tag as string
+                : null;
         }
 
         public static void DrawActionIcon(DataGridView grid, DataGridViewCellPaintingEventArgs e, string action)
@@ -254,7 +311,6 @@ namespace EventManager.UI.UserControls.Admin
                 e.Graphics == null || grid.Columns[e.ColumnIndex].DataPropertyName is not ("Status" or "IsActive" or "Role") ||
                 e.FormattedValue is not string text || string.IsNullOrWhiteSpace(text)) return;
 
-
             var font = e.CellStyle?.Font ?? grid.Font;
             var color = e.CellStyle?.ForeColor ?? grid.ForeColor;
             int inset = grid.LogicalToDeviceUnits(6);
@@ -280,10 +336,9 @@ namespace EventManager.UI.UserControls.Admin
             e.Handled = true;
         }
 
-        private static void FormatStatusCell(object sender, DataGridViewCellFormattingEventArgs e)
+        private static void FormatStatusCell(object? sender, DataGridViewCellFormattingEventArgs e)
         {
-            var grid = (DataGridView)sender;
-            if (e.RowIndex < 0 || e.ColumnIndex < 0) return;
+            if (sender is not DataGridView grid || e.RowIndex < 0 || e.ColumnIndex < 0) return;
 
             string property = grid.Columns[e.ColumnIndex].DataPropertyName;
             if (property == "Role" && e.Value is string role)

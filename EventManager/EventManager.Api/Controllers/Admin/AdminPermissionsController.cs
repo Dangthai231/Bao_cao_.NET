@@ -52,9 +52,9 @@ public class AdminPermissionsController(AppDbContext context) : AdminControllerB
         var stored = await _context.AdminPermissions.Where(p => p.UserId == id)
             .Select(p => p.Permission).ToListAsync();
 
+        // Admin chưa phân quyền riêng hoặc là Admin hoạt động duy nhất => mặc định có mọi quyền
         bool implicitAdminAccess = user.Role == AdminHelper.RoleAdmin
-            && (stored.Count == 0 || (user.IsActive && !await _context.Users.AnyAsync(
-                u => u.Id != id && u.IsActive && u.Role == AdminHelper.RoleAdmin)));
+            && (stored.Count == 0 || (await LoadAccessAsync(id)).IsFullAdmin);
 
         return Ok(new AdminPermissionDto
         {
@@ -71,12 +71,11 @@ public class AdminPermissionsController(AppDbContext context) : AdminControllerB
     public async Task<IActionResult> SetPermissions(int id, [FromBody] AdminPermissionRequest request)
     {
         if (id == CurrentUserId)
-            return StatusCode(403, new { message = "Không thể thay đổi quyền của chính mình." });
+            return Forbidden("Không thể thay đổi quyền của chính mình.");
 
-        await using var transaction = await _context.Database.BeginTransactionAsync(
-            System.Data.IsolationLevel.Serializable);
+        await using var transaction = await BeginSerializableAsync();
         if (!await IsFullAdminAsync())
-            return StatusCode(403, new { message = "Chỉ Admin toàn quyền được cập nhật quyền." });
+            return Forbidden("Chỉ Admin toàn quyền được cập nhật quyền.");
 
         var user = await _context.Users.FindAsync(id);
         if (user == null) return Missing();
