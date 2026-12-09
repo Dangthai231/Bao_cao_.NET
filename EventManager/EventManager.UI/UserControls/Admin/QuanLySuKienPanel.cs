@@ -60,8 +60,6 @@ namespace EventManager.UI.UserControls.Admin
                 _throughDate = through;
                 ResetPageForFilters();
             };
-            btnLamMoi.Click += async (s, e) => await LoadDataAsync();
-            btnTaoSuKien.Click += async (s, e) => await CreateEventAsync();
             cboTrangThai.SelectedIndexChanged += (s, e) => ResetPageForFilters();
             tabSuKien.SelectedIndexChanged += (s, e) =>
             {
@@ -123,15 +121,13 @@ namespace EventManager.UI.UserControls.Admin
             string keyword = txtTimKiem.Text.Trim();
             var filtered = _events
                 .Where(ev => (cboTrangThai.SelectedIndex <= 0 || ev.Status == statusFilter)
-                    && (keyword.Length == 0 || ev.Title.Contains(keyword, StringComparison.OrdinalIgnoreCase)
-                        || ev.Id.ToString() == keyword)
+                    && (keyword.Length == 0 || ev.Title.Contains(keyword, StringComparison.OrdinalIgnoreCase))
                     && (_fromDate == null || ev.StartDate.Date >= _fromDate.Value)
                     && (_throughDate == null || ev.StartDate.Date <= _throughDate.Value)
                     && (cboCanBoLoc.SelectedIndex <= 0 || ev.ManagerName == cboCanBoLoc.SelectedItem as string))
                 .ToList();
 
             AdminGridHelper.Setup(dgvSuKien);
-            AdminGridHelper.AddColumn(dgvSuKien, "Id", "Mã");
             AdminGridHelper.AddColumn(dgvSuKien, "Title", "Sự kiện");
             AdminGridHelper.AddColumn(dgvSuKien, "StartDate", "Bắt đầu", "dd/MM/yyyy HH:mm");
             AdminGridHelper.AddColumn(dgvSuKien, "RegisteredCount", "Đăng ký");
@@ -148,10 +144,10 @@ namespace EventManager.UI.UserControls.Admin
         private void ShowPlans()
         {
             AdminGridHelper.Setup(dgvSuKien);
-            AdminGridHelper.AddColumn(dgvSuKien, "Id", "Mã");
             AdminGridHelper.AddColumn(dgvSuKien, "PlanName", "Kế hoạch");
             AdminGridHelper.AddColumn(dgvSuKien, "StartDate", "Bắt đầu", "dd/MM/yyyy");
             AdminGridHelper.AddColumn(dgvSuKien, "Budget", "Ngân sách", "N0");
+            AdminGridHelper.AddColumn(dgvSuKien, "MaxParticipants", "Số chỗ");
             AdminGridHelper.AddColumn(dgvSuKien, "Status", "Trạng thái");
             AddEventActionColumns(
                 item => ((AdminPlanDto)item).Status == AdminHelper.StatusPending ? new[] { "Chi tiết", "Duyệt", "Từ chối" } : new[] { "Chi tiết" },
@@ -209,29 +205,19 @@ namespace EventManager.UI.UserControls.Admin
         private void ShowEventDetail(AdminEventDto ev)
         {
             string end = ev.EndDate?.ToString("dd/MM/yyyy HH:mm") ?? "Chưa xác định";
-            string detail = $"Mã: {ev.Id}\nSự kiện: {ev.Title}\n"
+            string detail = $"Sự kiện: {ev.Title}\n"
                 + $"Bắt đầu: {ev.StartDate:dd/MM/yyyy HH:mm}\nKết thúc: {end}\n"
                 + $"Địa điểm: {ev.Location}\nCán bộ phụ trách: {ev.ManagerName ?? "Chưa phân công"}\n"
-                + $"Trạng thái: {AdminHelper.EventStatusText(ev.Status)}\n"
+                + $"Trạng thái: {(string.IsNullOrEmpty(ev.DisplayStatus) ? AdminHelper.EventStatusText(ev.Status) : ev.DisplayStatus)}\n"
                 + $"Đã đăng ký: {ev.RegisteredCount} / {ev.MaxParticipants}\n\n{ev.Description}";
             MessageBox.Show(this, detail, "Chi tiết sự kiện", MessageBoxButtons.OK, MessageBoxIcon.Information);
-        }
-
-        // 5. Tạo sự kiện
-        private async Task CreateEventAsync()
-        {
-            using var form = new SuKienForm();
-            if (form.ShowDialog(this) != DialogResult.OK) return;
-            if (AdminHelper.ShowResult(await _apiService.CreateAdminEventAsync(form.Result)))
-                await LoadDataAsync();
         }
 
         // 6. Sửa sự kiện
         private async Task EditEventAsync(AdminEventDto ev)
         {
             using var form = new SuKienForm(ev);
-            if (form.ShowDialog(this) != DialogResult.OK) return;
-            if (AdminHelper.ShowResult(await _apiService.UpdateAdminEventAsync(ev.Id, form.Result)))
+            if (await AdminHelper.SubmitFormAsync(this, form, () => _apiService.UpdateAdminEventAsync(ev.Id, form.Result)))
                 await LoadDataAsync();
         }
 
@@ -265,15 +251,12 @@ namespace EventManager.UI.UserControls.Admin
             }
         }
 
-        // 8. Theo dõi tiến độ sự kiện
+        // 8. Theo dõi sự kiện: thống kê đăng ký / điểm danh
         private async Task ShowProgressAsync(AdminEventDto ev)
         {
             try
             {
                 var progress = await _apiService.GetEventProgressAsync(ev.Id);
-                if (progress.LegacyTasksUnavailable)
-                    MessageBox.Show(this, "Thiếu bảng công việc hoặc sự kiện của Cán bộ. Tiến độ chỉ tính theo dữ liệu trong bảng Tasks.",
-                        "Theo dõi tiến độ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 using var form = new TheoDoiSuKienForm(progress);
                 form.ShowDialog(this);
             }

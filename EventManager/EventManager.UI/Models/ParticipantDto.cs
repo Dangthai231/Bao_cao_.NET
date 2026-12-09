@@ -47,16 +47,4 @@ namespace EventManager.UI.Models
         public long DangKyId { get; set; }
         public string DiemDanh { get; set; } = string.Empty;
     }
-
-    // DTO cũ để tương thích ngược
-    public class ParticipantDto
-    {
-        public string ParticipantCode { get; set; } = string.Empty;
-        public string FullName { get; set; } = string.Empty;
-        public string Email { get; set; } = string.Empty;
-        public string PhoneNumber { get; set; } = string.Empty;
-        public string Role { get; set; } = string.Empty;
-        public string AttendanceStatus { get; set; } = string.Empty;
-        public string ConfirmationStatus { get; set; } = string.Empty;
-    }
 }

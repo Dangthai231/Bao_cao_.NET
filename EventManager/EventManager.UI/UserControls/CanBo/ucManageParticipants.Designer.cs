@@ -189,6 +189,7 @@ namespace EventManager.UI.UserControls.CanBo
             lblSelectedEventTitle.ForeColor = System.Drawing.Color.FromArgb(15, 23, 42);
             lblSelectedEventTitle.Location = new System.Drawing.Point(16, 12);
             lblSelectedEventTitle.Name = "lblSelectedEventTitle";
+            lblSelectedEventTitle.UseMnemonic = false; // hiện đúng ký tự "&" trong tên sự kiện
             lblSelectedEventTitle.Size = new System.Drawing.Size(344, 24);
             lblSelectedEventTitle.Text = "Chọn sự kiện để xem danh sách";
 

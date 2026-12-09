@@ -1,6 +1,7 @@
 using EventManager.UI.Models;
 using EventManager.UI.Services;
 using System;
+using System.Linq;
 using System.Drawing;
 using System.Windows.Forms;
 using System.Windows.Forms.DataVisualization.Charting;
@@ -10,7 +11,6 @@ namespace EventManager.UI.UserControls.CanBo
     public partial class ucBaoCaoThongKe : UserControl
     {
         private readonly ApiService _apiService;
-        private const int HeaderHeight = 180; // pnlTop(48) + pnlFilter(44) + pnlSummary(88)
 
         public ucBaoCaoThongKe()
         {
@@ -25,11 +25,13 @@ namespace EventManager.UI.UserControls.CanBo
         // ─── Resize: giữ chart đúng kích thước ──────────────────────
         private void ucBaoCaoThongKe_Resize(object sender, EventArgs e)
         {
-            int h = this.Height - HeaderHeight;
+            // Đặt biểu đồ ngay dưới panel số liệu (tính theo vị trí thật, đúng cả khi Windows phóng to 125%/150%)
+            int top = pnlSummary.Bottom;
+            int h = this.ClientSize.Height - top;
             if (h > 0)
             {
-                chartEvents.Location = new Point(0, HeaderHeight);
-                chartEvents.Size     = new Size(this.Width, h);
+                chartEvents.Location = new Point(0, top);
+                chartEvents.Size     = new Size(this.ClientSize.Width, h);
             }
         }
 
@@ -120,6 +122,12 @@ namespace EventManager.UI.UserControls.CanBo
             area.AxisX.LineColor           = Color.LightGray;
             area.AxisY.MajorGrid.LineColor = Color.FromArgb(220, 220, 220);
             area.AxisY.Minimum             = 0;
+            // Số sự kiện là số nguyên: bước trục Y tối thiểu 1, không hiện 0,5 / -0
+            int maxValue = data.EventsByMonth.Count == 0 ? 0 : data.EventsByMonth.Values.Max();
+            area.AxisY.Interval            = Math.Max(1, (int)Math.Ceiling(maxValue / 5.0));
+            area.AxisY.Maximum             = Math.Max(1, maxValue + 1);
+            area.AxisY.LabelStyle.Format   = "0;0;0";
+            area.AxisX.Interval            = 1; // hiện đủ nhãn T1..T12
             area.AxisX.LabelStyle.Font     = new Font("Segoe UI", 9f);
             area.AxisY.LabelStyle.Font     = new Font("Segoe UI", 9f);
             area.InnerPlotPosition         = new ElementPosition(6, 8, 90, 85);
@@ -148,7 +156,7 @@ namespace EventManager.UI.UserControls.CanBo
                 var pt       = series.Points.Add(kv.Value);
                 pt.AxisLabel = kv.Key;
                 if (kv.Value == 0)
-                    pt.IsValueShownAsLabel = false;
+                    pt.Label = " "; // không hiện số 0 trên cột rỗng
             }
 
             chartEvents.Series.Add(series);

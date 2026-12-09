@@ -35,7 +35,7 @@ namespace EventManager.UI.Forms.Admin
             };
         }
 
-        // Cập nhật tài khoản: không đổi tên đăng nhập, vai trò (đổi ở màn Phân quyền), mật khẩu
+        // Cập nhật tài khoản: không đổi tên đăng nhập, vai trò (chỉ chọn khi tạo mới), mật khẩu
         public TaoTaiKhoanForm(AdminAccountDto account) : this()
         {
             _mode = Mode.Edit;
@@ -90,10 +90,17 @@ namespace EventManager.UI.Forms.Admin
             SetRowVisible(5, lblMatKhau, txtMatKhau, !editing);
             SetRowVisible(6, lblEmail, txtEmail, showOptional);
             SetRowVisible(7, lblDienThoai, txtDienThoai, showOptional);
-            lnkThongTinThem.Visible = _mode == Mode.Create;
-            tlpForm.RowStyles[8].SizeType = _mode == Mode.Create ? SizeType.AutoSize : SizeType.Absolute;
+            // Dòng dưới cùng: khi tạo mới là link "Thêm thông tin tùy chọn"; khi đặt lại mật khẩu là dòng giải thích
+            lnkThongTinThem.Visible = _mode == Mode.Create || reset;
+            tlpForm.RowStyles[8].SizeType = lnkThongTinThem.Visible ? SizeType.AutoSize : SizeType.Absolute;
             tlpForm.RowStyles[8].Height = 0;
-            lnkThongTinThem.Text = _showOptionalFields ? "Ẩn thông tin tùy chọn" : "Thêm thông tin tùy chọn";
+            lnkThongTinThem.Text = reset
+                ? $"Dùng khi người dùng quên mật khẩu. Mật khẩu cũ của \"{txtTenDangNhap.Text}\" sẽ không dùng được nữa; "
+                  + "hãy báo mật khẩu mới (tối thiểu 6 ký tự) cho người dùng để đăng nhập."
+                : _showOptionalFields ? "Ẩn thông tin tùy chọn" : "Thêm thông tin tùy chọn";
+            lnkThongTinThem.LinkArea = new LinkArea(0, reset ? 0 : lnkThongTinThem.Text.Length);
+            lnkThongTinThem.ForeColor = Color.FromArgb(100, 116, 139);
+            lnkThongTinThem.MaximumSize = new Size(txtMatKhau.Width, 0);
             tlpForm.ResumeLayout(true);
             if (Visible)
             {

@@ -130,7 +130,7 @@ namespace EventManager.UI.Services
             var response = await _httpClient.GetAsync(url);
             if (response.IsSuccessStatusCode)
                 return await response.Content.ReadFromJsonAsync<T>();
-            throw new Exception(await ReadMessageAsync(response));
+            throw new ApiException(response.StatusCode, await ReadMessageAsync(response));
         }
 
         public async Task<DashboardSummaryDto> GetDashboardSummaryAsync()
@@ -138,7 +138,32 @@ namespace EventManager.UI.Services
             var response = await _httpClient.GetAsync("api/canbo/dashboard/summary");
             if (response.IsSuccessStatusCode)
                 return await response.Content.ReadFromJsonAsync<DashboardSummaryDto>();
-            throw new Exception(await ReadMessageAsync(response));
+            throw new ApiException(response.StatusCode, await ReadMessageAsync(response));
+        }
+
+        /// <summary>
+        /// Thống kê sự kiện và người tham gia trong khoảng ngày (null = năm hiện tại).
+        /// </summary>
+        public async Task<(ReportDataDto Data, string Error)> GetReportStatisticsAsync(DateTime? fromDate, DateTime? toDate)
+        {
+            var parts = new List<string>();
+            if (fromDate.HasValue)
+                parts.Add("fromDate=" + Uri.EscapeDataString(fromDate.Value.ToString("yyyy-MM-dd")));
+            if (toDate.HasValue)
+                parts.Add("toDate=" + Uri.EscapeDataString(toDate.Value.ToString("yyyy-MM-dd")));
+            var query = "api/canbo/reports/statistics" + (parts.Count > 0 ? "?" + string.Join("&", parts) : "");
+
+            try
+            {
+                var response = await _httpClient.GetAsync(query);
+                if (response.IsSuccessStatusCode)
+                    return (await response.Content.ReadFromJsonAsync<ReportDataDto>(), null);
+                return (null, await ReadMessageAsync(response));
+            }
+            catch (Exception ex)
+            {
+                return (null, $"Không kết nối được API: {ex.Message}");
+            }
         }
 
         public async Task<List<CanBoDashboardEventDto>> GetCanBoAllEventsAsync()
@@ -146,39 +171,7 @@ namespace EventManager.UI.Services
             var response = await _httpClient.GetAsync("api/canbo/dashboard/events");
             if (response.IsSuccessStatusCode)
                 return await response.Content.ReadFromJsonAsync<List<CanBoDashboardEventDto>>() ?? new List<CanBoDashboardEventDto>();
-            throw new Exception(await ReadMessageAsync(response));
-        }
-
-        /// <summary>
-        /// Lấy dữ liệu thống kê để vẽ biểu đồ.
-        /// fromDate / toDate có thể null (BE mặc định năm hiện tại).
-        /// </summary>
-        public async Task<(ReportDataDto Data, string Error)> GetReportStatisticsAsync(DateTime? fromDate, DateTime? toDate)
-        {
-            var query = "api/canbo/reports/statistics";
-            var parts = new List<string>();
-
-            if (fromDate.HasValue)
-                parts.Add("fromDate=" + Uri.EscapeDataString(fromDate.Value.ToString("yyyy-MM-dd")));
-            if (toDate.HasValue)
-                parts.Add("toDate=" + Uri.EscapeDataString(toDate.Value.ToString("yyyy-MM-dd")));
-
-            if (parts.Count > 0)
-                query += "?" + string.Join("&", parts);
-
-            try
-            {
-                var response = await _httpClient.GetAsync(query);
-                if (response.IsSuccessStatusCode)
-                    return (await response.Content.ReadFromJsonAsync<ReportDataDto>(), null);
-
-                var body = await response.Content.ReadAsStringAsync();
-                return (null, $"HTTP {(int)response.StatusCode}: {body}");
-            }
-            catch (Exception ex)
-            {
-                return (null, $"Không kết nối được API: {ex.Message}");
-            }
+            throw new ApiException(response.StatusCode, await ReadMessageAsync(response));
         }
 
         // ==========================================
@@ -189,7 +182,7 @@ namespace EventManager.UI.Services
             var response = await _httpClient.GetAsync("api/canbo/documents");
             if (response.IsSuccessStatusCode)
                 return await response.Content.ReadFromJsonAsync<List<DocumentDto>>() ?? new List<DocumentDto>();
-            throw new Exception(await ReadMessageAsync(response));
+            throw new ApiException(response.StatusCode, await ReadMessageAsync(response));
         }
 
         /// <summary>Sự kiện cán bộ phụ trách, để gắn tài liệu khi tải lên</summary>
@@ -225,49 +218,7 @@ namespace EventManager.UI.Services
             using var response = await _httpClient.GetAsync("api/canbo/notifications");
             if (response.IsSuccessStatusCode)
                 return await response.Content.ReadFromJsonAsync<List<NotificationDto>>() ?? new List<NotificationDto>();
-            throw new Exception(await ReadMessageAsync(response));
-        }
-
-        public async Task<(bool Success, string Message)> CreateNotificationAsync(NotificationDto notification)
-        {
-            try
-            {
-                var response = await _httpClient.PostAsJsonAsync("api/canbo/notifications", notification);
-                string msg = await ReadMessageAsync(response);
-                return (response.IsSuccessStatusCode, msg);
-            }
-            catch (Exception ex)
-            {
-                return (false, "Lỗi kết nối: " + ex.Message);
-            }
-        }
-
-        public async Task<(bool Success, string Message)> UpdateNotificationAsync(NotificationDto notification)
-        {
-            try
-            {
-                var response = await _httpClient.PutAsJsonAsync($"api/canbo/notifications/{notification.NotificationCode}", notification);
-                string msg = await ReadMessageAsync(response);
-                return (response.IsSuccessStatusCode, msg);
-            }
-            catch (Exception ex)
-            {
-                return (false, "Lỗi kết nối: " + ex.Message);
-            }
-        }
-
-        public async Task<(bool Success, string Message)> DeleteNotificationAsync(string notificationCode)
-        {
-            try
-            {
-                var response = await _httpClient.DeleteAsync($"api/canbo/notifications/{notificationCode}");
-                string msg = await ReadMessageAsync(response);
-                return (response.IsSuccessStatusCode, msg);
-            }
-            catch (Exception ex)
-            {
-                return (false, "Lỗi kết nối: " + ex.Message);
-            }
+            throw new ApiException(response.StatusCode, await ReadMessageAsync(response));
         }
 
         // ==========================================
@@ -278,7 +229,7 @@ namespace EventManager.UI.Services
             var response = await _httpClient.GetAsync("api/canbo/participants/events");
             if (response.IsSuccessStatusCode)
                 return await response.Content.ReadFromJsonAsync<List<ParticipantEventDto>>() ?? new List<ParticipantEventDto>();
-            throw new Exception(await ReadMessageAsync(response));
+            throw new ApiException(response.StatusCode, await ReadMessageAsync(response));
         }
 
         public async Task<List<ParticipantItemDto>> GetParticipantsByEventAsync(long? suKienId, string? search = null, string? diemDanh = null)
@@ -295,22 +246,7 @@ namespace EventManager.UI.Services
             var response = await _httpClient.GetAsync(url);
             if (response.IsSuccessStatusCode)
                 return await response.Content.ReadFromJsonAsync<List<ParticipantItemDto>>() ?? new List<ParticipantItemDto>();
-            throw new Exception(await ReadMessageAsync(response));
-        }
-
-        public async Task<(bool Success, string Message)> UpdateParticipantAttendanceSingleAsync(long dangKyId, string diemDanh)
-        {
-            try
-            {
-                var body = new UpdateAttendanceItemDto { DangKyId = dangKyId, DiemDanh = diemDanh };
-                var response = await _httpClient.PutAsJsonAsync($"api/canbo/participants/attendance/{dangKyId}", body);
-                string msg = await ReadMessageAsync(response);
-                return (response.IsSuccessStatusCode, msg);
-            }
-            catch (Exception ex)
-            {
-                return (false, "Lỗi kết nối: " + ex.Message);
-            }
+            throw new ApiException(response.StatusCode, await ReadMessageAsync(response));
         }
 
         public async Task<(bool Success, string Message, int UpdatedCount)> UpdateParticipantAttendanceBatchAsync(List<UpdateAttendanceItemDto> updates)
@@ -323,23 +259,8 @@ namespace EventManager.UI.Services
             }
             catch (Exception ex)
             {
-                return (false, "Lỗi kết nối: " + ex.Message, 0);
+                return (false, FriendlyMessage(ex), 0);
             }
-        }
-
-        public async Task<List<ParticipantDto>> GetParticipantsAsync()
-        {
-            var response = await _httpClient.GetAsync("api/canbo/participants");
-            if (response.IsSuccessStatusCode)
-                return await response.Content.ReadFromJsonAsync<List<ParticipantDto>>();
-            return new List<ParticipantDto>();
-        }
-
-        public async Task<bool> UpdateAttendanceStatusAsync(string participantCode, string attendanceStatus)
-        {
-            var body = new { AttendanceStatus = attendanceStatus };
-            var response = await _httpClient.PutAsJsonAsync($"api/canbo/participants/{participantCode}/attendance", body);
-            return response.IsSuccessStatusCode;
         }
 
         // ==========================================
@@ -381,7 +302,7 @@ namespace EventManager.UI.Services
             var response = await _httpClient.GetAsync("api/canbo/plans");
             if (response.IsSuccessStatusCode)
                 return await response.Content.ReadFromJsonAsync<List<CanBoPlanDto>>() ?? new List<CanBoPlanDto>();
-            throw new Exception(await ReadMessageAsync(response));
+            throw new ApiException(response.StatusCode, await ReadMessageAsync(response));
         }
 
         public async Task<(bool Success, string Message)> SavePlanAsync(CanBoPlanDto plan)
@@ -406,7 +327,7 @@ namespace EventManager.UI.Services
             var response = await _httpClient.GetAsync("api/sinhvien/notifications");
             if (response.IsSuccessStatusCode)
                 return await response.Content.ReadFromJsonAsync<List<StudentNotificationDto>>() ?? new List<StudentNotificationDto>();
-            throw new Exception(await ReadMessageAsync(response));
+            throw new ApiException(response.StatusCode, await ReadMessageAsync(response));
         }
 
         public async Task<List<RegistrationDto>> GetMyRegistrationsAsync(int userId)
@@ -432,36 +353,6 @@ namespace EventManager.UI.Services
             return (response.IsSuccessStatusCode, await ReadMessageAsync(response));
         }
 
-        // --- Đánh giá và phản hồi ---
-        public async Task<List<StudentEventDto>> GetFeedbackEligibleEventsAsync(int userId)
-        {
-            var response = await _httpClient.GetAsync($"api/sinhvien/feedbacks/eligible-events?userId={userId}");
-            if (response.IsSuccessStatusCode)
-                return await response.Content.ReadFromJsonAsync<List<StudentEventDto>>();
-            return new List<StudentEventDto>();
-        }
-
-        public async Task<List<FeedbackDto>> GetMyFeedbacksAsync(int userId)
-        {
-            var response = await _httpClient.GetAsync($"api/sinhvien/feedbacks?userId={userId}");
-            if (response.IsSuccessStatusCode)
-                return await response.Content.ReadFromJsonAsync<List<FeedbackDto>>();
-            return new List<FeedbackDto>();
-        }
-
-        public async Task<(bool Success, string Message)> SubmitFeedbackAsync(int userId, int eventId, int rating, string comment)
-        {
-            var body = new { UserId = userId, EventId = eventId, Rating = rating, Comment = comment };
-            var response = await _httpClient.PostAsJsonAsync("api/sinhvien/feedbacks", body);
-            return (response.IsSuccessStatusCode, await ReadMessageAsync(response));
-        }
-
-        public async Task<(bool Success, string Message)> DeleteFeedbackAsync(int feedbackId, int userId)
-        {
-            var response = await _httpClient.DeleteAsync($"api/sinhvien/feedbacks/{feedbackId}?userId={userId}");
-            return (response.IsSuccessStatusCode, await ReadMessageAsync(response));
-        }
-
         // --- Thông tin cá nhân ---
         public async Task<StudentProfileDto> GetStudentProfileAsync(int userId)
         {
@@ -477,129 +368,12 @@ namespace EventManager.UI.Services
             return (response.IsSuccessStatusCode, await ReadMessageAsync(response));
         }
 
-        // ── Quản lý công việc (Tasks) ──────────────────────────────
-        public async Task<List<TaskItemDto>> GetTasksAsync(string search = null, string trangThai = null, long? suKienId = null)
+        /// <summary>Cán bộ tự đổi mật khẩu của tài khoản đang đăng nhập.</summary>
+        public async Task<(bool Success, string Message)> ChangeCanBoPasswordAsync(string currentPassword, string newPassword)
         {
-            var queryParams = new List<string>();
-            if (!string.IsNullOrWhiteSpace(search))
-                queryParams.Add($"search={Uri.EscapeDataString(search)}");
-            if (!string.IsNullOrWhiteSpace(trangThai))
-                queryParams.Add($"trangThai={Uri.EscapeDataString(trangThai)}");
-            if (suKienId.HasValue && suKienId.Value > 0)
-                queryParams.Add($"suKienId={suKienId.Value}");
-
-            string url = "api/canbo/tasks" + (queryParams.Count > 0 ? "?" + string.Join("&", queryParams) : "");
-            var response = await _httpClient.GetAsync(url);
-            if (response.IsSuccessStatusCode)
-            {
-                return await response.Content.ReadFromJsonAsync<List<TaskItemDto>>() ?? new List<TaskItemDto>();
-            }
-            throw new Exception(await ReadMessageAsync(response));
-        }
-
-        public async Task<TaskSummaryDto> GetTaskSummaryAsync()
-        {
-            var response = await _httpClient.GetAsync("api/canbo/tasks/summary");
-            if (response.IsSuccessStatusCode)
-            {
-                return await response.Content.ReadFromJsonAsync<TaskSummaryDto>();
-            }
-            throw new Exception(await ReadMessageAsync(response));
-        }
-
-        public async Task<List<TaskEventOptionDto>> GetTaskEventsAsync()
-        {
-            var response = await _httpClient.GetAsync("api/canbo/tasks/events");
-            if (response.IsSuccessStatusCode)
-            {
-                return await response.Content.ReadFromJsonAsync<List<TaskEventOptionDto>>() ?? new List<TaskEventOptionDto>();
-            }
-            throw new Exception(await ReadMessageAsync(response));
-        }
-
-        public async Task<List<TaskUserOptionDto>> GetTaskUsersAsync()
-        {
-            var response = await _httpClient.GetAsync("api/canbo/tasks/users");
-            if (response.IsSuccessStatusCode)
-            {
-                return await response.Content.ReadFromJsonAsync<List<TaskUserOptionDto>>() ?? new List<TaskUserOptionDto>();
-            }
-            throw new Exception(await ReadMessageAsync(response));
-        }
-
-        public async Task<TaskItemDto> GetTaskByIdAsync(long id)
-        {
-            var response = await _httpClient.GetAsync($"api/canbo/tasks/{id}");
-            if (response.IsSuccessStatusCode)
-            {
-                return await response.Content.ReadFromJsonAsync<TaskItemDto>();
-            }
-            throw new Exception(await ReadMessageAsync(response));
-        }
-
-        public async Task<(bool Success, string Message)> CreateTaskAsync(CreateTaskDto dto)
-        {
-            try
-            {
-                var response = await _httpClient.PostAsJsonAsync("api/canbo/tasks", dto);
-                return (response.IsSuccessStatusCode, await ReadMessageAsync(response));
-            }
-            catch (Exception ex)
-            {
-                return (false, ex.Message);
-            }
-        }
-
-        public async Task<(bool Success, string Message)> UpdateTaskAsync(long id, UpdateTaskDto dto)
-        {
-            try
-            {
-                var response = await _httpClient.PutAsJsonAsync($"api/canbo/tasks/{id}", dto);
-                return (response.IsSuccessStatusCode, await ReadMessageAsync(response));
-            }
-            catch (Exception ex)
-            {
-                return (false, ex.Message);
-            }
-        }
-
-        public async Task<(bool Success, string Message)> AssignTaskAsync(long id, string nhanSu)
-        {
-            try
-            {
-                var response = await _httpClient.PutAsJsonAsync($"api/canbo/tasks/{id}/assign", new AssignTaskDto { NhanSu = nhanSu });
-                return (response.IsSuccessStatusCode, await ReadMessageAsync(response));
-            }
-            catch (Exception ex)
-            {
-                return (false, ex.Message);
-            }
-        }
-
-        public async Task<(bool Success, string Message)> CompleteTaskAsync(long id)
-        {
-            try
-            {
-                var response = await _httpClient.PutAsync($"api/canbo/tasks/{id}/complete", null);
-                return (response.IsSuccessStatusCode, await ReadMessageAsync(response));
-            }
-            catch (Exception ex)
-            {
-                return (false, ex.Message);
-            }
-        }
-
-        public async Task<(bool Success, string Message)> DeleteTaskAsync(long id)
-        {
-            try
-            {
-                var response = await _httpClient.DeleteAsync($"api/canbo/tasks/{id}");
-                return (response.IsSuccessStatusCode, await ReadMessageAsync(response));
-            }
-            catch (Exception ex)
-            {
-                return (false, ex.Message);
-            }
+            var response = await _httpClient.PutAsJsonAsync("api/canbo/account/password",
+                new { CurrentPassword = currentPassword, NewPassword = newPassword });
+            return (response.IsSuccessStatusCode, await ReadMessageAsync(response));
         }
 
         /// <summary>

@@ -26,11 +26,12 @@ namespace EventManager.UI.Forms.Admin
             dgvChiTiet.Rows.Add("Địa điểm", plan.Location);
             dgvChiTiet.Rows.Add("Thời gian", $"{plan.StartDate:dd/MM/yyyy} - {plan.EndDate:dd/MM/yyyy}");
             dgvChiTiet.Rows.Add("Ngân sách", plan.Budget.ToString("N0") + " đ");
+            dgvChiTiet.Rows.Add("Số chỗ", plan.MaxParticipants > 0 ? plan.MaxParticipants.ToString() : "Không giới hạn");
             dgvChiTiet.Rows.Add("Trạng thái", plan.Status);
             if (!string.IsNullOrWhiteSpace(plan.ReviewNote))
                 dgvChiTiet.Rows.Add("Ghi chú duyệt", plan.ReviewNote);
             if (plan.EventId.HasValue)
-                dgvChiTiet.Rows.Add("Sự kiện đã tạo", "Mã sự kiện " + plan.EventId.Value);
+                dgvChiTiet.Rows.Add("Sự kiện đã tạo", "Đã tạo sự kiện từ kế hoạch này");
         }
 
         private void DuyetKeHoachForm_Load(object sender, EventArgs e)

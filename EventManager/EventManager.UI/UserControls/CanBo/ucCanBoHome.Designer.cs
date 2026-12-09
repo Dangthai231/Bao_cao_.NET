@@ -28,21 +28,16 @@ namespace EventManager.UI.UserControls
             lblSoViec = new Label();
             lblTieuDe = new Label();
             dgvSapDienRa = new DataGridView();
-            pnlThaoTac = new FlowLayoutPanel();
             pnlThongKe = new TableLayoutPanel();
             lblTrangThai = new Label();
             lblTongTaiKhoan = new AdminMetricLabel();
             lblTongSuKien = new AdminMetricLabel();
             lblSapDienRa = new AdminMetricLabel();
             lblDaDang = new AdminMetricLabel();
-            btnTaiLai = new Button();
             btnXemSuKien = new Button();
-            btnCongViecCho = new Button();
-            btnThongBaoCho = new Button();
             btnDiemDanhCho = new Button();
 
             ((System.ComponentModel.ISupportInitialize)dgvSapDienRa).BeginInit();
-            pnlThaoTac.SuspendLayout();
             pnlThongKe.SuspendLayout();
             pnlSuKien.SuspendLayout();
             pnlChoXuLy.SuspendLayout();
@@ -116,12 +111,6 @@ namespace EventManager.UI.UserControls
             pnlThongKe.Controls.Add(lblSapDienRa, 2, 0);
             pnlThongKe.Controls.Add(lblDaDang, 3, 0);
 
-            pnlThaoTac.Name = "pnlThaoTac";
-            pnlThaoTac.Dock = DockStyle.Top;
-            pnlThaoTac.AutoSize = true;
-            pnlThaoTac.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            pnlThaoTac.MinimumSize = new Size(0, 46);
-            pnlThaoTac.Padding = new Padding(0, 4, 0, 0);
 
             void StyleActionButton(Button btn, string name, string text, Padding margin)
             {
@@ -142,11 +131,8 @@ namespace EventManager.UI.UserControls
                 btn.Cursor = Cursors.Hand;
             }
 
-            StyleActionButton(btnTaiLai, "btnTaiLai", "Tải lại", new Padding(0, 0, 10, 6));
-            btnTaiLai.AutoSize = true;
-            pnlThaoTac.Controls.Add(btnTaiLai);
 
-            // ── Bảng Sự kiện sắp diễn ra ──
+            // ── Bảng Tình hình sự kiện (mọi sự kiện, xếp theo trạng thái) ──
             dgvSapDienRa.Name = "dgvSapDienRa";
             dgvSapDienRa.Dock = DockStyle.Fill;
             dgvSapDienRa.ReadOnly = true;
@@ -211,7 +197,7 @@ namespace EventManager.UI.UserControls
             pnlSuKien.BackColor = Color.White;
 
             lblSuKien.Name = "lblSuKien";
-            lblSuKien.Text = "Sự kiện sắp diễn ra";
+            lblSuKien.Text = "Tình hình sự kiện";
             lblSuKien.Font = new Font("Segoe UI", 13F, FontStyle.Bold);
             lblSuKien.Height = 32;
             lblSuKien.Dock = DockStyle.Top;
@@ -229,11 +215,9 @@ namespace EventManager.UI.UserControls
             pnlChoXuLy.Padding = new Padding(14);
             pnlChoXuLy.BackColor = Color.White;
             pnlChoXuLy.ColumnCount = 1;
-            pnlChoXuLy.RowCount = 6;
+            pnlChoXuLy.RowCount = 4;
             pnlChoXuLy.RowStyles.Add(new RowStyle(SizeType.Absolute, 32F));
             pnlChoXuLy.RowStyles.Add(new RowStyle(SizeType.Absolute, 24F));
-            pnlChoXuLy.RowStyles.Add(new RowStyle(SizeType.Absolute, 48F));
-            pnlChoXuLy.RowStyles.Add(new RowStyle(SizeType.Absolute, 48F));
             pnlChoXuLy.RowStyles.Add(new RowStyle(SizeType.Absolute, 48F));
             pnlChoXuLy.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
@@ -246,35 +230,23 @@ namespace EventManager.UI.UserControls
             lblSoViec.Text = "— việc đang chờ";
             lblSoViec.Dock = DockStyle.Fill;
 
-            StyleActionButton(btnCongViecCho, "btnCongViecCho", "Công việc cần xử lý", new Padding(0, 2, 0, 6));
-            btnCongViecCho.Dock = DockStyle.Fill;
-            btnCongViecCho.TextAlign = ContentAlignment.MiddleLeft;
-
-            StyleActionButton(btnThongBaoCho, "btnThongBaoCho", "Thông báo nháp / chờ", new Padding(0, 2, 0, 6));
-            btnThongBaoCho.Dock = DockStyle.Fill;
-            btnThongBaoCho.TextAlign = ContentAlignment.MiddleLeft;
-
-            StyleActionButton(btnDiemDanhCho, "btnDiemDanhCho", "Sinh viên chưa điểm danh", new Padding(0, 2, 0, 6));
+StyleActionButton(btnDiemDanhCho, "btnDiemDanhCho", "Sinh viên chưa điểm danh", new Padding(0, 2, 0, 6));
             btnDiemDanhCho.Dock = DockStyle.Fill;
             btnDiemDanhCho.TextAlign = ContentAlignment.MiddleLeft;
 
             pnlChoXuLy.Controls.Add(lblChoXuLy, 0, 0);
             pnlChoXuLy.Controls.Add(lblSoViec, 0, 1);
-            pnlChoXuLy.Controls.Add(btnCongViecCho, 0, 2);
-            pnlChoXuLy.Controls.Add(btnThongBaoCho, 0, 3);
-            pnlChoXuLy.Controls.Add(btnDiemDanhCho, 0, 4);
+            pnlChoXuLy.Controls.Add(btnDiemDanhCho, 0, 2);
 
             layTongQuan.Controls.Add(pnlSuKien, 0, 0);
             layTongQuan.Controls.Add(pnlChoXuLy, 1, 0);
 
             Controls.Add(layTongQuan);
-            Controls.Add(pnlThaoTac);
             Controls.Add(pnlThongKe);
             Controls.Add(lblTieuDe);
             Controls.Add(lblTrangThai);
 
             pnlThongKe.ResumeLayout(false);
-            pnlThaoTac.ResumeLayout(false);
             pnlSuKien.ResumeLayout(false);
             pnlChoXuLy.ResumeLayout(false);
             layTongQuan.ResumeLayout(false);
@@ -290,13 +262,9 @@ namespace EventManager.UI.UserControls
         private Label lblChoXuLy;
         private Label lblSoViec;
         private DataGridView dgvSapDienRa;
-        private FlowLayoutPanel pnlThaoTac;
         private TableLayoutPanel pnlThongKe;
         private Label lblTrangThai;
-        private Button btnTaiLai;
         private Button btnXemSuKien;
-        private Button btnCongViecCho;
-        private Button btnThongBaoCho;
         private Button btnDiemDanhCho;
         private Label lblTieuDe;
         private AdminMetricLabel lblTongTaiKhoan;

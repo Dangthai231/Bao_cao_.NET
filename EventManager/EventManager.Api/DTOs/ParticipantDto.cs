@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace EventManager.Api.DTOs
@@ -39,17 +39,5 @@ namespace EventManager.Api.DTOs
     {
         public long DangKyId { get; set; }
         public string DiemDanh { get; set; } = string.Empty;
-    }
-
-    // DTO cũ để đảm bảo tương thích ngược
-    public class ParticipantDto
-    {
-        public string ParticipantCode { get; set; } = string.Empty; // Mã (VD: TG001)
-        public string FullName { get; set; } = string.Empty;        // Họ tên
-        public string Email { get; set; } = string.Empty;           // Email
-        public string PhoneNumber { get; set; } = string.Empty;     // Số điện thoại
-        public string Role { get; set; } = string.Empty;            // Vai trò
-        public string AttendanceStatus { get; set; } = string.Empty;// Điểm danh
-        public string ConfirmationStatus { get; set; } = string.Empty;// Trạng thái
     }
 }

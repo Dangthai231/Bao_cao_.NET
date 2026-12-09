@@ -20,6 +20,7 @@ namespace EventManager.UI.UserControls.SinhVien
         public ucSuKienCuaToi(UserSession session)
         {
             InitializeComponent();
+            lblTitle.Text = "Sự kiện của tôi"; // cùng tên với mục menu
             SinhVienTheme.UseStatusBadges(dgvRegistrations, colEventStatus, colConfirmation, colAttendance);
             _apiService = ApiService.Instance;
             _session = session;
@@ -60,7 +61,7 @@ namespace EventManager.UI.UserControls.SinhVien
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Lỗi tải danh sách đăng ký: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                UiHelper.ShowError(ex, "Lỗi tải danh sách đăng ký.");
             }
             finally
             {
@@ -101,8 +102,7 @@ namespace EventManager.UI.UserControls.SinhVien
                 return;
             }
 
-            string info = $"Mã đăng ký: {r.ParticipantCode}\n" +
-                          $"Sự kiện: {r.EventTitle}\n" +
+            string info = $"Sự kiện: {r.EventTitle}\n" +
                           $"Thời gian: {r.StartDate:dd/MM/yyyy HH:mm}" + (r.EndDate.HasValue ? $" - {r.EndDate:dd/MM/yyyy HH:mm}" : "") + "\n" +
                           $"Địa điểm: {(string.IsNullOrWhiteSpace(r.Location) ? "Đang cập nhật" : r.Location)}\n" +
                           $"Trạng thái sự kiện: {r.EventStatus}\n" +
@@ -138,7 +138,7 @@ namespace EventManager.UI.UserControls.SinhVien
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Lỗi kết nối máy chủ: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                UiHelper.ShowError(ex);
             }
         }
     }

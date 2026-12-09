@@ -58,7 +58,7 @@ namespace EventManager.UI.UserControls.SinhVien
             }
             catch (Exception ex)
             {
-                if (!silent && !IsDisposed) MessageBox.Show("Không tải được thông báo: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                if (!silent && !IsDisposed) UiHelper.ShowError(ex, "Không tải được thông báo.");
             }
             finally
             {

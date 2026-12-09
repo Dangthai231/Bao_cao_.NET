@@ -36,8 +36,6 @@ namespace EventManager.UI.UserControls.Admin
             btnXoaLoc = new Button();
             pnlTieuDeDanhSach = new Panel();
             lblDanhSach = new Label();
-            pnlLamMoiLoc = new Panel();
-            btnLamMoi = new Button();
             btnTaoThongBao = new Button();
             pnlThongKe = new TableLayoutPanel();
             lblTong = new AdminMetricLabel();
@@ -55,7 +53,6 @@ namespace EventManager.UI.UserControls.Admin
             pnlDoiTuong.SuspendLayout();
             pnlNutLoc.SuspendLayout();
             pnlTieuDeDanhSach.SuspendLayout();
-            pnlLamMoiLoc.SuspendLayout();
             pnlThongKe.SuspendLayout();
             SuspendLayout();
             // 
@@ -77,7 +74,7 @@ namespace EventManager.UI.UserControls.Admin
             lblMoTa.Name = "lblMoTa";
             lblMoTa.Size = new Size(1002, 26);
             lblMoTa.TabIndex = 2;
-            lblMoTa.Text = "Soạn, duyệt và phát hành thông báo";
+            lblMoTa.Text = "Đăng, chỉnh sửa và gỡ thông báo gửi cán bộ, sinh viên";
             // 
             // dgvThongBao
             // 
@@ -282,7 +279,7 @@ namespace EventManager.UI.UserControls.Admin
             cboTrangThaiLoc.AccessibleName = "Lọc theo trạng thái";
             cboTrangThaiLoc.Dock = DockStyle.Top;
             cboTrangThaiLoc.DropDownStyle = ComboBoxStyle.DropDownList;
-            cboTrangThaiLoc.Items.AddRange(new object[] { "Tất cả", "Chờ duyệt", "Đã đăng", "Từ chối", "Đã gỡ" });
+            cboTrangThaiLoc.Items.AddRange(new object[] { "Tất cả", "Đã đăng", "Đã gỡ" });
             cboTrangThaiLoc.SelectedIndex = 0;
             //
             // pnlDoiTuong
@@ -371,7 +368,6 @@ namespace EventManager.UI.UserControls.Admin
             // pnlTieuDeDanhSach
             // 
             pnlTieuDeDanhSach.Controls.Add(lblDanhSach);
-            pnlTieuDeDanhSach.Controls.Add(pnlLamMoiLoc);
             pnlTieuDeDanhSach.Controls.Add(btnTaoThongBao);
             pnlTieuDeDanhSach.Dock = DockStyle.Top;
             pnlTieuDeDanhSach.Location = new Point(14, 14);
@@ -390,32 +386,6 @@ namespace EventManager.UI.UserControls.Admin
             lblDanhSach.TabIndex = 0;
             lblDanhSach.Text = "Danh sách thông báo";
             lblDanhSach.TextAlign = ContentAlignment.MiddleLeft;
-            // 
-            // pnlLamMoiLoc
-            // 
-            pnlLamMoiLoc.Controls.Add(btnLamMoi);
-            pnlLamMoiLoc.Dock = DockStyle.Right;
-            pnlLamMoiLoc.Location = new Point(700, 0);
-            pnlLamMoiLoc.Margin = new Padding(0, 0, 8, 6);
-            pnlLamMoiLoc.Name = "pnlLamMoiLoc";
-            pnlLamMoiLoc.Padding = new Padding(8, 0, 8, 0);
-            pnlLamMoiLoc.Size = new Size(104, 38);
-            pnlLamMoiLoc.TabIndex = 1;
-            // 
-            // btnLamMoi
-            // 
-            btnLamMoi.BackColor = Color.White;
-            btnLamMoi.Dock = DockStyle.Fill;
-            btnLamMoi.FlatAppearance.BorderColor = Color.FromArgb(219, 228, 239);
-            btnLamMoi.FlatStyle = FlatStyle.Flat;
-            btnLamMoi.Location = new Point(8, 0);
-            btnLamMoi.Margin = new Padding(0);
-            btnLamMoi.MinimumSize = new Size(0, 25);
-            btnLamMoi.Name = "btnLamMoi";
-            btnLamMoi.Size = new Size(88, 38);
-            btnLamMoi.TabIndex = 0;
-            btnLamMoi.Text = "Làm mới";
-            btnLamMoi.UseVisualStyleBackColor = false;
             // 
             // btnTaoThongBao
             // 
@@ -557,7 +527,6 @@ namespace EventManager.UI.UserControls.Admin
             pnlNutLoc.ResumeLayout(false);
             pnlTieuDeDanhSach.ResumeLayout(false);
             pnlTieuDeDanhSach.PerformLayout();
-            pnlLamMoiLoc.ResumeLayout(false);
             pnlThongKe.ResumeLayout(false);
             ResumeLayout(false);
         }
@@ -584,8 +553,6 @@ namespace EventManager.UI.UserControls.Admin
         private TextBox txtTimKiem;
         private FlowLayoutPanel pnlNutLoc;
         private Button btnTimKiem;
-        private Panel pnlLamMoiLoc;
-        private Button btnLamMoi;
         private Button btnXoaLoc;
         private DateTimePicker dtpTuNgay;
         private DateTimePicker dtpDenNgay;

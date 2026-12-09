@@ -17,9 +17,14 @@ namespace EventManager.UI.UserControls.CanBo
         private readonly ApiService _apiService = ApiService.Instance;
         private int _editingId; // 0 = đang lập kế hoạch mới
 
+        // Ô "Số chỗ" tạo bằng code (không sửa file Designer), đặt cạnh ô Kinh phí
+        private readonly Label lblMaxParticipants = new Label();
+        private readonly NumericUpDown nudMaxParticipants = new NumericUpDown();
+
         public ucKeHoachSuKien()
         {
             InitializeComponent();
+            AddMaxParticipantsInput();
             dgvPlans.AutoGenerateColumns = false;
             ClearForm();
 
@@ -32,6 +37,25 @@ namespace EventManager.UI.UserControls.CanBo
             dgvPlans.CellFormatting += DgvPlans_CellFormatting;
         }
 
+        private void AddMaxParticipantsInput()
+        {
+            tlpForm.SetColumnSpan(lblBudget, 1);
+            lblBudget.Text = "Kinh phí (VNĐ)"; // rút gọn vì nhãn chỉ còn nửa dòng
+            lblMaxParticipants.Text = "Số chỗ";
+            new ToolTip().SetToolTip(nudMaxParticipants, "0 = không giới hạn số người đăng ký");
+            lblMaxParticipants.Dock = DockStyle.Fill;
+            lblMaxParticipants.ForeColor = lblBudget.ForeColor;
+            lblMaxParticipants.Font = lblBudget.Font;
+            lblMaxParticipants.TextAlign = ContentAlignment.BottomLeft;
+            nudMaxParticipants.Dock = DockStyle.Top;
+            nudMaxParticipants.Margin = nudBudget.Margin;
+            nudMaxParticipants.Font = nudBudget.Font;
+            nudMaxParticipants.Maximum = 100000;
+            nudMaxParticipants.Increment = 10;
+            tlpForm.Controls.Add(lblMaxParticipants, 1, 8);
+            tlpForm.Controls.Add(nudMaxParticipants, 1, 9);
+        }
+
         private async Task LoadPlansAsync()
         {
             try
@@ -42,7 +66,7 @@ namespace EventManager.UI.UserControls.CanBo
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Không tải được danh sách kế hoạch: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                UiHelper.ShowError(ex, "Không tải được danh sách kế hoạch.");
             }
             finally
             {
@@ -58,6 +82,7 @@ namespace EventManager.UI.UserControls.CanBo
             txtLocation.Clear();
             txtDescription.Clear();
             nudBudget.Value = 0;
+            nudMaxParticipants.Value = 0;
             dtpStart.Value = DateTime.Today.AddDays(7).AddHours(8);
             dtpEnd.Value = DateTime.Today.AddDays(7).AddHours(11);
             lblFormTitle.Text = "Lập kế hoạch mới";
@@ -68,7 +93,7 @@ namespace EventManager.UI.UserControls.CanBo
 
         private void SetEditable(bool editable)
         {
-            foreach (Control c in new Control[] { txtPlanName, txtObjective, txtLocation, txtDescription, nudBudget, dtpStart, dtpEnd })
+            foreach (Control c in new Control[] { txtPlanName, txtObjective, txtLocation, txtDescription, nudBudget, nudMaxParticipants, dtpStart, dtpEnd })
                 c.Enabled = editable;
             btnSave.Enabled = editable;
         }
@@ -83,6 +108,7 @@ namespace EventManager.UI.UserControls.CanBo
             txtLocation.Text = p.Location;
             txtDescription.Text = p.Description;
             nudBudget.Value = Math.Min(nudBudget.Maximum, Math.Max(0, p.Budget));
+            nudMaxParticipants.Value = Math.Min(nudMaxParticipants.Maximum, Math.Max(0, p.MaxParticipants));
             dtpStart.Value = p.StartDate < dtpStart.MinDate ? DateTime.Today : p.StartDate;
             dtpEnd.Value = p.EndDate < dtpEnd.MinDate ? dtpStart.Value : p.EndDate;
 
@@ -116,7 +142,8 @@ namespace EventManager.UI.UserControls.CanBo
                 Description = txtDescription.Text.Trim(),
                 StartDate = dtpStart.Value,
                 EndDate = dtpEnd.Value,
-                Budget = nudBudget.Value
+                Budget = nudBudget.Value,
+                MaxParticipants = (int)nudMaxParticipants.Value
             };
 
             btnSave.Enabled = false;

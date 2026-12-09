@@ -18,4 +18,11 @@ namespace EventManager.Api.DTOs
         /// <summary>true nếu tài liệu có lưu nội dung file (tải về được).</summary>
         public bool HasFile { get; set; }
     }
+
+    /// <summary>Sự kiện để chọn khi tải tài liệu lên.</summary>
+    public class EventOptionDto
+    {
+        public int Id { get; set; }
+        public string Title { get; set; } = string.Empty;
+    }
 }

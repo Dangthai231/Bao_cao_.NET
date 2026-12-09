@@ -22,12 +22,12 @@ namespace EventManager.UI.Forms.Canbo
             pnlSidebar = new Panel();
             pnlMenu = new FlowLayoutPanel();
             btnHome = new Button();
-            btnReports = new Button();
             btnDocuments = new Button();
-            btnTasks = new Button();
+            btnReports = new Button();
             btnParticipants = new Button();
             btnNotifications = new Button();
             btnPlans = new Button();
+            btnDoiMatKhau = new Button();
             lblBrand = new Label();
             lblFooter = new Label();
             btnLogout = new Button();
@@ -40,7 +40,6 @@ namespace EventManager.UI.Forms.Canbo
             txtTimKiemChung = new TextBox();
             btnTimKiemChung = new Button();
             pnlTaiKhoan = new Panel();
-            btnBell = new Button();
             pnlAvatar = new Panel();
             lblTaiKhoan = new Label();
 
@@ -99,12 +98,11 @@ namespace EventManager.UI.Forms.Canbo
 
             SetupSidebarButton(btnHome, "btnHome", "Trang chủ");
             SetupSidebarButton(btnPlans, "btnPlans", "Kế hoạch sự kiện");
-            SetupSidebarButton(btnReports, "btnReports", "Lập báo cáo và thống kê");
-            SetupSidebarButton(btnDocuments, "btnDocuments", "Quản lý tài liệu sự kiện");
-            SetupSidebarButton(btnTasks, "btnTasks", "Quản lý công việc");
-            SetupSidebarButton(btnPlans, "btnPlans", "Kế hoạch sự kiện");
             SetupSidebarButton(btnParticipants, "btnParticipants", "Quản lý người tham gia");
-            SetupSidebarButton(btnNotifications, "btnNotifications", "Quản lý thông báo");
+            SetupSidebarButton(btnReports, "btnReports", "Báo cáo thống kê");
+            SetupSidebarButton(btnDocuments, "btnDocuments", "Quản lý tài liệu sự kiện");
+            SetupSidebarButton(btnNotifications, "btnNotifications", "Thông báo");
+            SetupSidebarButton(btnDoiMatKhau, "btnDoiMatKhau", "Đổi mật khẩu");
 
             lblFooter.Name = "lblFooter";
             lblFooter.Text = "Trường Đại học Điện lực";
@@ -161,18 +159,6 @@ namespace EventManager.UI.Forms.Canbo
             pnlTaiKhoan.Padding = new Padding(0, 10, 0, 10);
             pnlTaiKhoan.BackColor = Color.White;
 
-            // Bell icon button
-            btnBell.Name = "btnBell";
-            btnBell.Text = string.Empty;
-            btnBell.AccessibleName = "Thông báo";
-            btnBell.Dock = DockStyle.Left;
-            btnBell.Width = 40;
-            btnBell.FlatStyle = FlatStyle.Flat;
-            btnBell.FlatAppearance.BorderSize = 0;
-            btnBell.FlatAppearance.MouseOverBackColor = Color.FromArgb(239, 246, 255);
-            btnBell.BackColor = Color.White;
-            btnBell.Cursor = Cursors.Hand;
-
             // Avatar circle panel
             pnlAvatar.Name = "pnlAvatar";
             pnlAvatar.Dock = DockStyle.Right;
@@ -192,7 +178,6 @@ namespace EventManager.UI.Forms.Canbo
 
             pnlTaiKhoan.Controls.Add(lblTaiKhoan);
             pnlTaiKhoan.Controls.Add(pnlAvatar);
-            pnlTaiKhoan.Controls.Add(btnBell);
 
             pnlTimNhanh.Name = "pnlTimNhanh";
             pnlTimNhanh.Dock = DockStyle.Right;
@@ -281,15 +266,15 @@ namespace EventManager.UI.Forms.Canbo
         private Panel pnlSidebar;
         private FlowLayoutPanel pnlMenu;
         private Button btnHome;
-        private Button btnReports;
         private Button btnDocuments;
-        private Button btnTasks;
+        private Button btnReports;
         private Button btnParticipants;
         private Button btnNotifications;
         private Button btnPlans;
         private Label lblBrand;
         private Label lblFooter;
         private Button btnLogout;
+        private Button btnDoiMatKhau;
 
         private Panel pnlHeader;
         private Button btnMenu;
@@ -299,7 +284,6 @@ namespace EventManager.UI.Forms.Canbo
         private TextBox txtTimKiemChung;
         private Button btnTimKiemChung;
         private Panel pnlTaiKhoan;
-        private Button btnBell;
         private Panel pnlAvatar;
         private Label lblTaiKhoan;
 
