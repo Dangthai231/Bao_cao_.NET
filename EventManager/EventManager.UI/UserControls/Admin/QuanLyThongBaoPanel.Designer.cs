@@ -74,7 +74,7 @@ namespace EventManager.UI.UserControls.Admin
             lblMoTa.Name = "lblMoTa";
             lblMoTa.Size = new Size(1002, 26);
             lblMoTa.TabIndex = 2;
-            lblMoTa.Text = "Đăng, chỉnh sửa và gỡ thông báo gửi cán bộ, sinh viên";
+            lblMoTa.Text = "Soạn, đăng, chỉnh sửa và gỡ thông báo gửi cán bộ, sinh viên";
             // 
             // dgvThongBao
             // 
@@ -279,7 +279,7 @@ namespace EventManager.UI.UserControls.Admin
             cboTrangThaiLoc.AccessibleName = "Lọc theo trạng thái";
             cboTrangThaiLoc.Dock = DockStyle.Top;
             cboTrangThaiLoc.DropDownStyle = ComboBoxStyle.DropDownList;
-            cboTrangThaiLoc.Items.AddRange(new object[] { "Tất cả", "Đã đăng", "Đã gỡ" });
+            cboTrangThaiLoc.Items.AddRange(new object[] { "Tất cả", "Chưa đăng", "Đã đăng", "Đã gỡ" });
             cboTrangThaiLoc.SelectedIndex = 0;
             //
             // pnlDoiTuong

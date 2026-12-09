@@ -47,7 +47,7 @@ namespace EventManager.Api.Services
                 }).ToList();
         }
 
-        /// <summary>Tạo thông báo và đăng ngay. Trả về mã thông báo (TBxxx).</summary>
+        /// <summary>Tạo thông báo ở trạng thái "Chưa đăng" (người nhận chưa thấy). Trả về mã thông báo (TBxxx).</summary>
         public async Task<string> CreateAsync(AdminNotificationRequest request, int adminId)
         {
             CheckRequest(request);
@@ -55,7 +55,7 @@ namespace EventManager.Api.Services
             var notification = new Notification
             {
                 NotificationCode = null, // có mã sau khi lưu (cần Id); null không vi phạm chỉ mục UNIQUE
-                Status = NotificationStatus.Published,
+                Status = NotificationStatus.Draft,
                 CreatedById = adminId,
                 SendDate = DateTime.Now,
                 SentAt = DateTime.Now
@@ -81,6 +81,31 @@ namespace EventManager.Api.Services
             await _context.SaveChangesAsync();
         }
 
+        /// <summary>
+        /// Đăng thông báo "Chưa đăng" → "Đã đăng"; từ lúc này Cán bộ / Sinh viên mới thấy.
+        /// Câu UPDATE có điều kiện Status = "Chưa đăng" nên nếu bấm Đăng 2 lần (hoặc 2 Admin cùng bấm)
+        /// thì chỉ 1 lần cập nhật được, lần sau báo lỗi trạng thái — không đăng trùng.
+        /// </summary>
+        public async Task PublishAsync(int id)
+        {
+            var notification = await _context.Notifications.AsNoTracking().FirstOrDefaultAsync(n => n.Id == id)
+                               ?? throw AppException.NotFound();
+            if (notification.Status != NotificationStatus.Draft)
+                throw AppException.WrongState(NotificationRules.DisplayStatus(notification.Status));
+            if (string.IsNullOrWhiteSpace(notification.Title) || string.IsNullOrWhiteSpace(notification.Content))
+                throw AppException.BadRequest("Thông báo chưa có tiêu đề hoặc nội dung, vui lòng sửa trước khi đăng.");
+
+            var now = DateTime.Now;
+            int updated = await _context.Notifications
+                .Where(n => n.Id == id && n.Status == NotificationStatus.Draft)
+                .ExecuteUpdateAsync(s => s
+                    .SetProperty(n => n.Status, NotificationStatus.Published)
+                    .SetProperty(n => n.SendDate, now)   // ngày gửi = lúc đăng
+                    .SetProperty(n => n.SentAt, now));
+            if (updated == 0)
+                throw AppException.Conflict("Thông báo vừa được đăng hoặc thay đổi, vui lòng tải lại danh sách.");
+        }
+
         /// <summary>Gỡ thông báo đã đăng (Cán bộ và Sinh viên không còn thấy).</summary>
         public async Task WithdrawAsync(int id)
         {
@@ -92,21 +117,39 @@ namespace EventManager.Api.Services
             await _context.SaveChangesAsync();
         }
 
+        /// <summary>
+        /// Xóa hẳn thông báo "Chưa đăng" (bản nháp tạo nhầm; chưa ai nhìn thấy).
+        /// Thông báo đã đăng / đã gỡ không xóa được để giữ lịch sử.
+        /// Câu DELETE có điều kiện Status = "Chưa đăng" nên nếu bản nháp vừa được đăng thì không bị xóa nhầm.
+        /// </summary>
+        public async Task DeleteDraftAsync(int id)
+        {
+            int deleted = await _context.Notifications
+                .Where(n => n.Id == id && n.Status == NotificationStatus.Draft)
+                .ExecuteDeleteAsync();
+            if (deleted > 0) return;
+
+            // Không xóa được: hoặc không tồn tại, hoặc không còn là bản nháp
+            var notification = await _context.Notifications.AsNoTracking().FirstOrDefaultAsync(n => n.Id == id)
+                               ?? throw AppException.NotFound();
+            throw AppException.Conflict($"Chỉ xóa được thông báo \"Chưa đăng\". Thông báo này đang \"{NotificationRules.DisplayStatus(notification.Status)}\".");
+        }
+
         // ───────────── Cán bộ ─────────────
 
-        /// <summary>Thông báo cán bộ được xem: của chính mình, hoặc đã đăng cho "Tất cả"/"Cán bộ". Admin xem hết.</summary>
+        /// <summary>Thông báo cán bộ được xem: chỉ thông báo "Đã đăng" cho "Tất cả"/"Cán bộ". Admin xem hết.</summary>
         public async Task<List<NotificationDto>> GetForStaffAsync(CurrentUser user)
         {
+            // Lọc "Đã đăng" ngay trong câu truy vấn: bản nháp không bao giờ rời khỏi CSDL
             var notifications = await _context.Notifications.AsNoTracking()
+                .Where(n => user.IsAdmin || n.Status == NotificationStatus.Published)
                 .OrderByDescending(n => n.SendDate)
                 .ThenByDescending(n => n.Id)
                 .ToListAsync();
             var userNames = await GetUserNamesAsync();
 
             return notifications
-                .Where(n => user.IsAdmin
-                         || n.CreatedById == user.Id
-                         || (n.Status == NotificationStatus.Published && NotificationRules.IsForStaff(n.TargetAudience)))
+                .Where(n => user.IsAdmin || NotificationRules.IsForStaff(n.TargetAudience))
                 .Select(n => new NotificationDto
                 {
                     Id = n.Id,
