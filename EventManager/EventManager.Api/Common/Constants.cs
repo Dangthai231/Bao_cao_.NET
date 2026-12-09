@@ -74,6 +74,7 @@ namespace EventManager.Api.Common
     /// <summary>Trạng thái thông báo: Admin đăng là hiển thị ngay, gỡ là ẩn.</summary>
     public static class NotificationStatus
     {
+        public const string Draft = "Chưa đăng";      // vừa tạo, chỉ Admin thấy
         public const string Published = "Đã đăng";
         public const string Removed = "Đã gỡ";
     }

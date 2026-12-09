@@ -53,9 +53,16 @@ namespace EventManager.Api.Common
     /// <summary>Quy tắc hiển thị thông báo.</summary>
     public static class NotificationRules
     {
-        /// <summary>Chỉ còn 2 trạng thái. Thông báo cũ chưa đăng (từ bước duyệt đã bỏ) coi như đã gỡ.</summary>
-        public static string DisplayStatus(string? status)
-            => status?.Trim() == NotificationStatus.Published ? NotificationStatus.Published : NotificationStatus.Removed;
+        /// <summary>
+        /// 3 trạng thái: Chưa đăng → Đã đăng → Đã gỡ.
+        /// Giá trị cũ khác (từ bước duyệt đã bỏ) coi như đã gỡ.
+        /// </summary>
+        public static string DisplayStatus(string? status) => status?.Trim() switch
+        {
+            NotificationStatus.Draft => NotificationStatus.Draft,
+            NotificationStatus.Published => NotificationStatus.Published,
+            _ => NotificationStatus.Removed
+        };
 
         /// <summary>Đưa đối tượng nhận về 3 giá trị: Tất cả / Cán bộ / Sinh viên (vẫn nhận tên cũ trong CSDL).</summary>
         public static string Audience(string? audience) => audience?.Trim() switch

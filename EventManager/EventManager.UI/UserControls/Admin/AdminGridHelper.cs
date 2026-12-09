@@ -273,6 +273,7 @@ namespace EventManager.UI.UserControls.Admin
                 "Từ chối" => "\uE711", // Cancel
                 "Đăng" => "\uE74A", // Upload
                 "Gỡ" => "\uE738", // Remove
+                "Xóa" => "\uE74D", // Delete (thùng rác)
                 "Khóa tài khoản" => "\uE72E", // Lock
                 "Mở khóa tài khoản" => "\uE785", // Unlock
                 "Đặt lại MK" => "\uE8D7", // Permissions
@@ -281,7 +282,7 @@ namespace EventManager.UI.UserControls.Admin
             Color iconColor = action switch
             {
                 "Duyệt" => Color.FromArgb(21, 107, 69),
-                "Từ chối" or "Gỡ" => Color.FromArgb(157, 48, 48),
+                "Từ chối" or "Gỡ" or "Xóa" => Color.FromArgb(157, 48, 48),
                 _ => Color.FromArgb(42, 60, 82)
             };
             var bounds = e.CellBounds;

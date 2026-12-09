@@ -45,7 +45,7 @@ namespace EventManager.UI.UserControls.Admin
             AdminGridHelper.AddColumn(dgvThongBao, "SendDate", "Ngày gửi", "dd/MM/yyyy HH:mm");
             AdminGridHelper.AddColumn(dgvThongBao, "Status", "Trạng thái");
             AdminGridHelper.AddActionColumns(dgvThongBao, item => GetActions((AdminNotificationDto)item),
-                "Chi tiết", "Sửa", "Gỡ");
+                "Chi tiết", "Sửa", "Đăng", "Gỡ", "Xóa");
             AdminGridHelper.StyleActionColumns(dgvThongBao, 44);
             AdminGridHelper.UseActionIcons(dgvThongBao);
             dgvThongBao.CellContentClick += dgvThongBao_CellContentClick;
@@ -93,7 +93,9 @@ namespace EventManager.UI.UserControls.Admin
         /// <summary>Các nút được phép theo trạng thái thông báo</summary>
         private static string[] GetActions(AdminNotificationDto n)
         {
-            // Luồng: Đã đăng → Đã gỡ
+            // Luồng: Chưa đăng → (bấm Đăng) → Đã đăng → (bấm Gỡ) → Đã gỡ. Đã gỡ thì chỉ xem.
+            // Chỉ bản nháp (Chưa đăng) mới được Xóa hẳn.
+            if (n.Status == "Chưa đăng") return new[] { "Chi tiết", "Sửa", "Đăng", "Xóa" };
             if (n.Status == "Đã đăng") return new[] { "Chi tiết", "Sửa", "Gỡ" };
             return new[] { "Chi tiết" };
         }
@@ -112,9 +114,8 @@ namespace EventManager.UI.UserControls.Admin
                 if (silent && System.Text.Json.JsonSerializer.Serialize(_notifications)
                     == System.Text.Json.JsonSerializer.Serialize(notifications)) return;
                 _notifications = notifications;
-                var monthStart = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
                 lblTong.Text = "Tổng\r\n" + _notifications.Count;
-                lblChoDuyet.Text = "Tháng này\r\n" + _notifications.Count(n => n.SendDate >= monthStart);
+                lblChoDuyet.Text = "Chưa đăng\r\n" + _notifications.Count(n => n.Status == "Chưa đăng");
                 lblDaDuyet.Text = "Đã gỡ\r\n" + _notifications.Count(n => n.Status == "Đã gỡ");
                 lblDaDang.Text = "Đã đăng\r\n" + _notifications.Count(n => n.Status == "Đã đăng");
 
@@ -187,6 +188,16 @@ namespace EventManager.UI.UserControls.Admin
                 case "Sửa":
                     await EditAsync(n);
                     return;
+                case "Đăng":
+                    if (!AdminHelper.Confirm($"Đăng thông báo {n.NotificationCode} \"{n.Title}\"?\n"
+                        + $"Sau khi đăng, người nhận ({n.TargetAudience}) sẽ nhìn thấy thông báo này.")) return;
+                    result = await _apiService.PublishNotificationAsync(n.Id);
+                    break;
+                case "Xóa":
+                    if (!AdminHelper.Confirm($"Xóa thông báo chưa đăng {n.NotificationCode} \"{n.Title}\"?\n"
+                        + "Thông báo sẽ bị xóa hẳn và không thể khôi phục.")) return;
+                    result = await _apiService.DeleteDraftNotificationAsync(n.Id);
+                    break;
                 case "Gỡ":
                     if (!AdminHelper.Confirm($"Gỡ thông báo {n.NotificationCode} khỏi danh sách đã đăng?")) return;
                     result = await _apiService.WithdrawNotificationAsync(n.Id);

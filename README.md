@@ -17,6 +17,30 @@ Yêu cầu: .NET SDK 10, MySQL 8.
 
 ## 🗄️ Cập nhật CSDL (migration)
 
+### Sau khi `git pull` nhánh `Nanh` — làm đúng thứ tự
+
+Hiện có **17 migration**, mới nhất là `20261208120000_TinhGonChucNang`. Các thay đổi sau migration này (thông báo *Chưa đăng → Đăng → Gỡ*, xóa bản nháp; bỏ Báo cáo thống kê, Cán bộ đổi mật khẩu) **không đổi cấu trúc CSDL nên không có migration mới**.
+
+1. **Sao lưu CSDL:** `mysqldump -u root -p event_management_db > saoluu.sql`
+2. **Xem CSDL đang ở migration nào** (MySQL Workbench):
+   ```sql
+   SELECT MigrationId FROM __EFMigrationsHistory ORDER BY MigrationId;
+   ```
+3. **Chọn đúng một cách:**
+
+   | Tình trạng CSDL của bạn | Cách cập nhật |
+   |---|---|
+   | Máy có `dotnet-ef` (khuyên dùng, đúng với mọi trường hợp) | `dotnet ef database update` trong `EventManager/EventManager.Api` (cần `appsettings.Local.json`, xem phần Cấu hình) |
+   | Không có `dotnet-ef`, lịch sử **đã có** `20261201025240_UnifyModuleData` | Chạy lần lượt trong Workbench: `Scripts/CapNhatCSDL_idempotent.sql` rồi `Scripts/TinhGonChucNang.sql` (chạy lại nhiều lần vẫn an toàn) |
+   | Lịch sử có `20261124180000_AddAdmin` / `AddAdminAccess` nhưng **chưa có** `20261128054928_IntegrateAdmin` (CSDL từ nhánh cũ) | Chạy `Scripts/NoiCSDLNhanhCu.sql` **một lần**, sau đó `dotnet ef database update` |
+   | CSDL mới tinh, hoặc **chưa có** `UnifyModuleData` | Bắt buộc dùng `dotnet ef database update` (script SQL không thay được) |
+
+4. **Kiểm tra:** câu SQL ở bước 2 phải có `20261208120000_TinhGonChucNang` ở dòng cuối. Có thể còn vài dòng lạ của nhánh cũ (`AddAdmin`, `AddAdminAccess`) — không sao, EF bỏ qua.
+
+Dữ liệu (sự kiện, tài khoản, thông báo...) **không đồng bộ qua Git**: mỗi máy giữ dữ liệu riêng, migration chỉ cập nhật cấu trúc và dữ liệu mẫu.
+
+### Chi tiết
+
 Sao lưu CSDL trước, rồi chạy trong thư mục `EventManager/EventManager.Api`:
 
 ```powershell
@@ -49,7 +73,7 @@ CSDL mới hoặc cũ hơn thì dùng `dotnet ef database update` ở trên.
 
 ### Migration `TinhGonChucNang` (tinh gọn phạm vi báo cáo)
 
-Xóa bảng `AdminPermissions` (phân quyền chi tiết), `ProfileChangeRequests` (duyệt sửa thông tin cá nhân), `EventFeedbacks` (Đánh giá — đã ẩn); thông báo chưa đăng chuyển thành "Đã gỡ" (bỏ bước duyệt thông báo). **Sao lưu trước khi chạy.**
+Xóa bảng `AdminPermissions` (phân quyền chi tiết), `ProfileChangeRequests` (duyệt sửa thông tin cá nhân), `EventFeedbacks` (Đánh giá — đã ẩn); thông báo mang trạng thái của bước duyệt cũ (Chờ duyệt / Nháp / Từ chối...) chuyển thành "Đã gỡ". Việc chuyển này chỉ chạy **một lần** khi áp migration, nên thông báo "Chưa đăng" tạo bằng phiên bản mới không bị ảnh hưởng. **Sao lưu trước khi chạy.**
 Không có `dotnet-ef`: chạy `EventManager.Api/Scripts/TinhGonChucNang.sql` (gồm cả migration `ThemSoChoKeHoach`, chạy lại vẫn an toàn).
 
 ## ▶️ Chạy chương trình

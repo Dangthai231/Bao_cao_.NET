@@ -24,12 +24,12 @@ namespace EventManager.Api.Controllers.Admin
         public async Task<IActionResult> GetNotifications(string? q = null, string? status = null)
             => Ok(await _notifications.SearchForAdminAsync(q, status));
 
-        // POST: api/admin/notifications - Tạo và đăng ngay
+        // POST: api/admin/notifications - Tạo thông báo ở trạng thái "Chưa đăng"
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] AdminNotificationRequest request)
         {
             string code = await _notifications.CreateAsync(request, User.GetUserId());
-            return Ok(new { message = $"Tạo thông báo {code} thành công!" });
+            return Ok(new { message = $"Đã lưu thông báo {code} ở trạng thái \"Chưa đăng\".\nBấm \"Đăng\" để Cán bộ / Sinh viên nhìn thấy." });
         }
 
         // PUT: api/admin/notifications/5
@@ -40,12 +40,28 @@ namespace EventManager.Api.Controllers.Admin
             return Ok(new { message = "Cập nhật thông báo thành công!" });
         }
 
+        // PUT: api/admin/notifications/5/publish - Đăng thông báo "Chưa đăng"
+        [HttpPut("{id:int}/publish")]
+        public async Task<IActionResult> Publish(int id)
+        {
+            await _notifications.PublishAsync(id);
+            return Ok(new { message = "Đã đăng thông báo." });
+        }
+
         // PUT: api/admin/notifications/5/withdraw - Gỡ thông báo
         [HttpPut("{id:int}/withdraw")]
         public async Task<IActionResult> Withdraw(int id)
         {
             await _notifications.WithdrawAsync(id);
             return Ok(new { message = "Đã gỡ thông báo." });
+        }
+
+        // DELETE: api/admin/notifications/5 - Xóa thông báo "Chưa đăng"
+        [HttpDelete("{id:int}")]
+        public async Task<IActionResult> DeleteDraft(int id)
+        {
+            await _notifications.DeleteDraftAsync(id);
+            return Ok(new { message = "Đã xóa thông báo chưa đăng." });
         }
     }
 }
