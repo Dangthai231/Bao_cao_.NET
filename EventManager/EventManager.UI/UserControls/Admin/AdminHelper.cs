@@ -47,9 +47,6 @@ namespace EventManager.UI.UserControls.Admin
             return false;
         }
 
-        public static void ShowError(Exception ex)
-            => UiHelper.ShowError(ex);
-
         /// <summary>Cảnh báo dữ liệu nhập chưa hợp lệ</summary>
         public static void ShowWarning(IWin32Window? owner, string message, string title = "Thiếu thông tin")
             => MessageBox.Show(owner, message, title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -207,7 +204,7 @@ namespace EventManager.UI.UserControls.Admin
             {
                 if (IsStale()) return;
                 status.Text = "Không tải được dữ liệu";
-                AdminHelper.ShowError(ex);
+                UiHelper.ShowError(ex);
             }
         }
     }

@@ -66,7 +66,7 @@ namespace EventManager.UI.UserControls
             catch (Exception ex)
             {
                 if (!IsDisposed && !Disposing)
-                    AdminHelper.ShowError(ex);
+                    UiHelper.ShowError(ex);
             }
             finally
             {
