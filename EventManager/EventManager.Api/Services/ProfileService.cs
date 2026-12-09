@@ -1,7 +1,6 @@
 using System.Text.RegularExpressions;
 using EventManager.Api.Common;
 using EventManager.Api.Data;
-using EventManager.Api.DTOs;
 using EventManager.Api.DTOs.SinhVien;
 using EventManager.Api.Errors;
 using EventManager.Api.Models;
@@ -9,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace EventManager.Api.Services
 {
-    /// <summary>Nghiệp vụ "Thông tin cá nhân" của Sinh viên (xem, tự cập nhật, lưu ngay) và Cán bộ tự đổi mật khẩu.</summary>
+    /// <summary>Nghiệp vụ "Thông tin cá nhân" của Sinh viên: xem và tự cập nhật (lưu ngay, không cần duyệt).</summary>
     public class ProfileService
     {
         private readonly AppDbContext _context;
@@ -58,16 +57,6 @@ namespace EventManager.Api.Services
 
             await _context.SaveChangesAsync();
             return changePassword ? "Cập nhật thông tin thành công!\nĐã đổi mật khẩu." : "Cập nhật thông tin thành công!";
-        }
-
-        /// <summary>Tự đổi mật khẩu (dùng cho Cán bộ). Cùng quy tắc với Sinh viên đổi mật khẩu.</summary>
-        public async Task ChangeOwnPasswordAsync(int userId, ChangePasswordRequest request)
-        {
-            if (request == null || string.IsNullOrEmpty(request.NewPassword))
-                throw AppException.BadRequest("Vui lòng nhập mật khẩu mới!");
-            var user = await FindUserAsync(userId);
-            ChangePassword(user, request.CurrentPassword, request.NewPassword);
-            await _context.SaveChangesAsync();
         }
 
         /// <summary>

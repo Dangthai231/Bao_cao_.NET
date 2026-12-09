@@ -1,3 +1,5 @@
+using EventManager.UI.UserControls;
+
 namespace EventManager.UI.Forms
 {
     /// <summary>
@@ -37,8 +39,33 @@ namespace EventManager.UI.Forms
             ClearContent();
 
             page.Dock = DockStyle.Fill;
+            if (!_fittedPages.Contains(page))
+            {
+                _fittedPages.Add(page);
+                page.Disposed += (_, _) => _fittedPages.Remove(page);
+                // Cửa sổ thấp (laptop 1366x768, Windows phóng to 125%/150%): trang cuộn dọc thay vì ép bảng
+                // chỉ còn 0-1 dòng. Màn hình đủ cao (≥ MinPageHeight) thì không bật cuộn, giao diện như cũ.
+                page.Resize += (_, _) => UpdatePageScroll(page);
+                UiHelper.KeepShortColumnsReadable(page);
+            }
             _content.Controls.Add(page);
         }
+
+        /// <summary>
+        /// Chiều cao tối thiểu (đơn vị 100%) của vùng trang. Cửa sổ phóng to trên màn hình 1920x1080 có vùng trang
+        /// cao khoảng 684 nên không hiện thanh cuộn; màn hình thấp hơn thì trang cuộn dọc.
+        /// </summary>
+        private const int MinPageHeight = 640;
+
+        private static void UpdatePageScroll(UserControl page)
+        {
+            int minHeight = page.LogicalToDeviceUnits(MinPageHeight);
+            bool tooShort = page.Height < minHeight;
+            if (page.AutoScroll == tooShort) return;
+            page.AutoScrollMinSize = tooShort ? new Size(0, minHeight) : Size.Empty;
+            page.AutoScroll = tooShort;
+        }
+        private readonly HashSet<UserControl> _fittedPages = new();
 
         /// <summary>Lấy lại trang đã giữ của nút menu này; chưa có (hoặc đã bị hủy) thì tạo mới.</summary>
         public UserControl Keep(Button menuButton, Func<UserControl> create)

@@ -23,11 +23,9 @@ namespace EventManager.UI.Forms.Canbo
             pnlMenu = new FlowLayoutPanel();
             btnHome = new Button();
             btnDocuments = new Button();
-            btnReports = new Button();
             btnParticipants = new Button();
             btnNotifications = new Button();
             btnPlans = new Button();
-            btnDoiMatKhau = new Button();
             lblBrand = new Label();
             lblFooter = new Label();
             btnLogout = new Button();
@@ -99,10 +97,8 @@ namespace EventManager.UI.Forms.Canbo
             SetupSidebarButton(btnHome, "btnHome", "Trang chủ");
             SetupSidebarButton(btnPlans, "btnPlans", "Kế hoạch sự kiện");
             SetupSidebarButton(btnParticipants, "btnParticipants", "Quản lý người tham gia");
-            SetupSidebarButton(btnReports, "btnReports", "Báo cáo thống kê");
             SetupSidebarButton(btnDocuments, "btnDocuments", "Quản lý tài liệu sự kiện");
             SetupSidebarButton(btnNotifications, "btnNotifications", "Thông báo");
-            SetupSidebarButton(btnDoiMatKhau, "btnDoiMatKhau", "Đổi mật khẩu");
 
             lblFooter.Name = "lblFooter";
             lblFooter.Text = "Trường Đại học Điện lực";
@@ -267,14 +263,12 @@ namespace EventManager.UI.Forms.Canbo
         private FlowLayoutPanel pnlMenu;
         private Button btnHome;
         private Button btnDocuments;
-        private Button btnReports;
         private Button btnParticipants;
         private Button btnNotifications;
         private Button btnPlans;
         private Label lblBrand;
         private Label lblFooter;
         private Button btnLogout;
-        private Button btnDoiMatKhau;
 
         private Panel pnlHeader;
         private Button btnMenu;

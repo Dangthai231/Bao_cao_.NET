@@ -31,9 +31,17 @@ namespace EventManager.UI.UserControls
             var flags = TextFormatFlags.SingleLine | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis;
 
             using var titleFont = new Font(Font.FontFamily, 9.5F);
-            using var valueFont = new Font(Font.FontFamily, 17F, FontStyle.Bold);
             var titleBox = new Rectangle(left, inset, Math.Max(1, Width - left - inset), LogicalToDeviceUnits(24));
             var valueBox = new Rectangle(left, titleBox.Bottom, titleBox.Width, LogicalToDeviceUnits(32));
+            // Giá trị dài (mã sinh viên, tên tài khoản) trên thẻ hẹp: thu nhỏ chữ cho vừa thay vì cắt thành "..."
+            float valueSize = 17F;
+            while (valueSize > 11F)
+            {
+                using var probe = new Font(Font.FontFamily, valueSize, FontStyle.Bold);
+                if (TextRenderer.MeasureText(value, probe).Width <= valueBox.Width) break;
+                valueSize -= 1F;
+            }
+            using var valueFont = new Font(Font.FontFamily, valueSize, FontStyle.Bold);
             TextRenderer.DrawText(e.Graphics, title, titleFont, titleBox, TitleColor, flags);
             TextRenderer.DrawText(e.Graphics, value, valueFont, valueBox, ForeColor, flags);
 
