@@ -178,6 +178,15 @@ namespace EventManager.UI.UserControls.Admin
             };
         }
 
+        /// <summary>4 cột của bảng sự kiện ngắn gọn (Tổng quan Admin, Trang chủ Cán bộ, hộp "Tất cả sự kiện")</summary>
+        public static void AddEventColumns(DataGridView grid)
+        {
+            AddColumn(grid, "Title", "Sự kiện");
+            AddColumn(grid, "StartDate", "Bắt đầu", "dd/MM/yyyy HH:mm");
+            AddColumn(grid, "Location", "Địa điểm");
+            AddColumn(grid, "Status", "Trạng thái");
+        }
+
         /// <summary>Thêm cột hiển thị một thuộc tính của DTO</summary>
         public static void AddColumn(DataGridView grid, string property, string header, string? format = null)
         {
@@ -311,8 +320,15 @@ namespace EventManager.UI.UserControls.Admin
                 e.Graphics == null || grid.Columns[e.ColumnIndex].DataPropertyName is not ("Status" or "IsActive" or "Role") ||
                 e.FormattedValue is not string text || string.IsNullOrWhiteSpace(text)) return;
 
-            var font = e.CellStyle?.Font ?? grid.Font;
-            var color = e.CellStyle?.ForeColor ?? grid.ForeColor;
+            PaintBadge(grid, e, text, e.CellStyle?.Font ?? grid.Font, e.CellStyle?.ForeColor ?? grid.ForeColor);
+        }
+
+        /// <summary>
+        /// Vẽ chữ của ô thành nhãn bo tròn: nền là màu chữ pha nhạt (dùng chung cho Admin, Cán bộ, Sinh viên)
+        /// </summary>
+        public static void PaintBadge(DataGridView grid, DataGridViewCellPaintingEventArgs e, string text, Font font, Color color)
+        {
+            if (e.Graphics == null) return;
             int inset = grid.LogicalToDeviceUnits(6);
             int height = Math.Min(grid.LogicalToDeviceUnits(24), e.CellBounds.Height - inset);
             int width = Math.Min(e.CellBounds.Width - inset * 2,
@@ -362,9 +378,13 @@ namespace EventManager.UI.UserControls.Admin
             else if (property == "Status" && e.Value is string status)
             {
                 // Sự kiện: hiện trạng thái theo thời gian (Sắp diễn ra / Đang diễn ra / Đã kết thúc / Đã hủy) như Sinh viên thấy
-                e.Value = grid.Rows[e.RowIndex].DataBoundItem is EventManager.UI.Models.AdminEventDto ev && !string.IsNullOrEmpty(ev.DisplayStatus)
-                    ? ev.DisplayStatus
-                    : AdminHelper.EventStatusText(status);
+                string? display = grid.Rows[e.RowIndex].DataBoundItem switch
+                {
+                    EventManager.UI.Models.AdminEventDto ev => ev.DisplayStatus,
+                    EventManager.UI.Models.CanBoDashboardEventDto cb => cb.DisplayStatus,
+                    _ => null
+                };
+                e.Value = string.IsNullOrEmpty(display) ? AdminHelper.EventStatusText(status) : display;
                 e.FormattingApplied = true;
             }
             else
@@ -372,15 +392,20 @@ namespace EventManager.UI.UserControls.Admin
                 return;
             }
 
-            string text = e.Value?.ToString() ?? "";
-            if (text.Contains("khóa") || text.Contains("Từ chối") || text.Contains("hủy") || text.Contains("gỡ"))
-                e.CellStyle.ForeColor = Color.Firebrick;
-            else if (text.Contains("Chờ") || text.Contains("Nháp") || text == "Đã gửi")
-                e.CellStyle.ForeColor = Color.FromArgb(133, 80, 18);
-            else
-                e.CellStyle.ForeColor = Color.SeaGreen;
+            e.CellStyle.ForeColor = StatusColor(e.Value?.ToString() ?? "");
             e.CellStyle.Font = StatusFont;
         }
+
+        /// <summary>Màu nhãn theo trạng thái: mỗi trạng thái một màu để dễ phân biệt</summary>
+        private static Color StatusColor(string text) => text switch
+        {
+            "Sắp diễn ra" => Color.FromArgb(30, 64, 175),                        // xanh dương
+            "Đang diễn ra" or "Hoạt động" or "Đã đăng" or "Đã duyệt" => Color.SeaGreen,
+            "Đã kết thúc" or "Hoàn thành" => Color.FromArgb(100, 116, 139),                      // xám
+            _ when text.Contains("Chờ") => Color.FromArgb(133, 80, 18),          // vàng nâu
+            _ when text.Contains("khóa") || text.Contains("Từ chối") || text.Contains("hủy") || text.Contains("gỡ") => Color.Firebrick,
+            _ => Color.FromArgb(51, 65, 85)
+        };
 
         // Dùng chung 1 font: CellFormatting chạy liên tục, tạo Font mới mỗi lần sẽ rò rỉ tài nguyên GDI
         private static readonly Font StatusFont = new Font("Segoe UI Semibold", 9F);

@@ -1,4 +1,5 @@
-using EventManager.Api.Controllers.Auth;
+using EventManager.Api.Filters;
+using EventManager.Api.Services;
 using EventManager.Api.Data;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
@@ -23,7 +24,8 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 // ── 2. JWT Authentication ────────────────────────────────────────────
 var jwtSection = builder.Configuration.GetSection("Jwt");
 var jwtKey     = jwtSection["Key"];
-if (string.IsNullOrWhiteSpace(jwtKey) || jwtKey.Length < 32)
+// Không chấp nhận chuỗi mẫu trong appsettings.example.json (ai cũng biết => giả mạo được token)
+if (string.IsNullOrWhiteSpace(jwtKey) || jwtKey.Length < 32 || jwtKey.StartsWith("DOI_THANH_CHUOI_BI_MAT"))
     throw new InvalidOperationException("Chưa cấu hình Jwt:Key (tối thiểu 32 ký tự) trong appsettings.Local.json.");
 var keyBytes   = Encoding.UTF8.GetBytes(jwtKey);
 
@@ -45,18 +47,32 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
 builder.Services.AddAuthorization();
 
-// ── 3. Controllers + OpenAPI ─────────────────────────────────────────
+// ── 3. Service: mỗi Service chứa nghiệp vụ của một chức năng, Controller chỉ gọi sang Service ──
+builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<AccountService>();
+builder.Services.AddScoped<EventService>();
+builder.Services.AddScoped<NotificationService>();
+builder.Services.AddScoped<DashboardService>();
+builder.Services.AddScoped<PlanService>();
+builder.Services.AddScoped<AttendanceService>();
+builder.Services.AddScoped<DocumentService>();
+builder.Services.AddScoped<ReportService>();
+builder.Services.AddScoped<RegistrationService>();
+builder.Services.AddScoped<ProfileService>();
+
+// ── 4. Controllers + OpenAPI ─────────────────────────────────────────
 // ActiveUserFilter: chặn ngay tài khoản đã bị khóa dù token còn hạn
+// ApiExceptionFilter: đổi mọi lỗi chưa xử lý thành JSON { message } dễ hiểu (xem thư mục Errors)
 builder.Services.AddControllers(options =>
 {
     options.Filters.Add<ActiveUserFilter>();
-    options.Filters.Add<EventManager.Api.Data.DbLockExceptionFilter>();
+    options.Filters.Add<EventManager.Api.Errors.ApiExceptionFilter>();
 });
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
-// ── 4. Middleware pipeline ───────────────────────────────────────────
+// ── 5. Middleware pipeline ───────────────────────────────────────────
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();

@@ -44,7 +44,7 @@ namespace EventManager.UI.UserControls.SinhVien
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Lỗi kết nối máy chủ: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                UiHelper.ShowError(ex);
             }
         }
 
@@ -128,14 +128,14 @@ namespace EventManager.UI.UserControls.SinhVien
 
                 if (success)
                 {
-                    _session.FullName = request.FullName;
+                    // Họ tên, lớp, email, SĐT chỉ đổi sau khi Admin duyệt => tải lại để hiện dữ liệu đang có
                     await LoadProfileAsync();
                     SetEditMode(false);
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Lỗi kết nối máy chủ: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                UiHelper.ShowError(ex);
             }
             finally
             {

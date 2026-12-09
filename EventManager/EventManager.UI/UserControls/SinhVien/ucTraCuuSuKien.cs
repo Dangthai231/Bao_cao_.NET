@@ -1,5 +1,6 @@
 using EventManager.UI.Models;
 using EventManager.UI.Services;
+using EventManager.UI.UserControls.Admin;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -28,8 +29,8 @@ namespace EventManager.UI.UserControls.SinhVien
             // Ô ngày có ô tick: chưa tick = không lọc theo ngày (giống bộ lọc bên Admin)
             dtpFrom.Value = DateTime.Today;
             dtpTo.Value = DateTime.Today.AddMonths(3);
-            SinhVienTheme.ConfigureOptionalDate(dtpFrom);
-            SinhVienTheme.ConfigureOptionalDate(dtpTo);
+            AdminHelper.ConfigureOptionalDate(dtpFrom);
+            AdminHelper.ConfigureOptionalDate(dtpTo);
             SinhVienTheme.UseStatusBadges(dgvEvents, colStatus, colMyStatus);
 
             this.Load += async (s, e) => await LoadEventsAsync();
@@ -77,7 +78,7 @@ namespace EventManager.UI.UserControls.SinhVien
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Lỗi tải danh sách sự kiện: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                UiHelper.ShowError(ex, "Lỗi tải danh sách sự kiện.");
             }
             finally
             {
@@ -161,7 +162,7 @@ namespace EventManager.UI.UserControls.SinhVien
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Lỗi kết nối máy chủ: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                UiHelper.ShowError(ex);
             }
         }
 
@@ -190,7 +191,7 @@ namespace EventManager.UI.UserControls.SinhVien
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Lỗi kết nối máy chủ: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                UiHelper.ShowError(ex);
             }
         }
     }

@@ -13,11 +13,10 @@ namespace EventManager.UI.Forms.Admin
         /// <summary>Dữ liệu người dùng nhập, đọc sau khi form trả về OK</summary>
         public AdminEventRequest Result { get; private set; } = new();
 
-        // Tạo sự kiện mới
+        // Khởi tạo form (dùng chung cho Designer và chế độ cập nhật)
         public SuKienForm()
         {
             InitializeComponent();
-            Text = "Tạo sự kiện";
             dtpBatDau.Value = DateTime.Today.AddDays(1).AddHours(8);
             dtpKetThuc.Value = dtpBatDau.Value.AddHours(2);
             chkCoKetThuc.CheckedChanged += (_, _) =>

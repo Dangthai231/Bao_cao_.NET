@@ -31,20 +31,16 @@ namespace EventManager.UI.UserControls.Admin
             cboVaiTro = new ComboBox();
             pnlNutLoc = new FlowLayoutPanel();
             btnTimKiem = new Button();
-            pnlLamMoiLoc = new Panel();
-            btnLamMoi = new Button();
             btnXoaLoc = new Button();
             btnTaoTaiKhoan = new Button();
             tabTaiKhoan = new TabControl();
             tabDanhSach = new TabPage();
-            tabYeuCau = new TabPage();
             ((System.ComponentModel.ISupportInitialize)dgvTaiKhoan).BeginInit();
             SuspendLayout();
             tabTaiKhoan.SuspendLayout();
             pnlThaoTac.SuspendLayout();
             pnlThongKe.SuspendLayout();
             tabDanhSach.SuspendLayout();
-            tabYeuCau.SuspendLayout();
             tabTaiKhoan.Name = "tabTaiKhoan";
             dgvTaiKhoan.Name = "dgvTaiKhoan";
             pnlThaoTac.Name = "pnlThaoTac";
@@ -62,7 +58,6 @@ namespace EventManager.UI.UserControls.Admin
             lblBiKhoa.Name = "lblBiKhoa";
             lblChoDuyet.Name = "lblChoDuyet";
             tabDanhSach.Name = "tabDanhSach";
-            tabYeuCau.Name = "tabYeuCau";
             Size = new Size(1050, 650);
             Padding = new Padding(24, 20, 24, 12);
             BackColor = Color.FromArgb(242, 246, 250);
@@ -176,23 +171,6 @@ namespace EventManager.UI.UserControls.Admin
             pnlNutLoc.Controls.Add(btnXoaLoc);
             pnlNutLoc.Controls.Add(btnTimKiem);
             pnlThaoTac.Controls.Add(pnlNutLoc, 3, 1);
-            btnLamMoi.Name = "btnLamMoi";
-            btnLamMoi.Text = "Làm mới";
-            btnLamMoi.AutoSize = false;
-            btnLamMoi.MinimumSize = new Size(0, 25);
-            btnLamMoi.Margin = new Padding(0);
-            btnLamMoi.FlatStyle = FlatStyle.Flat;
-            btnLamMoi.FlatAppearance.BorderColor = Color.FromArgb(219, 228, 239);
-            btnLamMoi.BackColor = Color.White;
-            btnLamMoi.UseVisualStyleBackColor = false;
-            pnlLamMoiLoc.Name = "pnlLamMoiLoc";
-            pnlLamMoiLoc.Dock = DockStyle.Right;
-            pnlLamMoiLoc.Size = new Size(104, 38);
-            pnlLamMoiLoc.Margin = new Padding(0, 0, 8, 6);
-            pnlLamMoiLoc.Padding = new Padding(8, 0, 8, 0);
-            btnLamMoi.Dock = DockStyle.Fill;
-            btnLamMoi.Height = 25;
-            pnlLamMoiLoc.Controls.Add(btnLamMoi);
             btnTaoTaiKhoan.Text = "+ Tạo tài khoản";
             btnTaoTaiKhoan.AutoSize=true;
             btnTaoTaiKhoan.Height=32;
@@ -208,7 +186,6 @@ namespace EventManager.UI.UserControls.Admin
 
             pnlTieuDeDanhSach.Padding = new Padding(0, 0, 0, 10);
             pnlTieuDeDanhSach.Controls.Add(lblDanhSach);
-            pnlTieuDeDanhSach.Controls.Add(pnlLamMoiLoc);
             pnlTieuDeDanhSach.Controls.Add(btnTaoTaiKhoan);
             dgvTaiKhoan.Dock=DockStyle.Fill;
             dgvTaiKhoan.ReadOnly=true;
@@ -224,8 +201,6 @@ namespace EventManager.UI.UserControls.Admin
             tabTaiKhoan.Dock=DockStyle.Fill;
             tabDanhSach.Text = "Danh sách tài khoản";
             tabTaiKhoan.TabPages.Add(tabDanhSach);
-            tabYeuCau.Text = "Duyệt thay đổi thông tin";
-            tabTaiKhoan.TabPages.Add(tabYeuCau);
             tabDanhSach.Controls.Add(dgvTaiKhoan);
             pnlDanhSach.Name = "pnlDanhSach";
             pnlDanhSach.Dock = DockStyle.Fill;
@@ -341,7 +316,6 @@ namespace EventManager.UI.UserControls.Admin
             lblBiKhoa.Glyph = "\uE72E";
             lblChoDuyet.Glyph = "\uE917";
             Name = "QuanLyTaiKhoanPanel";
-            tabYeuCau.ResumeLayout(false);
             tabDanhSach.ResumeLayout(false);
             pnlThongKe.ResumeLayout(false);
             pnlThaoTac.ResumeLayout(false);
@@ -367,8 +341,6 @@ namespace EventManager.UI.UserControls.Admin
         private TextBox txtTimKiem;
         private FlowLayoutPanel pnlNutLoc;
         private Button btnTimKiem;
-        private Panel pnlLamMoiLoc;
-        private Button btnLamMoi;
         private Button btnXoaLoc;
         private Button btnTaoTaiKhoan;
         private Label lblTieuDe;
@@ -380,6 +352,5 @@ namespace EventManager.UI.UserControls.Admin
         private AdminMetricLabel lblBiKhoa;
         private AdminMetricLabel lblChoDuyet;
         private TabPage tabDanhSach;
-        private TabPage tabYeuCau;
     }
 }

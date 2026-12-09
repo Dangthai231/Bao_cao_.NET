@@ -43,18 +43,6 @@ namespace EventManager.UI.Models
         public bool CanCancel { get; set; }
     }
 
-    public class FeedbackDto
-    {
-        public int Id { get; set; }
-        public int EventId { get; set; }
-        public string EventTitle { get; set; }
-        public int Rating { get; set; }
-        public string Comment { get; set; }
-        public DateTime CreatedAt { get; set; }
-
-        public string Stars => new string('★', Rating) + new string('☆', 5 - Rating);
-    }
-
     public class StudentProfileDto
     {
         public int UserId { get; set; }

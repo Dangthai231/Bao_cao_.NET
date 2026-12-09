@@ -1,50 +1,26 @@
-using EventManager.Api.DTOs;
-using EventManager.Api.Controllers.Auth;
-using EventManager.Api.Data;
+using EventManager.Api.Common;
+using EventManager.Api.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace EventManager.Api.Controllers.SinhVien
 {
-    /// <summary>
-    /// Sinh viên xem thông báo. Chỉ hiện thông báo Cán bộ đã gửi và Admin đã duyệt + đăng ("Đã đăng"),
-    /// dành cho sinh viên / tất cả người tham gia / toàn trường.
-    /// </summary>
+    /// <summary>API Sinh viên xem thông báo đã đăng. Nghiệp vụ nằm trong NotificationService.</summary>
     [Route("api/sinhvien/notifications")]
-    [Authorize(Roles = AuthHelper.SinhVien)]
     [ApiController]
-    public class StudentNotificationsController : SinhVienControllerBase
+    [Authorize(Roles = Roles.SinhVien)]
+    public class StudentNotificationsController : ControllerBase
     {
-        private readonly AppDbContext _context;
+        private readonly NotificationService _notifications;
 
-        public StudentNotificationsController(AppDbContext context)
+        public StudentNotificationsController(NotificationService notifications)
         {
-            _context = context;
+            _notifications = notifications;
         }
 
         // GET: api/sinhvien/notifications
         [HttpGet]
         public async Task<IActionResult> GetPublished()
-        {
-            var published = await _context.Notifications.AsNoTracking()
-                .Where(n => n.Status == "Đã đăng")
-                .OrderByDescending(n => n.SendDate)
-                .ToListAsync();
-            // Lọc đối tượng nhận trên bộ nhớ (danh sách thông báo nhỏ)
-            var list = published
-                .Where(n => NotificationRules.Audience(n.TargetAudience) is "Tất cả" or "Sinh viên")
-                .Select(n => new
-                {
-                    n.Id,
-                    Code = n.NotificationCode,
-                    Title = n.Title ?? n.Message,
-                    Content = string.IsNullOrEmpty(n.Content) ? n.Message : n.Content,
-                    TargetAudience = NotificationRules.Audience(n.TargetAudience),
-                    n.SendDate
-                })
-                .ToList();
-            return Ok(list);
-        }
+            => Ok(await _notifications.GetForStudentsAsync());
     }
 }

@@ -27,7 +27,6 @@ namespace EventManager.UI.Models
     public class AdminPasswordRequest
     {
         public string Password { get; set; } = string.Empty;
-        public string? CurrentPassword { get; set; }
     }
 
     public class AdminReviewRequest
@@ -59,12 +58,6 @@ namespace EventManager.UI.Models
         public string? TargetAudience { get; set; }
     }
 
-    public class AdminPermissionRequest
-    {
-        public string Role { get; set; } = string.Empty;
-        public List<string> Permissions { get; set; } = new List<string>();
-    }
-
     // ==========================================
     // DỮ LIỆU TRẢ VỀ (RESPONSE)
     // ==========================================
@@ -80,28 +73,6 @@ namespace EventManager.UI.Models
         public string? ClassName { get; set; }
         public string? StudentCode { get; set; }
         public bool IsActive { get; set; }
-    }
-
-    public class AdminChangeRequestDto
-    {
-        public int Id { get; set; }
-        public int UserId { get; set; }
-        public string Username { get; set; } = string.Empty;
-        public string Status { get; set; } = string.Empty;
-        public string? ReviewNote { get; set; }
-        public string? Evidence { get; set; }
-
-        // Thông tin hiện tại
-        public string? CurrentFullName { get; set; }
-        public string? CurrentEmail { get; set; }
-        public string? CurrentPhoneNumber { get; set; }
-        public string? CurrentClassName { get; set; }
-
-        // Thông tin đề xuất thay đổi
-        public string? NewFullName { get; set; }
-        public string? NewEmail { get; set; }
-        public string? NewPhoneNumber { get; set; }
-        public string? NewClassName { get; set; }
     }
 
     public class AdminEventDto
@@ -120,22 +91,28 @@ namespace EventManager.UI.Models
         public string DisplayStatus { get; set; } = string.Empty; // trạng thái theo thời gian (giống phân hệ Sinh viên)
     }
 
-    public class AdminTaskDto
+    public class AdminParticipantDto
     {
-        public string Title { get; set; } = string.Empty;
-        public string? Status { get; set; }
-        public string? Owner { get; set; }
-        public int Progress { get; set; }
-        public DateTime? Deadline { get; set; }
+        public string? Code { get; set; }
+        public string FullName { get; set; } = string.Empty;
+        public string? Email { get; set; }
+        public string? Confirmation { get; set; }
+        public string? Attendance { get; set; }
     }
 
     public class AdminProgressDto
     {
         public int EventId { get; set; }
         public string EventTitle { get; set; } = string.Empty;
+        public int? MaxParticipants { get; set; }
+        public int Registered { get; set; }
+        public int Cancelled { get; set; }
+        public int Attended { get; set; }
+        public int Absent { get; set; }
+        public int NotMarked { get; set; }
+        /// <summary>Tỉ lệ có mặt (%) trên số đăng ký còn hiệu lực</summary>
         public int Progress { get; set; }
-        public bool LegacyTasksUnavailable { get; set; }
-        public List<AdminTaskDto> Tasks { get; set; } = new List<AdminTaskDto>();
+        public List<AdminParticipantDto> Participants { get; set; } = new List<AdminParticipantDto>();
     }
 
     public class AdminPlanDto
@@ -148,6 +125,7 @@ namespace EventManager.UI.Models
         public DateTime StartDate { get; set; }
         public DateTime EndDate { get; set; }
         public decimal Budget { get; set; }
+        public int MaxParticipants { get; set; }
         public string Status { get; set; } = string.Empty;
         public string? ReviewNote { get; set; }
         public int? EventId { get; set; }
@@ -163,59 +141,16 @@ namespace EventManager.UI.Models
         public string? Status { get; set; }
         public DateTime SendDate { get; set; }
         public string? CreatorName { get; set; }
-        public string? ReviewNote { get; set; }
     }
 
     public class AdminDashboardDto
     {
-        public List<string> Permissions { get; set; } = new List<string>();
         public int TotalAccounts { get; set; }
         public int TotalEvents { get; set; }
         public int UpcomingCount { get; set; }
         public int PublishedNotifications { get; set; }
         public int PendingPlans { get; set; }
-        public int PendingNotifications { get; set; }
-        public int PendingProfiles { get; set; }
         public List<AdminEventDto> UpcomingEvents { get; set; } = new List<AdminEventDto>();
     }
 
-    public class AdminPermissionDto
-    {
-        public int UserId { get; set; }
-        public string Role { get; set; } = string.Empty;
-        public List<string> Permissions { get; set; } = new List<string>();
-        public IReadOnlyList<string> Catalog { get; set; } = Array.Empty<string>();
-        public bool CanEdit { get; set; }
-        public bool HasImplicitAdminAccess { get; set; }
-    }
-
-    public class AdminMonthDto
-    {
-        public string Month { get; set; } = string.Empty;
-        public int Count { get; set; }
-    }
-
-    public class AdminTopEventDto
-    {
-        public string Title { get; set; } = string.Empty;
-        public int Count { get; set; }
-        public int MaxParticipants { get; set; }
-    }
-
-    public class AdminRoleCountDto
-    {
-        public string Role { get; set; } = string.Empty;
-        public int Count { get; set; }
-    }
-
-    public class AdminReportDto
-    {
-        public int Registered { get; set; }
-        public int Attended { get; set; }
-        public int Absent { get; set; }
-        public double AverageRating { get; set; }
-        public List<AdminMonthDto> Months { get; set; } = new List<AdminMonthDto>();
-        public List<AdminTopEventDto> TopEvents { get; set; } = new List<AdminTopEventDto>();
-        public List<AdminRoleCountDto> Roles { get; set; } = new List<AdminRoleCountDto>();
-    }
 }

@@ -57,25 +57,6 @@ namespace EventManager.Api.DTOs.SinhVien
         public bool CanCancel { get; set; }
     }
 
-    // ── Đánh giá và phản hồi ─────────────────────────────────────
-    public class FeedbackRequest
-    {
-        public int UserId { get; set; }
-        public int EventId { get; set; }
-        public int Rating { get; set; }
-        public string? Comment { get; set; }
-    }
-
-    public class FeedbackDto
-    {
-        public int Id { get; set; }
-        public int EventId { get; set; }
-        public string EventTitle { get; set; } = string.Empty;
-        public int Rating { get; set; }
-        public string Comment { get; set; } = string.Empty;
-        public DateTime CreatedAt { get; set; }
-    }
-
     // ── Thông tin cá nhân ────────────────────────────────────────
     public class StudentProfileDto
     {

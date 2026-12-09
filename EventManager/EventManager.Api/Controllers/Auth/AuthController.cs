@@ -1,124 +1,24 @@
-using EventManager.Api.Data;
 using EventManager.Api.DTOs;
-using EventManager.Api.Models;
+using EventManager.Api.Services;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.IdentityModel.Tokens;
-using System.IdentityModel.Tokens.Jwt;
-using System.Security.Claims;
-using System.Text;
 
 namespace EventManager.Api.Controllers.Auth
 {
+    /// <summary>API đăng nhập. Nghiệp vụ nằm trong AuthService.</summary>
     [Route("api/auth")]
     [ApiController]
     public class AuthController : ControllerBase
     {
-        private readonly AppDbContext _context;
-        private readonly IConfiguration _config;
+        private readonly AuthService _auth;
 
-        public AuthController(AppDbContext context, IConfiguration config)
+        public AuthController(AuthService auth)
         {
-            _context = context;
-            _config = config;
+            _auth = auth;
         }
-        // ──────────────────────────────────────────────────────────────
-        // POST /api/auth/login
-        // ──────────────────────────────────────────────────────────────
-        /// <summary>
-        /// Xác thực user. So sánh mật khẩu bằng BCrypt.Verify, trả về JWT nếu đúng.
-        /// </summary>
+
+        // POST: api/auth/login - Trả về JWT nếu đúng tài khoản và mật khẩu
         [HttpPost("login")]
-        public IActionResult Login([FromBody] LoginRequest request)
-        {
-            // 1. Kiểm tra input
-            if (string.IsNullOrWhiteSpace(request.Username) ||
-                string.IsNullOrWhiteSpace(request.Password))
-            {
-                return BadRequest(new { message = "Username và Password không được để trống." });
-            }
-
-            // 2. Tìm user theo username
-            var user = _context.Users.FirstOrDefault(u => u.Username == request.Username);
-
-            if (user == null)
-            {
-                // Không tiết lộ username không tồn tại (bảo mật)
-                return Unauthorized(new { message = "Sai tài khoản hoặc mật khẩu." });
-            }
-
-            // 3. Xác minh mật khẩu bằng BCrypt.Verify. Mọi tài khoản đã được chuyển sang BCrypt nên
-            //    không còn so sánh mật khẩu chữ thường; tài khoản không có hash coi như sai mật khẩu.
-            bool passwordValid = !string.IsNullOrEmpty(user.PasswordHash)
-                && BCrypt.Net.BCrypt.Verify(request.Password, user.PasswordHash);
-
-            if (!passwordValid)
-            {
-                return Unauthorized(new { message = "Sai tài khoản hoặc mật khẩu." });
-            }
-            if (!user.IsActive)
-            {
-                return Unauthorized(new { message = "Tài khoản đã bị khóa. Vui lòng liên hệ Admin." });
-            }
-
-            // 4. Sinh JWT Access Token
-            string token = GenerateJwtToken(user);
-            var expiry   = DateTime.UtcNow.AddHours(GetTokenExpiryHours());
-
-            var response = new LoginResponse
-            {
-                UserId      = user.Id,
-                Username    = user.Username,
-                Role        = AuthHelper.NormalizeRole(user.Role),
-                FullName    = user.FullName,
-                Token       = token,
-                TokenExpiry = expiry,
-            };
-
-            return Ok(response);
-        }
-
-        // ──────────────────────────────────────────────────────────────
-        // Helper: sinh JWT Token
-        // ──────────────────────────────────────────────────────────────
-        private string GenerateJwtToken(User user)
-        {
-            var jwtSection = _config.GetSection("Jwt");
-            var key        = new SymmetricSecurityKey(
-                                Encoding.UTF8.GetBytes(jwtSection["Key"]!));
-            var creds      = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
-
-            var claims = new[]
-            {
-                new Claim(JwtRegisteredClaimNames.Sub,  user.Id.ToString()),
-                new Claim(JwtRegisteredClaimNames.UniqueName, user.Username),
-                new Claim(ClaimTypes.Role,              AuthHelper.NormalizeRole(user.Role)),
-                new Claim(JwtRegisteredClaimNames.Jti,  Guid.NewGuid().ToString()),
-            };
-
-            var token = new JwtSecurityToken(
-                issuer:   jwtSection["Issuer"],
-                audience: jwtSection["Audience"],
-                claims:   claims,
-                expires:  DateTime.UtcNow.AddHours(GetTokenExpiryHours()),
-                signingCredentials: creds
-            );
-
-            return new JwtSecurityTokenHandler().WriteToken(token);
-        }
-
-        private double GetTokenExpiryHours()
-        {
-            var raw = _config["Jwt:ExpiryHours"];
-            return double.TryParse(raw, out double h) ? h : 8;
-        }
-
-        // GET /api/auth/my-permissions - quyền chi tiết của tài khoản đang đăng nhập (UI dùng để ẩn/khóa chức năng)
-        [Microsoft.AspNetCore.Authorization.Authorize]
-        [HttpGet("my-permissions")]
-        public async Task<IActionResult> MyPermissions()
-        {
-            var granted = await AuthHelper.GrantedPermissionsAsync(_context, User);
-            return Ok(new { restricted = granted != null && !User.IsInRole(AuthHelper.Admin), permissions = granted ?? new List<string>() });
-        }
+        public async Task<IActionResult> Login([FromBody] LoginRequest request)
+            => Ok(await _auth.LoginAsync(request));
     }
 }

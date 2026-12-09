@@ -27,6 +27,8 @@ namespace EventManager.Api.Models
         public DateTime EndDate { get; set; }
         public string Location { get; set; } = string.Empty;
         public decimal Budget { get; set; }
+        /// <summary>Số chỗ dự kiến (0 = không giới hạn) — chép sang sự kiện khi Admin duyệt.</summary>
+        public int MaxParticipants { get; set; }
         public string Status { get; set; } = "Chờ duyệt";
         public string? ReviewNote { get; set; }
         public int? EventId { get; set; }

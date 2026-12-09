@@ -8,14 +8,8 @@ namespace EventManager.UI.UserControls.Admin
     /// </summary>
     public static class AdminHelper
     {
-        // Tên quyền: trùng với danh mục quyền ở API (AdminHelper.PermissionCatalog)
-        public const string PermAccounts = "Quản lý tài khoản";
-        public const string PermPermissions = "Phân quyền";
-        public const string PermEvents = "Quản lý sự kiện";
-        public const string PermNotifications = "Quản lý thông báo";
-        public const string PermReports = "Báo cáo";
-
         public const string StatusPending = "Chờ duyệt";
+        public const string RoleSinhVien = "SinhVien";
         public const int MinPasswordLength = 6;
 
         /// <summary>true khi đang mở trong Visual Studio Designer (không gọi API)</summary>
@@ -37,8 +31,24 @@ namespace EventManager.UI.UserControls.Admin
             return result.Success;
         }
 
+        /// <summary>
+        /// Mở form nhập liệu rồi gửi lên API. Nếu API báo lỗi (VD: "Tên đăng nhập đã tồn tại.")
+        /// thì hiện lỗi và mở lại đúng form đó với dữ liệu đã nhập, người dùng sửa rồi lưu lại.
+        /// (Form đóng bằng DialogResult chỉ bị ẩn chứ chưa hủy nên dữ liệu vẫn còn.)
+        /// Trả về true khi đã lưu thành công.
+        /// </summary>
+        public static async Task<bool> SubmitFormAsync(IWin32Window owner, Form form,
+            Func<Task<(bool Success, string Message)>> send)
+        {
+            while (form.ShowDialog(owner) == DialogResult.OK)
+            {
+                if (ShowResult(await send())) return true;
+            }
+            return false;
+        }
+
         public static void ShowError(Exception ex)
-            => MessageBox.Show(ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            => UiHelper.ShowError(ex);
 
         /// <summary>Cảnh báo dữ liệu nhập chưa hợp lệ</summary>
         public static void ShowWarning(IWin32Window? owner, string message, string title = "Thiếu thông tin")
@@ -172,14 +182,11 @@ namespace EventManager.UI.UserControls.Admin
             _ => text
         };
 
-        /// <summary>Thông báo "Nháp" và "Đã gửi" (của Cán bộ) đều đang chờ Admin duyệt</summary>
-        public static bool IsPendingNotification(string? status)
-            => status is StatusPending or "Nháp" or "Đã gửi";
     }
 
     /// <summary>
     /// Mẫu tải dữ liệu dùng chung cho các màn hình Admin: hiện "đang tải", gọi API rồi hiển thị.
-    /// Bỏ qua kết quả của lần tải cũ (khi bấm Tải lại liên tục) hoặc khi màn hình đã đóng.
+    /// Bỏ qua kết quả của lần tải cũ (khi tải lại liên tục) hoặc khi màn hình đã đóng.
     /// </summary>
     public sealed class AdminDataLoader
     {

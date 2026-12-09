@@ -110,7 +110,7 @@ namespace EventManager.UI.UserControls
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Lỗi tải danh sách tài liệu: " + ex.Message);
+                UiHelper.ShowError(ex, "Lỗi tải danh sách tài liệu.");
             }
         }
 
@@ -221,7 +221,7 @@ namespace EventManager.UI.UserControls
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show("Có lỗi khi xuất file: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    UiHelper.ShowError(ex, "Có lỗi khi xuất file.");
                 }
             }
         }
@@ -263,7 +263,7 @@ namespace EventManager.UI.UserControls
                     catch (Exception ex)
                     {
                         // Bắt lỗi nếu mất mạng hoặc Backend chưa chạy
-                        MessageBox.Show("Lỗi kết nối đến máy chủ: " + ex.Message, "Lỗi Server", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        UiHelper.ShowError(ex);
                     }
                 }
             }

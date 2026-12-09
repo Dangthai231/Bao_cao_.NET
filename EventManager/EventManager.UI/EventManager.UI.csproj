@@ -13,6 +13,8 @@
   <ItemGroup>
     <!-- Địa chỉ API: sửa trong file này, không cần build lại -->
     <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Logo màn đăng nhập: nhúng vào exe, thay file này để đổi logo -->
+    <EmbeddedResource Include="Resources\logo_cns.png" LogicalName="EventManager.UI.logo_cns.png" />
   </ItemGroup>
 
   <ItemGroup>

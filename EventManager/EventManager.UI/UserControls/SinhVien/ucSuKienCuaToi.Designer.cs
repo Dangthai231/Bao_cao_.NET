@@ -219,6 +219,7 @@ namespace EventManager.UI.UserControls.SinhVien
             colCode.MinimumWidth = 70;
             colCode.Name = "colCode";
             colCode.ReadOnly = true;
+            colCode.Visible = false;
             //
             // colEvent
             //
@@ -252,7 +253,7 @@ namespace EventManager.UI.UserControls.SinhVien
             // colEventStatus
             //
             colEventStatus.DataPropertyName = "EventStatus";
-            colEventStatus.HeaderText = "Sự kiện";
+            colEventStatus.HeaderText = "Trạng thái";
             colEventStatus.MinimumWidth = 82;
             colEventStatus.Name = "colEventStatus";
             colEventStatus.ReadOnly = true;

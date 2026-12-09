@@ -1,7 +1,7 @@
 namespace EventManager.UI.Forms.Admin
 {
     /// <summary>
-    /// Hộp thoại nhập lý do khi Admin từ chối (thông báo, kế hoạch, yêu cầu đổi thông tin)
+    /// Hộp thoại nhập lý do khi Admin từ chối (kế hoạch sự kiện)
     /// </summary>
     public partial class NhapLyDoForm : Form
     {

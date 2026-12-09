@@ -1,3 +1,4 @@
+using EventManager.UI.UserControls;
 using EventManager.UI.Services;
 using EventManager.UI.Forms.Admin;
 using EventManager.UI.Forms.Canbo;
@@ -24,12 +25,24 @@ namespace EventManager.UI.Forms.Auth
             btnLogin.MouseEnter += (s, e) => btnLogin.BackColor = Color.FromArgb(29, 78, 216);
             btnLogin.MouseLeave += (s, e) => btnLogin.BackColor = Color.FromArgb(37, 99, 235);
 
-            // Vẽ viền nhẹ cho khung card đăng nhập
-            pnlCard.Paint += (s, e) =>
+            // Nền gradient xanh cho panel thương hiệu bên trái (Designer không hỗ trợ gradient)
+            pnlBrand.Paint += (s, e) =>
             {
-                using var pen = new Pen(Color.FromArgb(226, 232, 240), 1);
-                e.Graphics.DrawRectangle(pen, 0, 0, pnlCard.Width - 1, pnlCard.Height - 1);
+                if (pnlBrand.Width <= 0 || pnlBrand.Height <= 0) return;
+                using var brush = new System.Drawing.Drawing2D.LinearGradientBrush(pnlBrand.ClientRectangle,
+                    Color.FromArgb(17, 44, 74), Color.FromArgb(29, 78, 216), 90F);
+                e.Graphics.FillRectangle(brush, pnlBrand.ClientRectangle);
             };
+            picLogo.Image = LoadLogo();
+        }
+
+        // Logo được nhúng trong exe (Resources/logo_cns.png); thiếu file thì chỉ ẩn logo
+        private static Image? LoadLogo()
+        {
+            using var stream = typeof(LoginForm).Assembly.GetManifestResourceStream("EventManager.UI.logo_cns.png");
+            if (stream == null) return null;
+            using var image = Image.FromStream(stream);
+            return new Bitmap(image);
         }
 
         // Hiện / ẩn mật khẩu
@@ -97,7 +110,7 @@ namespace EventManager.UI.Forms.Auth
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Lỗi kết nối đến Backend: " + ex.Message, "Lỗi Server", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                UiHelper.ShowError(ex);
             }
             finally
             {
