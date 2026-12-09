@@ -29,21 +29,6 @@ namespace EventManager.UI.Models
         public List<CanBoDashboardEventDto> UpcomingEvents { get; set; } = new();
     }
 
-    /// <summary>Số liệu thống kê sự kiện / người tham gia (api/canbo/reports/statistics)</summary>
-    public class ReportDataDto
-    {
-        public int TotalEvents { get; set; }
-        public int OngoingEvents { get; set; }
-        public int CompletedEvents { get; set; }
-        public int CancelledEvents { get; set; }
-
-        public int TotalParticipants { get; set; }
-        public int AttendedParticipants { get; set; }
-
-        public Dictionary<string, int> EventsByMonth { get; set; } = new();
-        public Dictionary<string, int> ParticipantsByMonth { get; set; } = new();
-    }
-
     /// <summary>Kế hoạch sự kiện do Cán bộ lập, gửi Admin duyệt (api/canbo/plans)</summary>
     public class CanBoPlanDto
     {

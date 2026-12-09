@@ -141,31 +141,6 @@ namespace EventManager.UI.Services
             throw new ApiException(response.StatusCode, await ReadMessageAsync(response));
         }
 
-        /// <summary>
-        /// Thống kê sự kiện và người tham gia trong khoảng ngày (null = năm hiện tại).
-        /// </summary>
-        public async Task<(ReportDataDto Data, string Error)> GetReportStatisticsAsync(DateTime? fromDate, DateTime? toDate)
-        {
-            var parts = new List<string>();
-            if (fromDate.HasValue)
-                parts.Add("fromDate=" + Uri.EscapeDataString(fromDate.Value.ToString("yyyy-MM-dd")));
-            if (toDate.HasValue)
-                parts.Add("toDate=" + Uri.EscapeDataString(toDate.Value.ToString("yyyy-MM-dd")));
-            var query = "api/canbo/reports/statistics" + (parts.Count > 0 ? "?" + string.Join("&", parts) : "");
-
-            try
-            {
-                var response = await _httpClient.GetAsync(query);
-                if (response.IsSuccessStatusCode)
-                    return (await response.Content.ReadFromJsonAsync<ReportDataDto>(), null);
-                return (null, await ReadMessageAsync(response));
-            }
-            catch (Exception ex)
-            {
-                return (null, $"Không kết nối được API: {ex.Message}");
-            }
-        }
-
         public async Task<List<CanBoDashboardEventDto>> GetCanBoAllEventsAsync()
         {
             var response = await _httpClient.GetAsync("api/canbo/dashboard/events");
@@ -365,14 +340,6 @@ namespace EventManager.UI.Services
         public async Task<(bool Success, string Message)> UpdateStudentProfileAsync(int userId, UpdateProfileRequest request)
         {
             var response = await _httpClient.PutAsJsonAsync($"api/sinhvien/profile/{userId}", request);
-            return (response.IsSuccessStatusCode, await ReadMessageAsync(response));
-        }
-
-        /// <summary>Cán bộ tự đổi mật khẩu của tài khoản đang đăng nhập.</summary>
-        public async Task<(bool Success, string Message)> ChangeCanBoPasswordAsync(string currentPassword, string newPassword)
-        {
-            var response = await _httpClient.PutAsJsonAsync("api/canbo/account/password",
-                new { CurrentPassword = currentPassword, NewPassword = newPassword });
             return (response.IsSuccessStatusCode, await ReadMessageAsync(response));
         }
 

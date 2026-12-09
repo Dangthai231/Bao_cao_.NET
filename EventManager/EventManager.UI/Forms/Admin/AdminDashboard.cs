@@ -45,9 +45,6 @@ namespace EventManager.UI.Forms.Admin
             ShowPage(btnSuKien, new QuanLySuKienPanel { ShowPlansTab = plansTab });
         }
 
-        public void OpenAccounts(string keyword = "")
-            => ShowPage(btnTaiKhoan, new QuanLyTaiKhoanPanel { InitialKeyword = keyword });
-
         private void ShowPage(Button menuButton, UserControl page) => _pages.Show(menuButton, page);
 
         private async void txtTimKiemChung_KeyDown(object? sender, KeyEventArgs e)

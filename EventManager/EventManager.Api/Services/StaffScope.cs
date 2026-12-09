@@ -6,7 +6,7 @@ namespace EventManager.Api.Services
 {
     /// <summary>
     /// Phạm vi dữ liệu của Cán bộ: chỉ thấy sự kiện mình phụ trách (Admin thấy tất cả).
-    /// Dùng chung cho điểm danh, tài liệu, thống kê, trang chủ cán bộ.
+    /// Dùng chung cho điểm danh, tài liệu, trang chủ cán bộ.
     /// </summary>
     public static class StaffScope
     {

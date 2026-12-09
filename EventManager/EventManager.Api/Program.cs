@@ -56,7 +56,6 @@ builder.Services.AddScoped<DashboardService>();
 builder.Services.AddScoped<PlanService>();
 builder.Services.AddScoped<AttendanceService>();
 builder.Services.AddScoped<DocumentService>();
-builder.Services.AddScoped<ReportService>();
 builder.Services.AddScoped<RegistrationService>();
 builder.Services.AddScoped<ProfileService>();
 

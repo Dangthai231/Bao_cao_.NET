@@ -27,8 +27,6 @@ namespace EventManager.UI.Forms.Canbo
             SetMenuIcon(btnParticipants, "\uE716");
             SetMenuIcon(btnNotifications, "\uEA8F");
             SetMenuIcon(btnPlans, "\uE8A1");
-            SetMenuIcon(btnReports, "\uE9D9");
-            SetMenuIcon(btnDoiMatKhau, "\uE72E");
         }
 
         public CanBoDashboard(UserSession session) : this()
@@ -41,8 +39,6 @@ namespace EventManager.UI.Forms.Canbo
             btnParticipants.Click += (s, e) => OpenParticipants();
             btnNotifications.Click += (s, e) => OpenNotifications();
             btnPlans.Click += (s, e) => OpenPlans();
-            btnReports.Click += (s, e) => OpenReports();
-            btnDoiMatKhau.Click += (s, e) => ShowPage(btnDoiMatKhau, new ucDoiMatKhau());
 
             btnMenu.Click += (s, e) => pnlSidebar.Visible = !pnlSidebar.Visible;
             btnLogout.Click += (_, _) => Logout();
@@ -58,7 +54,6 @@ namespace EventManager.UI.Forms.Canbo
         public void OpenDocuments() => ShowPage(btnDocuments, new ucQuanLyTaiLieu());
         public void OpenParticipants() => ShowPage(btnParticipants, new ucQuanLyNguoiThamGia());
         public void OpenNotifications() => ShowPage(btnNotifications, new ucThongBaoCanBo());
-        public void OpenReports() => ShowPage(btnReports, new ucBaoCaoThongKe());
         public void OpenPlans() => ShowPage(btnPlans, KeepPage(btnPlans, () => new ucKeHoachSuKien()));
 
         private void ShowPage(Button menuButton, UserControl page) => _pages.Show(menuButton, page);

@@ -1,7 +1,6 @@
 using EventManager.UI.Forms.Admin;
 using EventManager.UI.Models;
 using EventManager.UI.Services;
-using System.ComponentModel;
 
 namespace EventManager.UI.UserControls.Admin
 {
@@ -14,9 +13,6 @@ namespace EventManager.UI.UserControls.Admin
         private readonly AdminDataLoader _loader = new();
         private List<AdminAccountDto> _accounts = new List<AdminAccountDto>();
         private int _page;
-
-        [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public string InitialKeyword { get; set; } = "";
 
         public QuanLyTaiKhoanPanel()
         {
@@ -48,11 +44,7 @@ namespace EventManager.UI.UserControls.Admin
             cboVaiTro.SelectedIndexChanged += (s, e) => ShowFirstPage();
             cboTinhTrang.SelectedIndexChanged += (s, e) => ShowFirstPage();
 
-            Load += async (s, e) =>
-            {
-                txtTimKiem.Text = InitialKeyword;
-                await LoadDataAsync();
-            };
+            Load += async (s, e) => await LoadDataAsync();
         }
 
         // 1. Xem danh sách tài khoản (tải từ API)

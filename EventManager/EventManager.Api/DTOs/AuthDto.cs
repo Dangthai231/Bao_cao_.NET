@@ -4,13 +4,6 @@ namespace EventManager.Api.DTOs
     // ĐĂNG NHẬP
     // ──────────────────────────────────────────
 
-    /// <summary>Cán bộ tự đổi mật khẩu: phải nhập đúng mật khẩu hiện tại.</summary>
-    public class ChangePasswordRequest
-    {
-        public string CurrentPassword { get; set; } = string.Empty;
-        public string NewPassword { get; set; } = string.Empty;
-    }
-
     /// <summary>WinForms gửi lên khi đăng nhập.</summary>
     public class LoginRequest
     {

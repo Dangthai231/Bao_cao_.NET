@@ -29,6 +29,87 @@ namespace EventManager.UI.UserControls
         }
 
         /// <summary>
+        /// Cột nội dung ngắn (ngày giờ, trạng thái, số tiền, số chỗ...) không bị cắt thành "..." khi bảng hẹp
+        /// (màn hình nhỏ, Windows phóng to 125%/150%): mỗi lần bảng nạp dữ liệu hoặc đổi kích thước, chia lại
+        /// tỉ lệ (FillWeight) các cột co giãn để cột ngắn đủ rộng cho nội dung, phần còn lại chia cho cột chữ dài
+        /// (tên, địa điểm) theo tỉ lệ cũ — cột chữ dài vẫn hiện "..." như cũ. Không làm bảng phải cuộn ngang.
+        /// </summary>
+        public static void KeepShortColumnsReadable(Control root)
+        {
+            foreach (var grid in Descendants(root).OfType<DataGridView>())
+            {
+                var originalWeight = new Dictionary<DataGridViewColumn, float>();
+                bool pending = false;
+                void FitLater()
+                {
+                    if (pending || !grid.IsHandleCreated) return;
+                    pending = true;
+                    grid.BeginInvoke(() => { pending = false; FitShortColumns(grid, originalWeight); });
+                }
+                grid.DataBindingComplete += (_, _) => FitLater();
+                grid.RowsAdded += (_, _) => FitLater();
+                grid.HandleCreated += (_, _) => FitLater();
+                grid.SizeChanged += (_, _) => FitLater();
+            }
+        }
+
+        private static void FitShortColumns(DataGridView grid, Dictionary<DataGridViewColumn, float> originalWeight)
+        {
+            if (grid.IsDisposed || grid.Rows.Count == 0) return;
+            int maxShort = grid.LogicalToDeviceUnits(170); // rộng hơn mức này là cột chữ dài → để co giãn
+            int padding = grid.LogicalToDeviceUnits(16);   // lề ô + viền nhãn trạng thái
+            var headerFont = grid.ColumnHeadersDefaultCellStyle.Font ?? grid.Font;
+
+            // Độ rộng dành cho các cột co giãn = vùng hiển thị (đã trừ thanh cuộn) - các cột cố định
+            int fillSpace = grid.DisplayRectangle.Width - (grid.RowHeadersVisible ? grid.RowHeadersWidth : 0);
+            var fillColumns = new List<DataGridViewColumn>();
+            var need = new Dictionary<DataGridViewColumn, int>(); // cột ngắn → độ rộng nội dung
+            foreach (DataGridViewColumn column in grid.Columns)
+            {
+                if (!column.Visible) continue;
+                if (column.InheritedAutoSizeMode != DataGridViewAutoSizeColumnMode.Fill) { fillSpace -= column.Width; continue; }
+                fillColumns.Add(column);
+                if (!originalWeight.ContainsKey(column)) originalWeight[column] = column.FillWeight;
+                if (column is not DataGridViewTextBoxColumn) continue;
+
+                int width = column.GetPreferredWidth(DataGridViewAutoSizeColumnMode.AllCellsExceptHeader, true) + padding;
+                // Tiêu đề cột được xuống dòng thì chỉ cần đủ chỗ cho từ dài nhất
+                bool headerWraps = column.HeaderCell.InheritedStyle.WrapMode == DataGridViewTriState.True;
+                var headerParts = headerWraps ? column.HeaderText.Split(' ') : new[] { column.HeaderText };
+                width = Math.Max(width, headerParts.Max(part => TextRenderer.MeasureText(part, headerFont).Width) + padding);
+                if (width <= maxShort) need[column] = Math.Max(width, column.MinimumWidth);
+            }
+            if (fillColumns.Count == 0 || fillSpace <= 0) return;
+
+            // Cột ngắn lấy đủ độ rộng nội dung (thiếu chỗ thì giảm đều), cột dài chia phần còn lại theo tỉ lệ ban đầu
+            var longColumns = fillColumns.Where(c => !need.ContainsKey(c)).ToList();
+            int longMinimum = longColumns.Sum(c => c.MinimumWidth);
+            int shortMinimum = need.Keys.Sum(c => c.MinimumWidth);
+            int shortExtra = need.Sum(p => p.Value - p.Key.MinimumWidth);
+            double ratio = shortExtra <= 0 ? 0 : Math.Clamp((double)(fillSpace - longMinimum - shortMinimum) / shortExtra, 0, 1);
+            var target = need.ToDictionary(p => p.Key, p => p.Key.MinimumWidth + (p.Value - p.Key.MinimumWidth) * ratio);
+            double rest = fillSpace - target.Values.Sum();
+            float longWeights = longColumns.Sum(c => originalWeight[c]);
+            foreach (var column in longColumns)
+                target[column] = Math.Max(column.MinimumWidth, rest * originalWeight[column] / longWeights);
+
+            foreach (var (column, width) in target)
+            {
+                float weight = (float)Math.Max(1, width);
+                if (Math.Abs(column.FillWeight - weight) > 0.5f) column.FillWeight = weight;
+            }
+        }
+
+        private static IEnumerable<Control> Descendants(Control root)
+        {
+            foreach (Control child in root.Controls)
+            {
+                yield return child;
+                foreach (var grandChild in Descendants(child)) yield return grandChild;
+            }
+        }
+
+        /// <summary>
         /// Hiện lỗi cho người dùng bằng câu dễ hiểu (xem ApiService.FriendlyMessage).
         /// context: việc đang làm khi lỗi, ví dụ "Không tải được danh sách sự kiện."
         /// </summary>
