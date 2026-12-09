@@ -88,7 +88,7 @@ namespace EventManager.UI.Forms.Admin
             catch (Exception ex)
             {
                 if (!IsDisposed && !Disposing)
-                    AdminHelper.ShowError(ex);
+                    ShowError(ex);
             }
             finally
             {

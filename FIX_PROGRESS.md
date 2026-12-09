@@ -84,3 +84,10 @@ Còn tồn đọng / chưa kiểm thử:
 - Cột "Trạng thái" công việc vẫn hơi hẹp ở 1366x768 ("Đang thực hiệ…").
 - Chưa chạy migration lên DB thật.
 
+
+## 8. Làm phẳng giao diện (nhóm 1 sau rà soát)
+
+- Trang Người tham gia (`ucManageParticipants.cs`): bỏ khung bo góc, icon tròn ở ô số liệu, nút tự vẽ và pill trong lưới. Thay bằng viền 1px, chữ màu theo trạng thái, nút Flat chuẩn. Font dùng chung thay vì tạo mới mỗi lần vẽ. File giảm từ 1203 xuống 954 dòng.
+- Trang Tài liệu (`ucQuanLyTaiLieu.cs`): bỏ hàm bo góc nút riêng.
+- Bỏ `AdminHelper.ShowError` (chỉ chuyển tiếp), các chỗ gọi dùng thẳng `UiHelper.ShowError`.
+- Không đổi nghiệp vụ, API hay Database. Build Debug/Release 0 lỗi. Đã chạy WinForms thật (Cán bộ, 1366x768): trang Người tham gia (có chọn sự kiện có sinh viên) và trang Tài liệu hiển thị đúng. Chưa bấm thử điểm danh/lưu trên GUI.

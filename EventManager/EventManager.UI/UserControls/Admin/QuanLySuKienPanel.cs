@@ -247,7 +247,7 @@ namespace EventManager.UI.UserControls.Admin
             }
             catch (Exception ex)
             {
-                AdminHelper.ShowError(ex);
+                UiHelper.ShowError(ex);
             }
         }
 
@@ -262,7 +262,7 @@ namespace EventManager.UI.UserControls.Admin
             }
             catch (Exception ex)
             {
-                AdminHelper.ShowError(ex);
+                UiHelper.ShowError(ex);
             }
         }
 
