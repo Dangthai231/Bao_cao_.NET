@@ -6,7 +6,7 @@ using System.ComponentModel;
 namespace EventManager.UI.UserControls.Admin
 {
     /// <summary>
-    /// Quản lý thông báo: tạo (đăng ngay, không qua duyệt), cập nhật, gỡ, tra cứu.
+    /// Quản lý thông báo: tạo (lưu "Chưa đăng"), sửa, đăng (chọn đối tượng nhận), gỡ, xóa bản nháp, tra cứu.
     /// </summary>
     public partial class QuanLyThongBaoPanel : UserControl
     {
@@ -119,7 +119,7 @@ namespace EventManager.UI.UserControls.Admin
             }
         }
 
-        // 2. Tra cứu: lọc theo tab trạng thái, từ khóa, ngày rồi phân trang
+        // 2. Tra cứu: lọc theo trạng thái, từ khóa, đối tượng nhận rồi phân trang
         private void ApDungBoLoc()
         {
             string status = cboTrangThaiLoc.SelectedItem as string ?? "Tất cả";
@@ -155,7 +155,7 @@ namespace EventManager.UI.UserControls.Admin
                 : $"Hiển thị {rows.Count} thông báo";
         }
 
-        // 3. Bấm nút trên lưới: xem, sửa, gỡ
+        // 3. Bấm nút trên lưới: chi tiết, sửa, đăng, gỡ, xóa
         private async void dgvThongBao_CellContentClick(object? sender, DataGridViewCellEventArgs e)
         {
             string? action = AdminGridHelper.GetClickedAction(dgvThongBao, e);
