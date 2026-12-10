@@ -17,7 +17,9 @@ namespace EventManager.UI.Forms.Admin
         public SuKienForm()
         {
             InitializeComponent();
+            // Mặc định là tạo mới: sự kiện mới luôn "Đang diễn ra", không chọn trạng thái khác
             Text = "Tạo sự kiện";
+            cboTrangThai.Enabled = false;
             dtpBatDau.Value = DateTime.Today.AddDays(1).AddHours(8);
             dtpKetThuc.Value = dtpBatDau.Value.AddHours(2);
             chkCoKetThuc.CheckedChanged += (_, _) =>
@@ -32,6 +34,7 @@ namespace EventManager.UI.Forms.Admin
         public SuKienForm(AdminEventDto ev) : this()
         {
             Text = "Cập nhật sự kiện";
+            cboTrangThai.Enabled = true;
             _requiresLocation = !string.IsNullOrWhiteSpace(ev.Location);
             lblDiaDiem.Text = _requiresLocation ? "Địa điểm *" : "Địa điểm";
             txtTenSuKien.Text = ev.Title;

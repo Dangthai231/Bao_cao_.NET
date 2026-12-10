@@ -32,7 +32,6 @@ namespace EventManager.UI.UserControls.CanBo
             DataGridViewCellStyle cellStyle = new DataGridViewCellStyle();
             DataGridViewCellStyle dateStyle = new DataGridViewCellStyle();
             lblTitle = new Label();
-            lblSubtitle = new Label();
             tlpBody = new TableLayoutPanel();
             pnlList = new Panel();
             dgvNotifications = new DataGridView();
@@ -62,15 +61,6 @@ namespace EventManager.UI.UserControls.CanBo
             lblTitle.Size = new Size(1002, 54);
             lblTitle.TabIndex = 0;
             lblTitle.Text = "Thông báo";
-            //
-            // lblSubtitle
-            //
-            lblSubtitle.Dock = DockStyle.Top;
-            lblSubtitle.ForeColor = Color.FromArgb(75, 94, 119);
-            lblSubtitle.Name = "lblSubtitle";
-            lblSubtitle.Size = new Size(1002, 34);
-            lblSubtitle.TabIndex = 1;
-            lblSubtitle.Text = "Xem các thông báo Admin gửi tới cán bộ";
             //
             // tlpBody: danh sách (trái 55%) + nội dung thông báo (phải 45%)
             //
@@ -216,7 +206,6 @@ namespace EventManager.UI.UserControls.CanBo
             //
             BackColor = Color.FromArgb(242, 246, 250);
             Controls.Add(tlpBody);
-            Controls.Add(lblSubtitle);
             Controls.Add(lblTitle);
             Font = new Font("Segoe UI", 10F);
             Name = "ucThongBaoCanBo";
@@ -235,7 +224,6 @@ namespace EventManager.UI.UserControls.CanBo
         #endregion
 
         private Label lblTitle;
-        private Label lblSubtitle;
         private TableLayoutPanel tlpBody;
         private Panel pnlList;
         private DataGridView dgvNotifications;

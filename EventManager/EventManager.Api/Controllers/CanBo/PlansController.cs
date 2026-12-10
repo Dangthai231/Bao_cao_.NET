@@ -24,11 +24,6 @@ namespace EventManager.Api.Controllers.CanBo
         public async Task<IActionResult> GetMyPlans()
             => Ok(await _plans.GetMyPlansAsync(User.GetUserId()));
 
-        // GET: api/canbo/plans/events - Sự kiện Admin giao cho cán bộ đang đăng nhập, còn lập kế hoạch được
-        [HttpGet("events")]
-        public async Task<IActionResult> GetAssignableEvents()
-            => Ok(await _plans.GetAssignableEventsAsync(User.GetUserId()));
-
         // POST: api/canbo/plans - Gửi kế hoạch cho Admin duyệt
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] PlanRequest request)

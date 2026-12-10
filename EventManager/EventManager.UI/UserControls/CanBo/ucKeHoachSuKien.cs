@@ -9,37 +9,25 @@ using System.Windows.Forms;
 namespace EventManager.UI.UserControls.CanBo
 {
     /// <summary>
-    /// Cán bộ lập kế hoạch cho sự kiện Admin đã giao và gửi Admin duyệt; xem kết quả duyệt.
-    /// Kế hoạch bị từ chối có thể sửa rồi gửi lại. Kinh phí do cán bộ tự nhập (không điền sẵn).
+    /// Cán bộ lập kế hoạch cho sự kiện Admin đã phân công mình phụ trách và gửi Admin duyệt;
+    /// xem kết quả duyệt (trạng thái + ghi chú của Admin). Cán bộ không tạo sự kiện mới.
+    /// Kế hoạch bị từ chối có thể sửa rồi gửi lại.
     /// </summary>
     public partial class ucKeHoachSuKien : UserControl
     {
         private readonly ApiService _apiService = ApiService.Instance;
         private int _editingId; // 0 = đang lập kế hoạch mới
-        private int? _editingEventId;
-
-        // Ô chọn "Sự kiện được giao" tạo bằng code, đặt ngay dưới tiêu đề form
-        private readonly Panel pnlEvent = new Panel();
-        private readonly Label lblEvent = new Label();
-        private readonly ComboBox cboEvent = new ComboBox();
-        private const string EventCaption = "Sự kiện được giao (*)";
-
-        // Ô "Số chỗ" tạo bằng code (không sửa file Designer), đặt cạnh ô Kinh phí
-        private readonly Label lblMaxParticipants = new Label();
-        private readonly NumericUpDown nudMaxParticipants = new NumericUpDown();
 
         public ucKeHoachSuKien()
         {
             InitializeComponent();
-            AddMaxParticipantsInput();
-            AddEventInput();
-            nudBudget.Maximum = 100_000_000_000m;
-            colEvent.HeaderText = "Sự kiện";
             dgvPlans.AutoGenerateColumns = false;
+            cboEvent.DisplayMember = "Title";
+            cboEvent.ValueMember = "Id";
             ClearForm();
 
-            Load += async (s, e) => await LoadAllAsync();
-            btnRefresh.Click += async (s, e) => await LoadAllAsync();
+            Load += async (s, e) => { await LoadEventsAsync(); await LoadPlansAsync(); };
+            btnRefresh.Click += async (s, e) => await LoadPlansAsync();
             btnNew.Click += (s, e) => ClearForm();
             btnSave.Click += async (s, e) => await SaveAsync();
             btnDelete.Click += async (s, e) => await DeleteAsync();
@@ -47,66 +35,17 @@ namespace EventManager.UI.UserControls.CanBo
             dgvPlans.CellFormatting += DgvPlans_CellFormatting;
         }
 
-        private void AddMaxParticipantsInput()
-        {
-            tlpForm.SetColumnSpan(lblBudget, 1);
-            lblBudget.Text = "Kinh phí VNĐ (*)"; // rút gọn vì nhãn chỉ còn nửa dòng
-            lblMaxParticipants.Text = "Số chỗ";
-            new ToolTip().SetToolTip(nudMaxParticipants, "0 = không giới hạn số người đăng ký");
-            lblMaxParticipants.Dock = DockStyle.Fill;
-            lblMaxParticipants.ForeColor = lblBudget.ForeColor;
-            lblMaxParticipants.Font = lblBudget.Font;
-            lblMaxParticipants.TextAlign = ContentAlignment.BottomLeft;
-            nudMaxParticipants.Dock = DockStyle.Top;
-            nudMaxParticipants.Margin = nudBudget.Margin;
-            nudMaxParticipants.Font = nudBudget.Font;
-            nudMaxParticipants.Maximum = 100000;
-            nudMaxParticipants.Increment = 10;
-            tlpForm.Controls.Add(lblMaxParticipants, 1, 8);
-            tlpForm.Controls.Add(nudMaxParticipants, 1, 9);
-        }
-
-        private void AddEventInput()
-        {
-            lblEvent.Text = EventCaption;
-            lblEvent.Dock = DockStyle.Top;
-            lblEvent.Height = 24;
-            lblEvent.ForeColor = lblBudget.ForeColor;
-            lblEvent.Font = lblBudget.Font;
-            lblEvent.TextAlign = ContentAlignment.BottomLeft;
-            cboEvent.DropDownStyle = ComboBoxStyle.DropDownList;
-            cboEvent.Dock = DockStyle.Top;
-            cboEvent.Font = txtPlanName.Font;
-            pnlEvent.Dock = DockStyle.Top;
-            pnlEvent.Height = 64;
-            pnlEvent.Controls.Add(cboEvent);
-            pnlEvent.Controls.Add(lblEvent);
-            // Thứ tự dock: tiêu đề form → ô sự kiện → các ô nhập
-            pnlForm.Controls.Add(pnlEvent);
-            pnlForm.Controls.SetChildIndex(pnlEvent, 1);
-        }
-
-        private async Task LoadAllAsync()
-        {
-            await LoadPlansAsync();
-            await LoadAssignedEventsAsync();
-        }
-
-        // Chỉ sự kiện Admin đã giao cho mình (API kiểm tra lại quyền khi lưu)
-        private async Task LoadAssignedEventsAsync()
+        // Sự kiện Admin đã phân công cho cán bộ này (dùng chung API "sự kiện mình phụ trách" của trang Tài liệu)
+        private async Task LoadEventsAsync()
         {
             try
             {
-                var events = await _apiService.GetAssignableEventsAsync();
-                cboEvent.Items.Clear();
-                cboEvent.Items.AddRange(events.ToArray());
+                cboEvent.DataSource = await _apiService.GetDocumentEventsAsync();
                 cboEvent.SelectedIndex = -1;
-                if (_editingId == 0)
-                    lblEvent.Text = events.Count == 0 ? "Sự kiện được giao (*) — chưa có sự kiện nào cần lập kế hoạch" : EventCaption;
             }
             catch (Exception ex)
             {
-                UiHelper.ShowError(ex, "Không tải được danh sách sự kiện được giao.");
+                UiHelper.ShowError(ex, "Không tải được danh sách sự kiện phụ trách.");
             }
         }
 
@@ -131,19 +70,12 @@ namespace EventManager.UI.UserControls.CanBo
         private void ClearForm()
         {
             _editingId = 0;
-            _editingEventId = null;
-            cboEvent.Visible = true;
             cboEvent.SelectedIndex = -1;
-            lblEvent.Text = cboEvent.Items.Count == 0 ? "Sự kiện được giao (*) — chưa có sự kiện nào cần lập kế hoạch" : EventCaption;
             txtPlanName.Clear();
             txtObjective.Clear();
-            txtLocation.Clear();
             txtDescription.Clear();
             nudBudget.Value = 0;
             nudBudget.Text = ""; // không điền sẵn kinh phí, cán bộ tự nhập
-            nudMaxParticipants.Value = 0;
-            dtpStart.Value = DateTime.Today.AddDays(7).AddHours(8);
-            dtpEnd.Value = DateTime.Today.AddDays(7).AddHours(11);
             lblFormTitle.Text = "Lập kế hoạch mới";
             btnSave.Text = "Gửi duyệt";
             SetEditable(true);
@@ -152,7 +84,7 @@ namespace EventManager.UI.UserControls.CanBo
 
         private void SetEditable(bool editable)
         {
-            foreach (Control c in new Control[] { cboEvent, txtPlanName, txtObjective, txtLocation, txtDescription, nudBudget, nudMaxParticipants, dtpStart, dtpEnd })
+            foreach (Control c in new Control[] { cboEvent, txtPlanName, txtObjective, txtDescription, nudBudget })
                 c.Enabled = editable;
             btnSave.Enabled = editable;
         }
@@ -162,18 +94,13 @@ namespace EventManager.UI.UserControls.CanBo
         {
             if (dgvPlans.CurrentRow?.DataBoundItem is not CanBoPlanDto p) return;
             _editingId = p.Id;
-            _editingEventId = p.EventId;
-            // Kế hoạch đã gắn sự kiện: chỉ hiện tên, không đổi sự kiện
-            cboEvent.Visible = false;
-            lblEvent.Text = "Sự kiện: " + (string.IsNullOrWhiteSpace(p.EventTitle) ? "(chưa gắn sự kiện)" : p.EventTitle);
+            // Kế hoạch cũ chưa gắn sự kiện (hoặc sự kiện không còn do mình phụ trách) thì để trống để chọn lại
+            if (p.EventId.HasValue) cboEvent.SelectedValue = p.EventId.Value;
+            if (!p.EventId.HasValue || cboEvent.SelectedValue is not int) cboEvent.SelectedIndex = -1;
             txtPlanName.Text = p.PlanName;
             txtObjective.Text = p.Objective;
-            txtLocation.Text = p.Location;
             txtDescription.Text = p.Description;
             nudBudget.Value = Math.Min(nudBudget.Maximum, Math.Max(0, p.Budget));
-            nudMaxParticipants.Value = Math.Min(nudMaxParticipants.Maximum, Math.Max(0, p.MaxParticipants));
-            dtpStart.Value = p.StartDate < dtpStart.MinDate ? DateTime.Today : p.StartDate;
-            dtpEnd.Value = p.EndDate < dtpEnd.MinDate ? dtpStart.Value : p.EndDate;
 
             bool editable = p.Status == "Chờ duyệt" || p.Status == "Từ chối";
             lblFormTitle.Text = editable ? $"Sửa kế hoạch #{p.Id}" : $"Kế hoạch #{p.Id} ({p.Status})";
@@ -184,12 +111,10 @@ namespace EventManager.UI.UserControls.CanBo
 
         private async Task SaveAsync()
         {
-            int? eventId = _editingId == 0 ? (cboEvent.SelectedItem as AssignedEventDto)?.Id : _editingEventId;
-            if (_editingId == 0 && eventId == null)
+            if (cboEvent.SelectedValue is not int eventId)
             {
-                MessageBox.Show(cboEvent.Items.Count == 0
-                        ? "Chưa có sự kiện nào được Admin giao cho bạn để lập kế hoạch."
-                        : "Vui lòng chọn sự kiện được giao!", "Thiếu thông tin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Vui lòng chọn sự kiện bạn phụ trách!", "Thiếu thông tin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                cboEvent.Focus();
                 return;
             }
             if (string.IsNullOrWhiteSpace(txtPlanName.Text))
@@ -198,31 +123,22 @@ namespace EventManager.UI.UserControls.CanBo
                 txtPlanName.Focus();
                 return;
             }
-            // Kinh phí bắt buộc tự nhập (kiểm tra ô trống trước khi đọc Value, vì Value sẽ tự về 0)
+            // Kinh phí bắt buộc tự nhập (xét ô trống trước khi đọc Value, vì Value sẽ tự về 0)
             if (string.IsNullOrWhiteSpace(nudBudget.Text))
             {
                 MessageBox.Show("Vui lòng nhập kinh phí dự kiến (VNĐ)!", "Thiếu thông tin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 nudBudget.Focus();
                 return;
             }
-            if (dtpEnd.Value < dtpStart.Value)
-            {
-                MessageBox.Show("Thời gian kết thúc phải sau thời gian bắt đầu!", "Sai thời gian", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
 
             var plan = new CanBoPlanDto
             {
                 Id = _editingId,
+                EventId = eventId,
                 PlanName = txtPlanName.Text.Trim(),
                 Objective = txtObjective.Text.Trim(),
-                Location = txtLocation.Text.Trim(),
                 Description = txtDescription.Text.Trim(),
-                StartDate = dtpStart.Value,
-                EndDate = dtpEnd.Value,
-                Budget = nudBudget.Value,
-                MaxParticipants = (int)nudMaxParticipants.Value,
-                EventId = eventId
+                Budget = nudBudget.Value
             };
 
             btnSave.Enabled = false;
@@ -233,7 +149,7 @@ namespace EventManager.UI.UserControls.CanBo
             if (success)
             {
                 ClearForm();
-                await LoadAllAsync();
+                await LoadPlansAsync();
             }
         }
 
@@ -249,7 +165,7 @@ namespace EventManager.UI.UserControls.CanBo
             if (success)
             {
                 ClearForm();
-                await LoadAllAsync();
+                await LoadPlansAsync();
             }
         }
 

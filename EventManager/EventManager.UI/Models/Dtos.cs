@@ -46,13 +46,4 @@ namespace EventManager.UI.Models
         public int? EventId { get; set; }
         public string EventTitle { get; set; } = string.Empty;
     }
-
-    /// <summary>Sự kiện Admin giao cho cán bộ, còn lập kế hoạch được.</summary>
-    public class AssignedEventDto
-    {
-        public int Id { get; set; }
-        public string Title { get; set; } = string.Empty;
-        public DateTime StartDate { get; set; }
-        public override string ToString() => $"{Title} ({StartDate:dd/MM/yyyy})";
-    }
 }

@@ -1,4 +1,4 @@
-using System.Drawing.Drawing2D;
+using EventManager.UI.Forms;
 using EventManager.UI.Services;
 using EventManager.UI.UserControls.Admin;
 
@@ -6,7 +6,7 @@ namespace EventManager.UI.UserControls
 {
     /// <summary>
     /// Các hàm giao diện dùng chung cho cả 3 vai trò (Admin, Cán bộ, Sinh viên):
-    /// icon nút menu, hình chữ nhật bo góc, hộp thoại danh sách (kết quả tìm kiếm, tất cả sự kiện).
+    /// icon nút menu, hộp thoại danh sách (kết quả tìm kiếm, tất cả sự kiện).
     /// </summary>
     public static class UiHelper
     {
@@ -202,52 +202,14 @@ namespace EventManager.UI.UserControls
                 Application.Restart();
         }
 
-        /// <summary>Đường viền hình chữ nhật bo 4 góc (radius = bán kính góc)</summary>
-        public static GraphicsPath RoundedRect(Rectangle rect, int radius)
-        {
-            var path = new GraphicsPath();
-            int d = Math.Max(1, radius * 2);
-            path.AddArc(rect.X, rect.Y, d, d, 180, 90);
-            path.AddArc(rect.Right - d, rect.Y, d, d, 270, 90);
-            path.AddArc(rect.Right - d, rect.Bottom - d, d, d, 0, 90);
-            path.AddArc(rect.X, rect.Bottom - d, d, d, 90, 90);
-            path.CloseFigure();
-            return path;
-        }
-
         /// <summary>
-        /// Hộp thoại chỉ để xem: dòng tóm tắt ở trên + bảng dữ liệu bên dưới.
+        /// Mở hộp thoại chỉ để xem (XemBangForm): dòng tóm tắt ở trên + bảng dữ liệu bên dưới.
         /// addColumns: hàm thêm các cột cho bảng (VD: AdminGridHelper.AddEventColumns).
         /// </summary>
         public static void ShowGridDialog(Form owner, string title, string summary, Size size,
             Action<DataGridView> addColumns, object data)
         {
-            using var dialog = new Form
-            {
-                Text = title,
-                Font = owner.Font,
-                StartPosition = FormStartPosition.CenterParent,
-                ClientSize = size,
-                MinimumSize = new Size(size.Width - 200, size.Height - 120),
-                Padding = new Padding(16),
-                BackColor = Color.White,
-                ShowInTaskbar = false
-            };
-            var lblSummary = new Label
-            {
-                Text = summary,
-                Dock = DockStyle.Top,
-                Height = 40,
-                AutoEllipsis = true,
-                TextAlign = ContentAlignment.MiddleLeft
-            };
-            var grid = new DataGridView { Dock = DockStyle.Fill };
-            AdminGridHelper.Setup(grid);
-            addColumns(grid);
-            grid.DataSource = data;
-
-            dialog.Controls.Add(grid);
-            dialog.Controls.Add(lblSummary);
+            using var dialog = new XemBangForm(owner, title, summary, size, addColumns, data);
             dialog.ShowDialog(owner);
         }
 

@@ -250,10 +250,6 @@ namespace EventManager.UI.Services
         public Task<List<CanBoPlanDto>> GetMyPlansAsync()
             => GetListAsync<CanBoPlanDto>("api/canbo/plans");
 
-        /// <summary>Sự kiện Admin giao cho mình mà chưa có kế hoạch.</summary>
-        public Task<List<AssignedEventDto>> GetAssignableEventsAsync()
-            => GetListAsync<AssignedEventDto>("api/canbo/plans/events");
-
         /// <summary>Tự đổi mật khẩu của tài khoản đang đăng nhập (Admin / Cán bộ).</summary>
         public async Task<(bool Success, string Message)> ChangeMyPasswordAsync(string currentPassword, string newPassword)
         {

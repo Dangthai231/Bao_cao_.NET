@@ -1,4 +1,3 @@
-using System.Drawing.Drawing2D;
 
 namespace EventManager.UI.UserControls.Admin
 {
@@ -320,35 +319,20 @@ namespace EventManager.UI.UserControls.Admin
                 e.Graphics == null || grid.Columns[e.ColumnIndex].DataPropertyName is not ("Status" or "IsActive" or "Role") ||
                 e.FormattedValue is not string text || string.IsNullOrWhiteSpace(text)) return;
 
-            PaintBadge(grid, e, text, e.CellStyle?.Font ?? grid.Font, e.CellStyle?.ForeColor ?? grid.ForeColor);
+            PaintStatusText(grid, e, text, e.CellStyle?.Font ?? grid.Font, e.CellStyle?.ForeColor ?? grid.ForeColor);
         }
 
         /// <summary>
-        /// Vẽ chữ của ô thành nhãn bo tròn: nền là màu chữ pha nhạt (dùng chung cho Admin, Cán bộ, Sinh viên)
+        /// Vẽ chữ của ô trạng thái bằng màu riêng, không nền, không bo góc (dùng chung cho Admin, Cán bộ, Sinh viên)
         /// </summary>
-        public static void PaintBadge(DataGridView grid, DataGridViewCellPaintingEventArgs e, string text, Font font, Color color)
+        public static void PaintStatusText(DataGridView grid, DataGridViewCellPaintingEventArgs e, string text, Font font, Color color)
         {
             if (e.Graphics == null) return;
-            int inset = grid.LogicalToDeviceUnits(6);
-            int height = Math.Min(grid.LogicalToDeviceUnits(24), e.CellBounds.Height - inset);
-            int width = Math.Min(e.CellBounds.Width - inset * 2,
-                TextRenderer.MeasureText(text, font).Width + inset * 2);
-            if (height < 8 || width < 8) return;
             e.Paint(e.ClipBounds, DataGridViewPaintParts.All & ~DataGridViewPaintParts.ContentForeground);
-            var badge = new Rectangle(e.CellBounds.Left + inset, e.CellBounds.Top + (e.CellBounds.Height - height) / 2, width, height);
-            var tint = Color.FromArgb((color.R + 255 * 8) / 9, (color.G + 255 * 8) / 9, (color.B + 255 * 8) / 9);
-            int diameter = Math.Min(badge.Width, badge.Height);
-            using var outline = new GraphicsPath();
-            outline.AddArc(badge.Left, badge.Top, diameter, diameter, 90, 180);
-            outline.AddArc(badge.Right - diameter, badge.Top, diameter, diameter, 270, 180);
-            outline.CloseFigure();
-            var graphicsState = e.Graphics.Save();
-            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-            using var brush = new SolidBrush(tint);
-            e.Graphics.FillPath(brush, outline);
-            e.Graphics.Restore(graphicsState);
-            TextRenderer.DrawText(e.Graphics, text, font, badge, color,
-                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
+            int inset = grid.LogicalToDeviceUnits(6);
+            var textRect = new Rectangle(e.CellBounds.Left + inset, e.CellBounds.Top, e.CellBounds.Width - inset * 2, e.CellBounds.Height);
+            TextRenderer.DrawText(e.Graphics, text, font, textRect, color,
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
             e.Handled = true;
         }
 

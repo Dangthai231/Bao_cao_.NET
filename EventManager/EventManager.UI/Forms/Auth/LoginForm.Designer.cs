@@ -41,7 +41,6 @@ namespace EventManager.UI.Forms.Auth
             lblPassword = new Label();
             txtUsername = new TextBox();
             lblUsername = new Label();
-            lblSubtitle = new Label();
             lblTitle = new Label();
             pnlBrand.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)picLogo).BeginInit();
@@ -125,7 +124,6 @@ namespace EventManager.UI.Forms.Auth
             pnlCard.Controls.Add(lblPassword);
             pnlCard.Controls.Add(txtUsername);
             pnlCard.Controls.Add(lblUsername);
-            pnlCard.Controls.Add(lblSubtitle);
             pnlCard.Controls.Add(lblTitle);
             pnlCard.Dock = DockStyle.Fill;
             pnlCard.Location = new Point(320, 0);
@@ -137,23 +135,12 @@ namespace EventManager.UI.Forms.Auth
             //
             lblTitle.Font = new Font("Segoe UI", 18F, FontStyle.Bold);
             lblTitle.ForeColor = Color.FromArgb(15, 32, 59);
-            lblTitle.Location = new Point(0, 62);
+            lblTitle.Location = new Point(0, 82);
             lblTitle.Name = "lblTitle";
             lblTitle.Size = new Size(480, 40);
             lblTitle.TabIndex = 0;
             lblTitle.Text = "ĐĂNG NHẬP";
             lblTitle.TextAlign = ContentAlignment.MiddleCenter;
-            //
-            // lblSubtitle
-            //
-            lblSubtitle.Font = new Font("Segoe UI", 9.5F);
-            lblSubtitle.ForeColor = Color.FromArgb(100, 116, 139);
-            lblSubtitle.Location = new Point(0, 104);
-            lblSubtitle.Name = "lblSubtitle";
-            lblSubtitle.Size = new Size(480, 22);
-            lblSubtitle.TabIndex = 1;
-            lblSubtitle.Text = "Vui lòng đăng nhập để tiếp tục";
-            lblSubtitle.TextAlign = ContentAlignment.MiddleCenter;
             //
             // lblUsername
             //
@@ -255,7 +242,6 @@ namespace EventManager.UI.Forms.Auth
         private Label lblSystem;
         private Panel pnlCard;
         private Label lblTitle;
-        private Label lblSubtitle;
         private Label lblUsername;
         private TextBox txtUsername;
         private Label lblPassword;

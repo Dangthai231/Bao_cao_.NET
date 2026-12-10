@@ -33,7 +33,6 @@ namespace EventManager.UI.UserControls.SinhVien
             DataGridViewCellStyle altStyle = new DataGridViewCellStyle();
             DataGridViewCellStyle dateStyle = new DataGridViewCellStyle();
             lblTitle = new Label();
-            lblSubtitle = new Label();
             tlpCards = new TableLayoutPanel();
             lblStatTotal = new SinhVienMetricLabel();
             lblStatUpcoming = new SinhVienMetricLabel();
@@ -51,12 +50,6 @@ namespace EventManager.UI.UserControls.SinhVien
             pnlKeyword = new Panel();
             txtKeyword = new TextBox();
             lblKeyword = new Label();
-            pnlFrom = new Panel();
-            dtpFrom = new DateTimePicker();
-            lblFrom = new Label();
-            pnlTo = new Panel();
-            dtpTo = new DateTimePicker();
-            lblTo = new Label();
             pnlFilterButtons = new FlowLayoutPanel();
             btnSearch = new Button();
             btnClear = new Button();
@@ -72,8 +65,6 @@ namespace EventManager.UI.UserControls.SinhVien
             ((System.ComponentModel.ISupportInitialize)dgvEvents).BeginInit();
             tlpFilter.SuspendLayout();
             pnlKeyword.SuspendLayout();
-            pnlFrom.SuspendLayout();
-            pnlTo.SuspendLayout();
             pnlFilterButtons.SuspendLayout();
             pnlListHeader.SuspendLayout();
             pnlFooter.SuspendLayout();
@@ -88,16 +79,6 @@ namespace EventManager.UI.UserControls.SinhVien
             lblTitle.Size = new Size(1002, 44);
             lblTitle.TabIndex = 0;
             lblTitle.Text = "Tra cứu sự kiện";
-            //
-            // lblSubtitle
-            //
-            lblSubtitle.Dock = DockStyle.Top;
-            lblSubtitle.ForeColor = Color.FromArgb(75, 94, 119);
-            lblSubtitle.Location = new Point(24, 64);
-            lblSubtitle.Name = "lblSubtitle";
-            lblSubtitle.Size = new Size(1002, 26);
-            lblSubtitle.TabIndex = 1;
-            lblSubtitle.Text = "Tìm kiếm, lọc theo ngày, xem chi tiết và đăng ký tham gia sự kiện";
             //
             // tlpCards
             //
@@ -277,15 +258,11 @@ namespace EventManager.UI.UserControls.SinhVien
             // tlpFilter
             //
             tlpFilter.BackColor = Color.FromArgb(243, 247, 252);
-            tlpFilter.ColumnCount = 4;
-            tlpFilter.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
-            tlpFilter.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
-            tlpFilter.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
+            tlpFilter.ColumnCount = 2;
+            tlpFilter.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             tlpFilter.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 80F));
             tlpFilter.Controls.Add(pnlKeyword, 0, 0);
-            tlpFilter.Controls.Add(pnlFrom, 1, 0);
-            tlpFilter.Controls.Add(pnlTo, 2, 0);
-            tlpFilter.Controls.Add(pnlFilterButtons, 3, 0);
+            tlpFilter.Controls.Add(pnlFilterButtons, 1, 0);
             tlpFilter.Dock = DockStyle.Top;
             tlpFilter.Location = new Point(14, 62);
             tlpFilter.Name = "tlpFilter";
@@ -322,64 +299,6 @@ namespace EventManager.UI.UserControls.SinhVien
             lblKeyword.Size = new Size(100, 21);
             lblKeyword.TabIndex = 0;
             lblKeyword.Text = "Từ khóa";
-            //
-            // pnlFrom
-            //
-            pnlFrom.Controls.Add(dtpFrom);
-            pnlFrom.Controls.Add(lblFrom);
-            pnlFrom.Dock = DockStyle.Fill;
-            pnlFrom.Margin = new Padding(0, 0, 6, 0);
-            pnlFrom.Name = "pnlFrom";
-            pnlFrom.TabIndex = 1;
-            //
-            // dtpFrom
-            //
-            dtpFrom.AccessibleName = "Từ ngày";
-            dtpFrom.Checked = false;
-            dtpFrom.CustomFormat = "'Chưa chọn'";
-            dtpFrom.Dock = DockStyle.Top;
-            dtpFrom.Format = DateTimePickerFormat.Custom;
-            dtpFrom.Name = "dtpFrom";
-            dtpFrom.ShowCheckBox = true;
-            dtpFrom.TabIndex = 1;
-            //
-            // lblFrom
-            //
-            lblFrom.Dock = DockStyle.Top;
-            lblFrom.ForeColor = Color.FromArgb(65, 88, 116);
-            lblFrom.Name = "lblFrom";
-            lblFrom.Size = new Size(100, 21);
-            lblFrom.TabIndex = 0;
-            lblFrom.Text = "Từ ngày";
-            //
-            // pnlTo
-            //
-            pnlTo.Controls.Add(dtpTo);
-            pnlTo.Controls.Add(lblTo);
-            pnlTo.Dock = DockStyle.Fill;
-            pnlTo.Margin = new Padding(0, 0, 10, 0);
-            pnlTo.Name = "pnlTo";
-            pnlTo.TabIndex = 2;
-            //
-            // dtpTo
-            //
-            dtpTo.AccessibleName = "Đến ngày";
-            dtpTo.Checked = false;
-            dtpTo.CustomFormat = "'Chưa chọn'";
-            dtpTo.Dock = DockStyle.Top;
-            dtpTo.Format = DateTimePickerFormat.Custom;
-            dtpTo.Name = "dtpTo";
-            dtpTo.ShowCheckBox = true;
-            dtpTo.TabIndex = 1;
-            //
-            // lblTo
-            //
-            lblTo.Dock = DockStyle.Top;
-            lblTo.ForeColor = Color.FromArgb(65, 88, 116);
-            lblTo.Name = "lblTo";
-            lblTo.Size = new Size(100, 21);
-            lblTo.TabIndex = 0;
-            lblTo.Text = "Đến ngày";
             //
             // pnlFilterButtons
             //
@@ -509,7 +428,6 @@ namespace EventManager.UI.UserControls.SinhVien
             BackColor = Color.FromArgb(242, 246, 250);
             Controls.Add(pnlList);
             Controls.Add(tlpCards);
-            Controls.Add(lblSubtitle);
             Controls.Add(lblTitle);
             Controls.Add(pnlFooter);
             Font = new Font("Segoe UI", 10F);
@@ -523,9 +441,8 @@ namespace EventManager.UI.UserControls.SinhVien
             tlpFilter.ResumeLayout(false);
             pnlKeyword.ResumeLayout(false);
             pnlKeyword.PerformLayout();
-            pnlFrom.ResumeLayout(false);
-            pnlTo.ResumeLayout(false);
             pnlFilterButtons.ResumeLayout(false);
+            pnlFilterButtons.PerformLayout();
             pnlListHeader.ResumeLayout(false);
             pnlListHeader.PerformLayout();
             pnlFooter.ResumeLayout(false);
@@ -535,7 +452,6 @@ namespace EventManager.UI.UserControls.SinhVien
         #endregion
 
         private Label lblTitle;
-        private Label lblSubtitle;
         private TableLayoutPanel tlpCards;
         private SinhVienMetricLabel lblStatTotal;
         private SinhVienMetricLabel lblStatUpcoming;
@@ -553,12 +469,6 @@ namespace EventManager.UI.UserControls.SinhVien
         private Panel pnlKeyword;
         private TextBox txtKeyword;
         private Label lblKeyword;
-        private Panel pnlFrom;
-        private DateTimePicker dtpFrom;
-        private Label lblFrom;
-        private Panel pnlTo;
-        private DateTimePicker dtpTo;
-        private Label lblTo;
         private FlowLayoutPanel pnlFilterButtons;
         private Button btnSearch;
         private Button btnClear;
