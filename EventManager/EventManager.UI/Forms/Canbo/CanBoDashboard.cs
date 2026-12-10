@@ -44,9 +44,6 @@ namespace EventManager.UI.Forms.Canbo
             btnMenu.Click += (s, e) => pnlSidebar.Visible = !pnlSidebar.Visible;
             btnLogout.Click += (_, _) => Logout();
 
-            txtTimKiemChung.KeyDown += TxtTimKiemChung_KeyDown;
-            btnTimKiemChung.Click += async (_, _) => await TimKiemAsync();
-
             OpenHome();
         }
 
@@ -60,66 +57,5 @@ namespace EventManager.UI.Forms.Canbo
         private void ShowPage(Button menuButton, UserControl page) => _pages.Show(menuButton, page);
         private UserControl KeepPage(Button menuButton, Func<UserControl> create) => _pages.Keep(menuButton, create);
 
-        private async void TxtTimKiemChung_KeyDown(object? sender, KeyEventArgs e)
-        {
-            if (e.KeyCode != Keys.Enter) return;
-            e.SuppressKeyPress = true;
-            await TimKiemAsync();
-        }
-
-        private async Task TimKiemAsync()
-        {
-            var keyword = txtTimKiemChung.Text.Trim();
-            if (keyword.Length == 0) return;
-
-            btnTimKiemChung.Enabled = false;
-            btnTimKiemChung.Text = "…";
-            try
-            {
-                // Mỗi nguồn tìm riêng: thiếu quyền ở một chức năng (403) không làm hỏng cả kết quả tìm kiếm
-                static async Task<List<T>> OrEmpty<T>(Task<List<T>> task)
-                {
-                    try { return await task ?? new List<T>(); }
-                    catch { return new List<T>(); }
-                }
-                var eventsTask = OrEmpty(_apiService.GetCanBoAllEventsAsync());
-                var docsTask = OrEmpty(_apiService.GetDocumentsAsync());
-                var notifsTask = OrEmpty(_apiService.GetNotificationsAsync());
-                var participantsTask = OrEmpty(_apiService.GetParticipantsByEventAsync(null, keyword));
-
-                await Task.WhenAll(eventsTask, docsTask, notifsTask, participantsTask);
-                if (IsDisposed || Disposing) return;
-
-                bool Matches(string? text) => !string.IsNullOrEmpty(text) && text.Contains(keyword, StringComparison.OrdinalIgnoreCase);
-
-                var results = (await eventsTask)
-                    .Where(e => Matches($"{e.Title} {e.Location} {AdminHelper.EventStatusText(e.Status)}"))
-                    .Select(e => new SearchResult("Sự kiện", e.Title, e.Location ?? e.StartDate.ToString("dd/MM/yyyy HH:mm")))
-                    .Concat((await docsTask)
-                        .Where(d => Matches($"{d.FileName} {d.FileType} {d.UploadedBy}"))
-                        .Select(d => new SearchResult("Tài liệu", d.FileName, $"{d.FileType} · {d.FileSize}")))
-                    .Concat((await notifsTask)
-                        .Where(n => Matches($"{n.NotificationCode} {n.Title} {n.Content} {n.TargetAudience}"))
-                        .Select(n => new SearchResult("Thông báo", n.Title ?? "", n.NotificationCode ?? "")))
-                    .Concat((await participantsTask)
-                        .Select(p => new SearchResult("Người tham gia", $"{p.MaSinhVien} - {p.HoTen}", $"{p.TenSuKien} ({p.DiemDanh})")))
-                    .ToList();
-
-                ShowSearchResults(this, keyword, results);
-            }
-            catch (Exception ex)
-            {
-                if (!IsDisposed && !Disposing)
-                    UiHelper.ShowError(ex);
-            }
-            finally
-            {
-                if (!IsDisposed && !Disposing)
-                {
-                    btnTimKiemChung.Text = "Tìm";
-                    btnTimKiemChung.Enabled = true;
-                }
-            }
-        }
     }
 }

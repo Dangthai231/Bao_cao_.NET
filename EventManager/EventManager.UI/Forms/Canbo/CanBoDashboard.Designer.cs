@@ -33,10 +33,6 @@ namespace EventManager.UI.Forms.Canbo
             pnlHeader = new Panel();
             btnMenu = new Button();
             lblManHinh = new Label();
-            pnlTimNhanh = new Panel();
-            pnlONhapTimKiem = new Panel();
-            txtTimKiemChung = new TextBox();
-            btnTimKiemChung = new Button();
             pnlTaiKhoan = new Panel();
             pnlAvatar = new Panel();
             lblTaiKhoan = new Label();
@@ -46,8 +42,6 @@ namespace EventManager.UI.Forms.Canbo
             pnlSidebar.SuspendLayout();
             pnlMenu.SuspendLayout();
             pnlHeader.SuspendLayout();
-            pnlTimNhanh.SuspendLayout();
-            pnlONhapTimKiem.SuspendLayout();
             pnlTaiKhoan.SuspendLayout();
             SuspendLayout();
 
@@ -175,41 +169,10 @@ namespace EventManager.UI.Forms.Canbo
             pnlTaiKhoan.Controls.Add(lblTaiKhoan);
             pnlTaiKhoan.Controls.Add(pnlAvatar);
 
-            pnlTimNhanh.Name = "pnlTimNhanh";
-            pnlTimNhanh.Dock = DockStyle.Right;
-            pnlTimNhanh.Width = 260;
-            pnlTimNhanh.Padding = new Padding(0, 6, 12, 6);
 
-            pnlONhapTimKiem.Name = "pnlONhapTimKiem";
-            pnlONhapTimKiem.Dock = DockStyle.Fill;
-            pnlONhapTimKiem.BackColor = Color.FromArgb(242, 246, 250);
-            pnlONhapTimKiem.Padding = new Padding(12, 8, 8, 0);
 
-            txtTimKiemChung.Name = "txtTimKiemChung";
-            txtTimKiemChung.PlaceholderText = "Tìm kiếm sự kiện, người tham gia...";
-            txtTimKiemChung.AccessibleName = "Tìm kiếm sự kiện, người tham gia...";
-            txtTimKiemChung.Dock = DockStyle.Top;
-            txtTimKiemChung.ForeColor = Color.FromArgb(28, 46, 70);
-            txtTimKiemChung.BackColor = pnlONhapTimKiem.BackColor;
-            txtTimKiemChung.BorderStyle = BorderStyle.None;
-            pnlONhapTimKiem.Controls.Add(txtTimKiemChung);
 
-            btnTimKiemChung.Name = "btnTimKiemChung";
-            btnTimKiemChung.Text = "Tìm";
-            btnTimKiemChung.AccessibleName = "Tìm kiếm";
-            btnTimKiemChung.Dock = DockStyle.Right;
-            btnTimKiemChung.Width = 54;
-            btnTimKiemChung.TabIndex = 1;
-            btnTimKiemChung.FlatStyle = FlatStyle.Flat;
-            btnTimKiemChung.FlatAppearance.BorderSize = 0;
-            btnTimKiemChung.FlatAppearance.MouseOverBackColor = Color.FromArgb(29, 78, 216);
-            btnTimKiemChung.BackColor = Color.FromArgb(37, 99, 235);
-            btnTimKiemChung.ForeColor = Color.White;
-            btnTimKiemChung.UseVisualStyleBackColor = false;
-            btnTimKiemChung.Cursor = Cursors.Hand;
 
-            pnlTimNhanh.Controls.Add(pnlONhapTimKiem);
-            pnlTimNhanh.Controls.Add(btnTimKiemChung);
 
             lblManHinh.Name = "lblManHinh";
             lblManHinh.Dock = DockStyle.Fill;
@@ -220,7 +183,6 @@ namespace EventManager.UI.Forms.Canbo
             lblManHinh.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
 
             pnlHeader.Controls.Add(lblManHinh);
-            pnlHeader.Controls.Add(pnlTimNhanh);
             pnlHeader.Controls.Add(pnlTaiKhoan);
             pnlHeader.Controls.Add(btnMenu);
 
@@ -249,9 +211,6 @@ namespace EventManager.UI.Forms.Canbo
 
             pnlMenu.ResumeLayout(false);
             pnlHeader.ResumeLayout(false);
-            pnlTimNhanh.ResumeLayout(false);
-            pnlONhapTimKiem.ResumeLayout(false);
-            pnlONhapTimKiem.PerformLayout();
             pnlTaiKhoan.ResumeLayout(false);
             pnlTaiKhoan.ResumeLayout(false);
             pnlSidebar.ResumeLayout(false);
@@ -273,10 +232,6 @@ namespace EventManager.UI.Forms.Canbo
         private Panel pnlHeader;
         private Button btnMenu;
         private Label lblManHinh;
-        private Panel pnlTimNhanh;
-        private Panel pnlONhapTimKiem;
-        private TextBox txtTimKiemChung;
-        private Button btnTimKiemChung;
         private Panel pnlTaiKhoan;
         private Panel pnlAvatar;
         private Label lblTaiKhoan;

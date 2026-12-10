@@ -347,13 +347,12 @@ namespace EventManager.UI.UserControls.SinhVien
             //
             // btnCancel
             //
-            btnCancel.BackColor = Color.FromArgb(178, 34, 34);
+            btnCancel.BackColor = Color.White;
             btnCancel.Cursor = Cursors.Hand;
-            btnCancel.FlatAppearance.BorderSize = 0;
-            btnCancel.FlatAppearance.MouseOverBackColor = Color.FromArgb(145, 28, 28);
+            btnCancel.FlatAppearance.BorderColor = Color.FromArgb(220, 38, 38);
+            btnCancel.FlatAppearance.MouseOverBackColor = Color.FromArgb(254, 242, 242);
             btnCancel.FlatStyle = FlatStyle.Flat;
-            btnCancel.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            btnCancel.ForeColor = Color.White;
+            btnCancel.ForeColor = Color.FromArgb(185, 28, 28);
             btnCancel.Dock = DockStyle.Right;
             btnCancel.Name = "btnCancel";
             btnCancel.Size = new Size(140, 36);

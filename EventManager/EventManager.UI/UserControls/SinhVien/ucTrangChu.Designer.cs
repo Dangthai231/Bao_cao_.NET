@@ -139,7 +139,7 @@ namespace EventManager.UI.UserControls.SinhVien
             lblNotifications.TabIndex = 3;
             lblNotifications.Text = "Thông báo\n...";
             //
-            // tlpLists: sự kiện sắp tham gia (trái 55%) + thông báo mới (phải 45%)
+            // tlpLists: sự kiện sắp diễn ra (trái 55%) + thông báo mới (phải 45%)
             //
             tlpLists.ColumnCount = 2;
             tlpLists.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 55F));
@@ -233,7 +233,7 @@ namespace EventManager.UI.UserControls.SinhVien
             lblMyEventsTitle.ForeColor = Color.FromArgb(28, 46, 70);
             lblMyEventsTitle.Name = "lblMyEventsTitle";
             lblMyEventsTitle.TabIndex = 0;
-            lblMyEventsTitle.Text = "Sự kiện sắp tham gia";
+            lblMyEventsTitle.Text = "Sự kiện sắp diễn ra";
             lblMyEventsTitle.TextAlign = ContentAlignment.MiddleLeft;
             //
             // lnkMyEvents

@@ -10,7 +10,7 @@ using System.Windows.Forms;
 namespace EventManager.UI.UserControls.SinhVien
 {
     /// <summary>
-    /// Trang chủ Sinh viên: thống kê nhanh, sự kiện sắp tham gia và thông báo mới nhất.
+    /// Trang chủ Sinh viên: thống kê nhanh, sự kiện sắp diễn ra và thông báo mới nhất.
     /// Giao diện vẽ trong Designer (ucTrangChu.Designer.cs), file này chỉ xử lý dữ liệu.
     /// </summary>
     public partial class ucTrangChu : UserControl

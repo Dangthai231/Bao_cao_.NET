@@ -212,20 +212,5 @@ namespace EventManager.UI.UserControls
             using var dialog = new XemBangForm(owner, title, summary, size, addColumns, data);
             dialog.ShowDialog(owner);
         }
-
-        /// <summary>Một dòng kết quả của ô tìm kiếm chung trên thanh trên cùng (Admin, Cán bộ)</summary>
-        public sealed record SearchResult(string Category, string Title, string Detail);
-
-        public static void ShowSearchResults(Form owner, string keyword, List<SearchResult> results)
-            => ShowGridDialog(owner, "Kết quả tìm kiếm",
-                results.Count == 0 ? $"Không tìm thấy kết quả cho “{keyword}”." : $"{results.Count} kết quả cho “{keyword}”",
-                new Size(700, 420),
-                grid =>
-                {
-                    AdminGridHelper.AddColumn(grid, nameof(SearchResult.Category), "Loại");
-                    AdminGridHelper.AddColumn(grid, nameof(SearchResult.Title), "Kết quả");
-                    AdminGridHelper.AddColumn(grid, nameof(SearchResult.Detail), "Thông tin");
-                },
-                results);
     }
 }

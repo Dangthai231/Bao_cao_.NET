@@ -87,30 +87,6 @@ namespace EventManager.UI.Models
         public string DisplayStatus { get; set; } = string.Empty; // trạng thái theo thời gian (giống phân hệ Sinh viên)
     }
 
-    public class AdminParticipantDto
-    {
-        public string? Code { get; set; }
-        public string FullName { get; set; } = string.Empty;
-        public string? Email { get; set; }
-        public string? Confirmation { get; set; }
-        public string? Attendance { get; set; }
-    }
-
-    public class AdminProgressDto
-    {
-        public int EventId { get; set; }
-        public string EventTitle { get; set; } = string.Empty;
-        public int? MaxParticipants { get; set; }
-        public int Registered { get; set; }
-        public int Cancelled { get; set; }
-        public int Attended { get; set; }
-        public int Absent { get; set; }
-        public int NotMarked { get; set; }
-        /// <summary>Tỉ lệ có mặt (%) trên số đăng ký còn hiệu lực</summary>
-        public int Progress { get; set; }
-        public List<AdminParticipantDto> Participants { get; set; } = new List<AdminParticipantDto>();
-    }
-
     public class AdminPlanDto
     {
         public int Id { get; set; }

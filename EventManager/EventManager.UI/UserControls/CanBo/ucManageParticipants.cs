@@ -59,11 +59,8 @@ namespace EventManager.UI.UserControls.CanBo
 
         private void SetupCustomPainting()
         {
-            // Ô tìm kiếm viền phẳng + kính lúp
-            pnlSearchBox.Paint += PnlSearchBox_Paint;
+            // Bấm vào khung ô tìm kiếm thì đưa con trỏ vào ô nhập
             pnlSearchBox.Click += (s, e) => txtSearch.Focus();
-            txtSearch.GotFocus += (s, e) => pnlSearchBox.Invalidate();
-            txtSearch.LostFocus += (s, e) => pnlSearchBox.Invalidate();
 
             UpdateSaveButtonText();
 
@@ -470,11 +467,11 @@ namespace EventManager.UI.UserControls.CanBo
 
             if (e.ColumnIndex == colThaoTac.Index)
             {
-                if (e.X >= 2 && e.X < 34)
+                if (e.X >= 10 && e.X < 42)
                 {
                     ShowParticipantDetails(item);
                 }
-                else if (e.X >= 34 && e.X < 66)
+                else if (e.X >= 42 && e.X < 74)
                 {
                     string nextStatus = item.DiemDanh switch
                     {
@@ -520,7 +517,7 @@ namespace EventManager.UI.UserControls.CanBo
             }
             else if (e.ColumnIndex == colThaoTac.Index)
             {
-                int btn = (e.X >= 2 && e.X < 34) ? 1 : (e.X >= 34 && e.X < 66 ? 2 : 0);
+                int btn = (e.X >= 10 && e.X < 42) ? 1 : (e.X >= 42 && e.X < 74 ? 2 : 0);
                 dgvParticipants.Cursor = btn > 0 ? Cursors.Hand : Cursors.Default;
                 if (_hoveredRowIndex != e.RowIndex || _hoveredActionBtn != btn)
                 {
@@ -657,19 +654,6 @@ namespace EventManager.UI.UserControls.CanBo
             cardNotCheckedIn.Text = $"Chưa điểm danh\n{_globalSummary?.ChuaDiemDanh ?? 0}";
         }
 
-        private void PnlSearchBox_Paint(object? sender, PaintEventArgs e)
-        {
-            Color borderColor = txtSearch.Focused ? Color.FromArgb(59, 130, 246) : Color.FromArgb(203, 213, 225);
-            using var pen = new Pen(borderColor, 1);
-            e.Graphics.DrawRectangle(pen, 0, 0, pnlSearchBox.Width - 1, pnlSearchBox.Height - 1);
-
-            // Biểu tượng kính lúp
-            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-            using var iconPen = new Pen(Color.FromArgb(148, 163, 184), 1.5F);
-            e.Graphics.DrawEllipse(iconPen, 10, 10, 10, 10);
-            e.Graphics.DrawLine(iconPen, 19, 19, 23, 23);
-        }
-
         private void UpdateSaveButtonText()
         {
             int pendingCount = GetModifiedParticipants().Count;
@@ -733,7 +717,7 @@ namespace EventManager.UI.UserControls.CanBo
                 Color eyeColor = (rowHovered && _hoveredActionBtn == 1)
                     ? Color.FromArgb(37, 99, 235)
                     : Color.FromArgb(100, 116, 139);
-                DrawEyeIcon(e.Graphics, e.CellBounds.X + 18, centerY, eyeColor);
+                DrawEyeIcon(e.Graphics, e.CellBounds.X + 26, centerY, eyeColor);
 
                 // Nút 2: Chuyển trạng thái điểm danh
                 Color chkColor = isCancelled
@@ -741,7 +725,7 @@ namespace EventManager.UI.UserControls.CanBo
                     : (item.DiemDanh == "Đã điểm danh" || (rowHovered && _hoveredActionBtn == 2)
                         ? Color.FromArgb(22, 163, 74)
                         : Color.FromArgb(100, 116, 139));
-                DrawCheckIcon(e.Graphics, e.CellBounds.X + 46, centerY, chkColor);
+                DrawCheckIcon(e.Graphics, e.CellBounds.X + 54, centerY, chkColor);
             }
             else return;
 

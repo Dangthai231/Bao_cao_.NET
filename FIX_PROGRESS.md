@@ -16,9 +16,9 @@
 
 ## 3. Liên kết nghiệp vụ — xong, đã test (46/46 API)
 - Cán bộ dùng chung Events/Users/Participants với Admin, Sinh viên (điểm danh ↔ SV thấy ngay; Admin thống kê đúng).
-- Kế hoạch: Cán bộ gửi (`api/canbo/plans`) → Admin duyệt/từ chối → Cán bộ xem kết quả; duyệt = tạo sự kiện giao cho cán bộ đó.
+- Kế hoạch: Cán bộ gửi (`api/canbo/plans`) → Admin duyệt/từ chối → Cán bộ xem kết quả; kế hoạch gắn với sự kiện được phân công; duyệt chỉ đổi trạng thái kế hoạch, không tạo sự kiện mới. Không duyệt được kế hoạch của sự kiện đã hủy hoặc của cán bộ không còn phụ trách.
 - Admin phân công cán bộ → sự kiện hiện "(bạn phụ trách)" đầu danh sách của cán bộ.
-- Công việc: phân công theo Id tài khoản, tiến độ ↔ trạng thái luôn khớp; Admin xem tiến độ theo Events.Id.
+- Theo dõi: Admin xem số đăng ký ở bảng sự kiện và trong Chi tiết; Cán bộ theo dõi điểm danh ở trang Điểm danh (đã bỏ API `progress` không còn dùng).
 - Thông báo: Cán bộ chỉ đặt Nháp/Đã gửi/Đã hủy, không sửa/xóa khi Admin đã duyệt/đăng; Sinh viên xem thông báo "Đã đăng" (`api/sinhvien/notifications`).
 - Tài liệu: tải lên lưu nội dung file, tải về thật; người tải lấy từ JWT.
 - Dashboard Cán bộ: sửa PendingTasks, PublishedNotifications (chỉ "Đã đăng"), số SV chưa điểm danh lấy từ Participants.
@@ -105,4 +105,4 @@ Còn tồn đọng / chưa kiểm thử:
   - API trên DB test `event_test` sau khi gộp `main`: 54/54 đạt. Gồm gọi trái quyền trực tiếp: Cán bộ không được giao, Admin, Sinh viên, chưa đăng nhập.
   - WinForms thật ở 1366x768: màn hình đăng nhập, Sự kiện, Tài khoản (Admin), Kế hoạch (Cán bộ), hộp chọn đối tượng, hộp đổi mật khẩu, form tạo sự kiện.
   - Chưa bấm tay qua toàn bộ luồng trên GUI.
-- **Còn lại:** kế hoạch cũ chưa gắn sự kiện vẫn duyệt được theo cách cũ (tạo sự kiện mới) để không mất dữ liệu.
+- **Còn lại:** kế hoạch cũ chưa gắn sự kiện được giữ nguyên dữ liệu; Admin không duyệt được, chỉ từ chối để cán bộ chọn sự kiện và gửi lại.
