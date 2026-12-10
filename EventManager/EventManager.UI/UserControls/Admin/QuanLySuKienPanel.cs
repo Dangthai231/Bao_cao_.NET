@@ -33,6 +33,7 @@ namespace EventManager.UI.UserControls.Admin
                 oneRowMinWidth: 772, oneRowHeight: 76, twoRowHeight: 126);
 
             AdminHelper.SetupFilter(this, txtTimKiem, btnTimKiem, btnXoaLoc, "Tìm sự kiện theo bộ lọc");
+            AddCreateEventButton();
 
             AdminGridHelper.Setup(dgvSuKien);
             AdminGridHelper.ShowStatusWhenEmpty(dgvSuKien, lblTrangThai);
@@ -133,8 +134,8 @@ namespace EventManager.UI.UserControls.Admin
             AdminGridHelper.AddColumn(dgvSuKien, "RegisteredCount", "Đăng ký");
             AdminGridHelper.AddColumn(dgvSuKien, "ManagerName", "Cán bộ phụ trách");
             AdminGridHelper.AddColumn(dgvSuKien, "Status", "Trạng thái");
-            AddEventActionColumns(item => new[] { "Chi tiết", "Sửa", "Phân công", "Theo dõi" },
-                "Chi tiết", "Sửa", "Phân công", "Theo dõi");
+            AddEventActionColumns(item => new[] { "Chi tiết", "Sửa", "Phân công" },
+                "Chi tiết", "Sửa", "Phân công");
 
             BindPage(filtered);
             lblTrangThai.Text = filtered.Count == 0 ? "Không tìm thấy sự kiện phù hợp." : $"Hiển thị {filtered.Count} sự kiện";
@@ -188,7 +189,6 @@ namespace EventManager.UI.UserControls.Admin
                     case "Chi tiết": ShowEventDetail(ev); break;
                     case "Sửa": await EditEventAsync(ev); break;
                     case "Phân công": await AssignManagerAsync(ev); break;
-                    case "Theo dõi": await ShowProgressAsync(ev); break;
                 }
             }
             else if (item is AdminPlanDto plan)
@@ -214,6 +214,37 @@ namespace EventManager.UI.UserControls.Admin
         }
 
         // 6. Sửa sự kiện
+        // Nút "+ Tạo sự kiện" (cùng kiểu nút "+ Tạo thông báo"), tạo bằng code để không sửa Designer
+        private void AddCreateEventButton()
+        {
+            var btnTaoSuKien = new Button
+            {
+                Text = "+ Tạo sự kiện",
+                Dock = DockStyle.Right,
+                AutoSize = true,
+                MinimumSize = new Size(144, 36),
+                Padding = new Padding(8, 0, 8, 0),
+                BackColor = Color.FromArgb(24, 98, 184),
+                ForeColor = Color.White,
+                Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+                FlatStyle = FlatStyle.Flat,
+                Cursor = Cursors.Hand,
+                UseVisualStyleBackColor = false
+            };
+            btnTaoSuKien.FlatAppearance.BorderSize = 0;
+            btnTaoSuKien.FlatAppearance.MouseOverBackColor = Color.FromArgb(43, 75, 119);
+            btnTaoSuKien.Click += async (s, e) => await CreateEventAsync();
+            pnlTieuDeDanhSach.Controls.Add(btnTaoSuKien);
+        }
+
+        // Admin tạo sự kiện; sau đó dùng nút "Phân công" để giao cán bộ lập kế hoạch
+        private async Task CreateEventAsync()
+        {
+            using var form = new SuKienForm();
+            if (await AdminHelper.SubmitFormAsync(this, form, () => _apiService.CreateAdminEventAsync(form.Result)))
+                await LoadDataAsync();
+        }
+
         private async Task EditEventAsync(AdminEventDto ev)
         {
             using var form = new SuKienForm(ev);
@@ -244,21 +275,6 @@ namespace EventManager.UI.UserControls.Admin
                 if (!AdminHelper.Confirm($"Phân công {manager.FullName} phụ trách sự kiện {ev.Title}?")) return;
                 if (AdminHelper.ShowResult(await _apiService.AssignManagerAsync(ev.Id, form.SelectedManagerId)))
                     await LoadDataAsync();
-            }
-            catch (Exception ex)
-            {
-                UiHelper.ShowError(ex);
-            }
-        }
-
-        // 8. Theo dõi sự kiện: thống kê đăng ký / điểm danh
-        private async Task ShowProgressAsync(AdminEventDto ev)
-        {
-            try
-            {
-                var progress = await _apiService.GetEventProgressAsync(ev.Id);
-                using var form = new TheoDoiSuKienForm(progress);
-                form.ShowDialog(this);
             }
             catch (Exception ex)
             {

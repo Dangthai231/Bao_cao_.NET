@@ -86,8 +86,15 @@ namespace EventManager.Api.Services
         /// Câu UPDATE có điều kiện Status = "Chưa đăng" nên nếu bấm Đăng 2 lần (hoặc 2 Admin cùng bấm)
         /// thì chỉ 1 lần cập nhật được, lần sau báo lỗi trạng thái — không đăng trùng.
         /// </summary>
-        public async Task PublishAsync(int id)
+        public async Task<string> PublishAsync(int id, string? targetAudience)
         {
+            // Admin bắt buộc chọn đối tượng nhận khi đăng, không mặc định "Tất cả"
+            if (string.IsNullOrWhiteSpace(targetAudience))
+                throw AppException.BadRequest("Vui lòng chọn đối tượng nhận thông báo.");
+            string audience = NotificationRules.Audience(targetAudience);
+            if (audience is not ("Tất cả" or "Cán bộ" or "Sinh viên"))
+                throw AppException.BadRequest("Đối tượng nhận không hợp lệ (Tất cả / Cán bộ / Sinh viên).");
+
             var notification = await _context.Notifications.AsNoTracking().FirstOrDefaultAsync(n => n.Id == id)
                                ?? throw AppException.NotFound();
             if (notification.Status != NotificationStatus.Draft)
@@ -100,10 +107,12 @@ namespace EventManager.Api.Services
                 .Where(n => n.Id == id && n.Status == NotificationStatus.Draft)
                 .ExecuteUpdateAsync(s => s
                     .SetProperty(n => n.Status, NotificationStatus.Published)
+                    .SetProperty(n => n.TargetAudience, audience)
                     .SetProperty(n => n.SendDate, now)   // ngày gửi = lúc đăng
                     .SetProperty(n => n.SentAt, now));
             if (updated == 0)
                 throw AppException.Conflict("Thông báo vừa được đăng hoặc thay đổi, vui lòng tải lại danh sách.");
+            return audience;
         }
 
         /// <summary>Gỡ thông báo đã đăng (Cán bộ và Sinh viên không còn thấy).</summary>

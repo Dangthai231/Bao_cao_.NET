@@ -24,10 +24,12 @@ namespace EventManager.Api.DTOs
         public bool IsActive { get; set; }
     }
 
-    public class AdminPasswordRequest
+    /// <summary>Đối tượng nhận khi đăng thông báo: Tất cả / Cán bộ / Sinh viên (bắt buộc chọn).</summary>
+    public class PublishNotificationRequest
     {
-        public string Password { get; set; } = string.Empty;
+        public string? TargetAudience { get; set; }
     }
+
 
     public class AdminReviewRequest
     {

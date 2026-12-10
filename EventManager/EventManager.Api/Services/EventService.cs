@@ -8,8 +8,8 @@ using Microsoft.EntityFrameworkCore;
 namespace EventManager.Api.Services
 {
     /// <summary>
-    /// Nghiệp vụ "Quản lý sự kiện" của Admin: tra cứu, cập nhật, phân công cán bộ,
-    /// theo dõi tiến độ và duyệt kế hoạch (duyệt kế hoạch = tạo sự kiện).
+    /// Nghiệp vụ "Quản lý sự kiện" của Admin: tạo, tra cứu, cập nhật, phân công cán bộ và duyệt kế hoạch.
+    /// Quy trình: Admin tạo sự kiện → giao cán bộ → cán bộ được giao lập kế hoạch → Admin duyệt.
     /// </summary>
     public class EventService
     {
@@ -38,6 +38,22 @@ namespace EventManager.Api.Services
         {
             var ev = await _context.Events.FindAsync(id) ?? throw AppException.NotFound();
             return (await ToDtoListAsync(new List<Event> { ev }))[0];
+        }
+
+        /// <summary>
+        /// Admin tạo sự kiện (bước 1 của quy trình). Chưa giao cán bộ, không tự tạo kế hoạch:
+        /// Admin phân công cán bộ phụ trách, cán bộ đó tự lập kế hoạch và gửi duyệt.
+        /// </summary>
+        public async Task CreateAsync(AdminEventRequest request, int adminId)
+        {
+            string? error = FindError(request, requiresLocation: true);
+            if (error != null)
+                throw AppException.BadRequest(error);
+
+            var ev = new Event { CreatedById = adminId };
+            CopyToEvent(request, ev);
+            _context.Events.Add(ev);
+            await _context.SaveChangesAsync();
         }
 
         public async Task UpdateAsync(int id, AdminEventRequest request)
@@ -136,8 +152,8 @@ namespace EventManager.Api.Services
         }
 
         /// <summary>
-        /// Duyệt hoặc từ chối kế hoạch. Duyệt thì tạo sự kiện mới từ kế hoạch,
-        /// giao cho chính cán bộ lập kế hoạch phụ trách.
+        /// Duyệt hoặc từ chối kế hoạch của sự kiện đã giao.
+        /// (Kế hoạch cũ chưa gắn sự kiện: duyệt thì tạo sự kiện mới, giao cho chính cán bộ lập kế hoạch.)
         /// </summary>
         public async Task ReviewPlanAsync(int planId, AdminReviewRequest request, int adminId)
         {

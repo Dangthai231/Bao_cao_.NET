@@ -23,6 +23,17 @@ namespace EventManager.Api.Services
             _config = config;
         }
 
+        /// <summary>Tự đổi mật khẩu (dùng chung quy tắc với trang Thông tin cá nhân của Sinh viên).</summary>
+        public async Task ChangePasswordAsync(int userId, string? currentPassword, string? newPassword)
+        {
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == userId && u.IsActive)
+                       ?? throw AppException.NotFound("Không tìm thấy tài khoản!");
+            if (string.IsNullOrEmpty(newPassword))
+                throw AppException.BadRequest("Vui lòng nhập mật khẩu mới!");
+            ProfileService.ChangePassword(user, currentPassword, newPassword);
+            await _context.SaveChangesAsync();
+        }
+
         public async Task<LoginResponse> LoginAsync(LoginRequest request)
         {
             if (string.IsNullOrWhiteSpace(request.Username) || string.IsNullOrWhiteSpace(request.Password))

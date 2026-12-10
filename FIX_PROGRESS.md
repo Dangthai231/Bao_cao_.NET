@@ -91,3 +91,21 @@ Còn tồn đọng / chưa kiểm thử:
 - Trang Tài liệu (`ucQuanLyTaiLieu.cs`): bỏ hàm bo góc nút riêng.
 - Bỏ `AdminHelper.ShowError` (chỉ chuyển tiếp), các chỗ gọi dùng thẳng `UiHelper.ShowError`.
 - Không đổi nghiệp vụ, API hay Database. Build Debug/Release 0 lỗi. Đã chạy WinForms thật (Cán bộ, 1366x768): trang Người tham gia (có chọn sự kiện có sinh viên) và trang Tài liệu hiển thị đúng. Chưa bấm thử điểm danh/lưu trên GUI.
+
+## 9. Thông báo, mật khẩu, giao sự kiện và lập kế hoạch — nhánh `sua-nghiep-vu-ke-hoach` (từ main 26def39)
+
+- **Đăng thông báo:** khi bấm Đăng, Admin phải chọn đối tượng (Tất cả / Cán bộ phụ trách sự kiện / Sinh viên); không chọn sẵn mục nào. Hộp xác nhận ghi rõ đối tượng. API `PUT api/admin/notifications/{id}/publish` bắt buộc có `targetAudience` và lưu đối tượng lúc đăng. Form tạo thông báo cũng không còn chọn sẵn "Tất cả".
+- **Mật khẩu:** bỏ nút "Đặt lại MK" và API `PUT api/admin/accounts/{id}/password` (Admin không đổi mật khẩu thay người khác). Thêm `PUT api/auth/password` để tự đổi mật khẩu (kiểm tra mật khẩu hiện tại, mật khẩu mới ít nhất 6 ký tự và khác mật khẩu cũ, lưu BCrypt). Admin và Cán bộ bấm vào tên mình ở góc trên để đổi; Sinh viên vẫn đổi trong trang Thông tin cá nhân. Bảng tài khoản không trả về mật khẩu.
+- **Giao diện:** bỏ dòng "Hệ thống Quản lý Sự kiện • Phiên bản 1.0" ở màn hình đăng nhập. Bỏ cột "Theo dõi" ở danh sách sự kiện của Admin, cùng form `TheoDoiSuKienForm` không còn dùng. Các cột còn lại tự giãn theo chiều rộng.
+- **Quy trình Admin tạo sự kiện → giao Cán bộ → Cán bộ lập kế hoạch → Admin duyệt:**
+  - Khôi phục chức năng Admin tạo sự kiện (nút "+ Tạo sự kiện", `POST api/admin/events`), chức năng này đã bị bỏ ở commit 56557ab. Tạo sự kiện không tự tạo kế hoạch.
+  - Kế hoạch mới bắt buộc chọn sự kiện được giao. API kiểm tra: đúng cán bộ được giao (sai thì 403), sự kiện chưa hủy và chưa kết thúc, mỗi sự kiện chỉ có một kế hoạch. Nếu Admin đổi người phụ trách thì người cũ không sửa được kế hoạch nữa.
+  - Thêm `GET api/canbo/plans/events`: chỉ trả về sự kiện được giao cho người gọi. Duyệt kế hoạch đã gắn sự kiện thì không tạo thêm sự kiện.
+- **Kinh phí:** ô kinh phí để trống, cán bộ phải tự nhập. Chỉ sửa được khi kế hoạch Chờ duyệt hoặc Từ chối. API từ chối kinh phí âm, lẻ hoặc trên 100 tỷ.
+- **Database:** không đổi cấu trúc, không có migration hoặc SQL mới.
+- **Kiểm thử:**
+  - Build Debug/Release 0 lỗi.
+  - API trên DB test `event_test`: 56/56 đạt. Gồm gọi trái quyền trực tiếp: Cán bộ không được giao, Admin, Sinh viên, chưa đăng nhập.
+  - WinForms thật ở 1366x768: màn hình đăng nhập, Sự kiện, Tài khoản (Admin), Kế hoạch (Cán bộ), hộp chọn đối tượng, hộp đổi mật khẩu, form tạo sự kiện.
+  - Chưa bấm tay qua toàn bộ luồng trên GUI.
+- **Còn lại:** kế hoạch cũ chưa gắn sự kiện vẫn duyệt được theo cách cũ (tạo sự kiện mới) để không mất dữ liệu.

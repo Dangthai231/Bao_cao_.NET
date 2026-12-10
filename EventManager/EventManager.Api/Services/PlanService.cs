@@ -9,7 +9,8 @@ namespace EventManager.Api.Services
 {
     /// <summary>
     /// Nghiệp vụ "Kế hoạch sự kiện" của Cán bộ.
-    /// Luồng: Cán bộ gửi (Chờ duyệt) → Admin duyệt / từ chối → bị từ chối thì Cán bộ sửa và gửi lại.
+    /// Luồng: Admin tạo sự kiện → giao Cán bộ phụ trách → chỉ Cán bộ được giao lập kế hoạch (Chờ duyệt)
+    /// → Admin duyệt / từ chối → bị từ chối thì Cán bộ sửa và gửi lại.
     /// </summary>
     public class PlanService
     {
@@ -50,12 +51,40 @@ namespace EventManager.Api.Services
             }).ToList();
         }
 
-        /// <summary>Gửi kế hoạch mới cho Admin duyệt. Trả về Id kế hoạch.</summary>
+        /// <summary>
+        /// Sự kiện Admin đã giao cho cán bộ này mà chưa có kế hoạch đang chờ duyệt / đã duyệt
+        /// (kế hoạch bị từ chối của chính mình thì sửa và gửi lại, không lập mới).
+        /// </summary>
+        public async Task<List<AssignedEventDto>> GetAssignableEventsAsync(int staffId)
+        {
+            var plannedEventIds = _context.Plans
+                .Where(p => p.EventId != null && (p.Status != PlanStatus.Rejected || p.CreatedById == staffId))
+                .Select(p => p.EventId!.Value);
+            var events = await _context.Events.AsNoTracking()
+                .Where(e => e.ManagerId == staffId && e.Status != EventStatus.Cancelled && !plannedEventIds.Contains(e.Id))
+                .OrderBy(e => e.StartDate)
+                .ToListAsync();
+            var now = DateTime.Now;
+            return events
+                .Where(e => EventRules.GetDisplayStatus(e, now) != EventDisplayStatus.Finished)
+                .Select(e => new AssignedEventDto { Id = e.Id, Title = e.Title, StartDate = e.StartDate })
+                .ToList();
+        }
+
+        /// <summary>Gửi kế hoạch mới cho Admin duyệt. Chỉ cán bộ được giao sự kiện mới lập được. Trả về Id kế hoạch.</summary>
         public async Task<int> CreateAsync(PlanRequest request, int staffId)
         {
             CheckRequest(request);
+            if (request.EventId is not int eventId || eventId <= 0)
+                throw AppException.BadRequest("Vui lòng chọn sự kiện được giao để lập kế hoạch!");
+            await EnsureAssignedAsync(eventId, staffId);
 
-            var plan = new Plan { Status = PlanStatus.Pending, CreatedById = staffId };
+            bool hasPlan = await _context.Plans.AnyAsync(p => p.EventId == eventId
+                && (p.Status != PlanStatus.Rejected || p.CreatedById == staffId));
+            if (hasPlan)
+                throw AppException.Conflict("Sự kiện này đã có kế hoạch. Nếu kế hoạch bị từ chối, hãy sửa và gửi lại kế hoạch đó.");
+
+            var plan = new Plan { Status = PlanStatus.Pending, CreatedById = staffId, EventId = eventId };
             CopyToPlan(request, plan);
             _context.Plans.Add(plan);
             await _context.SaveChangesAsync();
@@ -67,6 +96,9 @@ namespace EventManager.Api.Services
         {
             var plan = await FindEditablePlanAsync(id, staffId, "sửa");
             CheckRequest(request);
+            // Nếu Admin đã giao sự kiện cho người khác thì người lập cũ không sửa được nữa
+            if (plan.EventId is int eventId)
+                await EnsureAssignedAsync(eventId, staffId);
 
             CopyToPlan(request, plan);
             plan.Status = PlanStatus.Pending;
@@ -112,7 +144,22 @@ namespace EventManager.Api.Services
             await transaction.CommitAsync();
         }
 
+        /// <summary>Kiểm tra quyền thực tế: sự kiện phải được Admin giao cho đúng cán bộ này và còn diễn ra.</summary>
+        private async Task EnsureAssignedAsync(int eventId, int staffId)
+        {
+            var ev = await _context.Events.AsNoTracking().FirstOrDefaultAsync(e => e.Id == eventId)
+                     ?? throw AppException.NotFound("Không tìm thấy sự kiện!");
+            if (ev.ManagerId != staffId)
+                throw AppException.Forbidden("Bạn không được giao phụ trách sự kiện này nên không thể lập kế hoạch.");
+            if (ev.Status == EventStatus.Cancelled)
+                throw AppException.BadRequest("Sự kiện đã hủy, không thể lập kế hoạch.");
+            if (EventRules.GetDisplayStatus(ev, DateTime.Now) == EventDisplayStatus.Finished)
+                throw AppException.BadRequest("Sự kiện đã kết thúc, không thể lập kế hoạch.");
+        }
+
         private static bool IsEditable(string? status) => status is PlanStatus.Pending or PlanStatus.Rejected;
+
+        private const decimal MaxBudget = 100_000_000_000m;
 
         private static void CheckRequest(PlanRequest r)
         {
@@ -120,6 +167,8 @@ namespace EventManager.Api.Services
             if (r.StartDate == default) throw AppException.BadRequest("Vui lòng chọn thời gian bắt đầu!");
             if (r.EndDate != default && r.EndDate < r.StartDate) throw AppException.BadRequest("Thời gian kết thúc phải sau thời gian bắt đầu!");
             if (r.Budget < 0) throw AppException.BadRequest("Kinh phí không được âm!");
+            if (r.Budget > MaxBudget) throw AppException.BadRequest("Kinh phí quá lớn (tối đa 100 tỷ đồng)!");
+            if (decimal.Round(r.Budget, 0) != r.Budget) throw AppException.BadRequest("Kinh phí phải là số nguyên (VNĐ)!");
             if (r.MaxParticipants < 0) throw AppException.BadRequest("Số chỗ không được âm!");
         }
 

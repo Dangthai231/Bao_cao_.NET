@@ -98,7 +98,7 @@ namespace EventManager.UI.UserControls.CanBo
             lblSubtitle.Name = "lblSubtitle";
             lblSubtitle.Size = new Size(1002, 30);
             lblSubtitle.TabIndex = 1;
-            lblSubtitle.Text = "Lập kế hoạch tổ chức sự kiện và gửi Admin duyệt. Kế hoạch được duyệt sẽ tạo sự kiện do bạn phụ trách.";
+            lblSubtitle.Text = "Lập kế hoạch cho sự kiện Admin đã giao cho bạn, tự nhập kinh phí rồi gửi Admin duyệt.";
             //
             // tlpBody
             //

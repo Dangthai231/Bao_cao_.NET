@@ -17,6 +17,7 @@ namespace EventManager.UI.Forms.Admin
         public SuKienForm()
         {
             InitializeComponent();
+            Text = "Tạo sự kiện";
             dtpBatDau.Value = DateTime.Today.AddDays(1).AddHours(8);
             dtpKetThuc.Value = dtpBatDau.Value.AddHours(2);
             chkCoKetThuc.CheckedChanged += (_, _) =>

@@ -35,7 +35,6 @@ namespace EventManager.UI.Forms.Auth
             lblBrand = new Label();
             picLogo = new PictureBox();
             pnlCard = new Panel();
-            lblFooter = new Label();
             chkShowPassword = new CheckBox();
             btnLogin = new Button();
             txtPassword = new TextBox();
@@ -120,7 +119,6 @@ namespace EventManager.UI.Forms.Auth
             // pnlCard
             //
             pnlCard.BackColor = Color.White;
-            pnlCard.Controls.Add(lblFooter);
             pnlCard.Controls.Add(chkShowPassword);
             pnlCard.Controls.Add(btnLogin);
             pnlCard.Controls.Add(txtPassword);
@@ -226,17 +224,6 @@ namespace EventManager.UI.Forms.Auth
             btnLogin.UseVisualStyleBackColor = false;
             btnLogin.Click += btnLogin_Click_1;
             //
-            // lblFooter
-            //
-            lblFooter.Font = new Font("Segoe UI", 8F);
-            lblFooter.ForeColor = Color.FromArgb(148, 163, 184);
-            lblFooter.Location = new Point(0, 455);
-            lblFooter.Name = "lblFooter";
-            lblFooter.Size = new Size(480, 20);
-            lblFooter.TabIndex = 8;
-            lblFooter.Text = "Hệ thống Quản lý Sự kiện • Phiên bản 1.0";
-            lblFooter.TextAlign = ContentAlignment.MiddleCenter;
-            //
             // LoginForm
             //
             AutoScaleDimensions = new SizeF(7F, 15F);
@@ -275,6 +262,5 @@ namespace EventManager.UI.Forms.Auth
         private TextBox txtPassword;
         private CheckBox chkShowPassword;
         private Button btnLogin;
-        private Label lblFooter;
     }
 }

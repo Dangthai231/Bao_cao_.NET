@@ -11,6 +11,16 @@ namespace EventManager.Api.DTOs
         public DateTime EndDate { get; set; }
         public decimal Budget { get; set; }
         public int MaxParticipants { get; set; } // 0 = không giới hạn
+        /// <summary>Sự kiện Admin đã giao cho cán bộ (bắt buộc khi lập kế hoạch mới).</summary>
+        public int? EventId { get; set; }
+    }
+
+    /// <summary>Sự kiện được giao cho cán bộ và còn có thể lập kế hoạch.</summary>
+    public class AssignedEventDto
+    {
+        public int Id { get; set; }
+        public string Title { get; set; } = string.Empty;
+        public DateTime StartDate { get; set; }
     }
 
     /// <summary>Kế hoạch hiển thị cho Cán bộ, kèm kết quả duyệt.</summary>

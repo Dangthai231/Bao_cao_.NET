@@ -1,5 +1,7 @@
+using EventManager.Api.Common;
 using EventManager.Api.DTOs;
 using EventManager.Api.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace EventManager.Api.Controllers.Auth
@@ -20,5 +22,14 @@ namespace EventManager.Api.Controllers.Auth
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginRequest request)
             => Ok(await _auth.LoginAsync(request));
+
+        // PUT: api/auth/password - Người dùng tự đổi mật khẩu của mình (cả 3 vai trò)
+        [Authorize]
+        [HttpPut("password")]
+        public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequest request)
+        {
+            await _auth.ChangePasswordAsync(User.GetUserId(), request.CurrentPassword, request.NewPassword);
+            return Ok(new { message = "Đổi mật khẩu thành công!" });
+        }
     }
 }

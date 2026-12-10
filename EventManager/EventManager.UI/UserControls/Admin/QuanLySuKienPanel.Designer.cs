@@ -73,7 +73,7 @@ namespace EventManager.UI.UserControls.Admin
             lblTieuDe.Font = new Font("Segoe UI", 23F, FontStyle.Bold);
             lblTieuDe.Dock=DockStyle.Top;
             lblTieuDe.Height = 44;
-            lblMoTa.Text = "Cập nhật, phân công và theo dõi sự kiện";
+            lblMoTa.Text = "Tạo, cập nhật, phân công sự kiện và duyệt kế hoạch";
             lblMoTa.ForeColor = Color.FromArgb(75, 94, 119);
             lblMoTa.Dock=DockStyle.Top;
             lblMoTa.Height = 26;

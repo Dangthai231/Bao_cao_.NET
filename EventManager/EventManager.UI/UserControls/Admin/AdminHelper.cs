@@ -19,6 +19,47 @@ namespace EventManager.UI.UserControls.Admin
             => MessageBox.Show(message, "Xác nhận", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes;
 
         /// <summary>
+        /// Hộp chọn đối tượng nhận khi đăng thông báo. Không chọn sẵn mục nào; phải chọn mới bấm Tiếp tục được.
+        /// Trả về (tên hiển thị, giá trị gửi API) hoặc null nếu hủy.
+        /// </summary>
+        public static (string Label, string Value)? ChooseAudience(IWin32Window? owner)
+        {
+            var options = new[] { ("Tất cả", "Tất cả"), ("Cán bộ phụ trách sự kiện", "Cán bộ"), ("Sinh viên", "Sinh viên") };
+            using var form = new Form
+            {
+                Text = "Chọn đối tượng nhận",
+                FormBorderStyle = FormBorderStyle.FixedDialog,
+                StartPosition = FormStartPosition.CenterParent,
+                MaximizeBox = false,
+                MinimizeBox = false,
+                ShowInTaskbar = false,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                Font = new Font("Segoe UI", 10F)
+            };
+            var layout = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, AutoSize = true, WrapContents = false, Padding = new Padding(16) };
+            layout.Controls.Add(new Label { Text = "Thông báo này sẽ gửi đến:", AutoSize = true, Margin = new Padding(0, 0, 0, 8) });
+            var radios = options.Select(o => new RadioButton { Text = o.Item1, AutoSize = true, Margin = new Padding(8, 2, 0, 2) }).ToList();
+            layout.Controls.AddRange(radios.ToArray());
+
+            var ok = new Button { Text = "Tiếp tục", DialogResult = DialogResult.OK, Enabled = false, AutoSize = true };
+            var cancel = new Button { Text = "Hủy", DialogResult = DialogResult.Cancel, AutoSize = true };
+            var buttons = new FlowLayoutPanel { AutoSize = true, Margin = new Padding(0, 12, 0, 0) };
+            buttons.Controls.AddRange(new Control[] { ok, cancel });
+            layout.Controls.Add(buttons);
+            foreach (var r in radios) r.CheckedChanged += (_, _) => ok.Enabled = radios.Any(x => x.Checked);
+
+            form.Controls.Add(layout);
+            form.AcceptButton = ok;
+            form.CancelButton = cancel;
+            // Focus ban đầu ở nút Hủy: nếu nút radio đầu nhận focus, WinForms sẽ tự tích "Tất cả"
+            form.ActiveControl = cancel;
+            if (form.ShowDialog(owner) != DialogResult.OK) return null;
+            int index = radios.FindIndex(r => r.Checked);
+            return index < 0 ? null : options[index];
+        }
+
+        /// <summary>
         /// Hiện kết quả trả về từ API, trả về true nếu thành công.
         /// Khi lỗi, Message là câu thông báo do API gửi về (VD: "Tên đăng nhập đã tồn tại.").
         /// </summary>

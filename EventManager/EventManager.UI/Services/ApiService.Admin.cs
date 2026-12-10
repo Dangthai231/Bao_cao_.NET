@@ -41,13 +41,12 @@ public partial class ApiService
         => SendAdminAsync(HttpMethod.Put, $"accounts/{id}", body);
     public Task<(bool Success, string Message)> SetAccountActiveAsync(int id, bool isActive)
         => SendAdminAsync(HttpMethod.Put, $"accounts/{id}/state", new AdminLockRequest { IsActive = isActive });
-    public Task<(bool Success, string Message)> ResetPasswordAsync(int id, string password)
-        => SendAdminAsync(HttpMethod.Put, $"accounts/{id}/password", new AdminPasswordRequest { Password = password });
 
     public Task<List<AdminEventDto>> GetAdminEventsAsync(string keyword)
         => GetAdminAsync<List<AdminEventDto>>("events?q=" + Uri.EscapeDataString(keyword));
-    public Task<AdminProgressDto> GetEventProgressAsync(int id) => GetAdminAsync<AdminProgressDto>($"events/{id}/progress");
     public Task<List<AdminPlanDto>> GetPlansAsync() => GetAdminAsync<List<AdminPlanDto>>("events/plans");
+    public Task<(bool Success, string Message)> CreateAdminEventAsync(AdminEventRequest body)
+        => SendAdminAsync(HttpMethod.Post, "events", body);
     public Task<(bool Success, string Message)> UpdateAdminEventAsync(int id, AdminEventRequest body)
         => SendAdminAsync(HttpMethod.Put, $"events/{id}", body);
     public Task<(bool Success, string Message)> AssignManagerAsync(int id, int managerId)
@@ -61,8 +60,8 @@ public partial class ApiService
         => SendAdminAsync(HttpMethod.Post, "notifications", body);
     public Task<(bool Success, string Message)> UpdateAdminNotificationAsync(int id, AdminNotificationRequest body)
         => SendAdminAsync(HttpMethod.Put, $"notifications/{id}", body);
-    public Task<(bool Success, string Message)> PublishNotificationAsync(int id)
-        => SendAdminAsync(HttpMethod.Put, $"notifications/{id}/publish", null);
+    public Task<(bool Success, string Message)> PublishNotificationAsync(int id, string targetAudience)
+        => SendAdminAsync(HttpMethod.Put, $"notifications/{id}/publish", new { TargetAudience = targetAudience });
     public Task<(bool Success, string Message)> WithdrawNotificationAsync(int id)
         => SendAdminAsync(HttpMethod.Put, $"notifications/{id}/withdraw", null);
     public Task<(bool Success, string Message)> DeleteDraftNotificationAsync(int id)

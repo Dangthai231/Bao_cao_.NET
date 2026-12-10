@@ -141,16 +141,6 @@ namespace EventManager.Api.Services
             await transaction.CommitAsync();
         }
 
-        public async Task ResetPasswordAsync(int id, string password)
-        {
-            var user = await _context.Users.FindAsync(id) ?? throw AppException.NotFound();
-            if (!InputRules.IsValidPassword(password))
-                throw AppException.BadRequest(InputRules.PasswordError);
-
-            user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(password);
-            await _context.SaveChangesAsync();
-        }
-
         private static void CheckContact(AdminAccountRequest request)
         {
             if (!InputRules.IsValidEmail(request.Email))
