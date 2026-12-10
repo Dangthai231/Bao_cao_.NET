@@ -48,6 +48,8 @@ public partial class ApiService
         => GetAdminAsync<List<AdminEventDto>>("events?q=" + Uri.EscapeDataString(keyword));
     public Task<AdminProgressDto> GetEventProgressAsync(int id) => GetAdminAsync<AdminProgressDto>($"events/{id}/progress");
     public Task<List<AdminPlanDto>> GetPlansAsync() => GetAdminAsync<List<AdminPlanDto>>("events/plans");
+    public Task<(bool Success, string Message)> CreateAdminEventAsync(AdminEventRequest body)
+        => SendAdminAsync(HttpMethod.Post, "events", body);
     public Task<(bool Success, string Message)> UpdateAdminEventAsync(int id, AdminEventRequest body)
         => SendAdminAsync(HttpMethod.Put, $"events/{id}", body);
     public Task<(bool Success, string Message)> AssignManagerAsync(int id, int managerId)

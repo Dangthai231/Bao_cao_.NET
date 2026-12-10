@@ -39,6 +39,7 @@ namespace EventManager.UI.UserControls.Admin
             AdminGridHelper.UseActionIcons(dgvSuKien);
             AdminGridHelper.ShowRowNumbers(dgvSuKien, () => _page);
             dgvSuKien.CellContentClick += dgvSuKien_CellContentClick;
+            btnTaoSuKien.Click += async (s, e) => await CreateEventAsync();
 
             AdminHelper.ConfigureOptionalDate(dtpTuNgay);
             AdminHelper.ConfigureOptionalDate(dtpDenNgay);
@@ -211,6 +212,14 @@ namespace EventManager.UI.UserControls.Admin
                 + $"Trạng thái: {(string.IsNullOrEmpty(ev.DisplayStatus) ? AdminHelper.EventStatusText(ev.Status) : ev.DisplayStatus)}\n"
                 + $"Đã đăng ký: {ev.RegisteredCount} / {ev.MaxParticipants}\n\n{ev.Description}";
             MessageBox.Show(this, detail, "Chi tiết sự kiện", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        // Tạo sự kiện mới (sau đó dùng nút "Phân công" để giao cán bộ phụ trách)
+        private async Task CreateEventAsync()
+        {
+            using var form = new SuKienForm();
+            if (await AdminHelper.SubmitFormAsync(this, form, () => _apiService.CreateAdminEventAsync(form.Result)))
+                await LoadDataAsync();
         }
 
         // 6. Sửa sự kiện

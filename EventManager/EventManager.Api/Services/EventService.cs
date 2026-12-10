@@ -8,8 +8,8 @@ using Microsoft.EntityFrameworkCore;
 namespace EventManager.Api.Services
 {
     /// <summary>
-    /// Nghiệp vụ "Quản lý sự kiện" của Admin: tra cứu, cập nhật, phân công cán bộ,
-    /// theo dõi tiến độ và duyệt kế hoạch (duyệt kế hoạch = tạo sự kiện).
+    /// Nghiệp vụ "Quản lý sự kiện" của Admin: tra cứu, tạo, cập nhật, phân công cán bộ,
+    /// theo dõi tiến độ và duyệt kế hoạch (duyệt kế hoạch cũng tạo ra sự kiện).
     /// </summary>
     public class EventService
     {
@@ -38,6 +38,26 @@ namespace EventManager.Api.Services
         {
             var ev = await _context.Events.FindAsync(id) ?? throw AppException.NotFound();
             return (await ToDtoListAsync(new List<Event> { ev }))[0];
+        }
+
+        /// <summary>
+        /// Admin tạo sự kiện mới. Sự kiện mới luôn ở trạng thái "Đang diễn ra" và chưa có cán bộ phụ trách
+        /// (phân công sau bằng nút "Phân công").
+        /// </summary>
+        public async Task<int> CreateAsync(AdminEventRequest request, int adminId)
+        {
+            request.Status = EventStatus.Ongoing;
+            string? error = FindError(request, requiresLocation: true);
+            if (error != null)
+                throw AppException.BadRequest(error);
+            if (request.StartDate <= DateTime.Now)
+                throw AppException.BadRequest("Thời gian bắt đầu phải sau thời điểm hiện tại.");
+
+            var ev = new Event { CreatedById = adminId };
+            CopyToEvent(request, ev);
+            _context.Events.Add(ev);
+            await _context.SaveChangesAsync();
+            return ev.Id;
         }
 
         public async Task UpdateAsync(int id, AdminEventRequest request)

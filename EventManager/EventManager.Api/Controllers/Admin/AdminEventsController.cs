@@ -29,6 +29,14 @@ namespace EventManager.Api.Controllers.Admin
         public async Task<IActionResult> GetEvent(int id)
             => Ok(await _events.GetAsync(id));
 
+        // POST: api/admin/events - Tạo sự kiện mới
+        [HttpPost]
+        public async Task<IActionResult> Create([FromBody] AdminEventRequest request)
+        {
+            int id = await _events.CreateAsync(request, User.GetUserId());
+            return Ok(new { message = "Tạo sự kiện thành công!", id });
+        }
+
         // PUT: api/admin/events/5
         [HttpPut("{id:int}")]
         public async Task<IActionResult> Update(int id, [FromBody] AdminEventRequest request)

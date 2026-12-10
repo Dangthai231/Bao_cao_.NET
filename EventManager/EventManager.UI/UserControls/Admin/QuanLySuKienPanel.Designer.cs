@@ -13,6 +13,7 @@ namespace EventManager.UI.UserControls.Admin
             pnlDanhSach = new Panel();
             pnlTieuDeDanhSach = new Panel();
             lblDanhSach = new Label();
+            btnTaoSuKien = new Button();
             pnlThaoTac = new TableLayoutPanel();
             pnlTuKhoa = new Panel();
             lblTuKhoa = new Label();
@@ -243,6 +244,21 @@ namespace EventManager.UI.UserControls.Admin
 
             pnlTieuDeDanhSach.Padding = new Padding(0, 0, 0, 10);
             pnlTieuDeDanhSach.Controls.Add(lblDanhSach);
+            pnlTieuDeDanhSach.Controls.Add(btnTaoSuKien);
+            btnTaoSuKien.Name = "btnTaoSuKien";
+            btnTaoSuKien.Text = "+ Tạo sự kiện";
+            btnTaoSuKien.AutoSize = true;
+            btnTaoSuKien.Dock = DockStyle.Right;
+            btnTaoSuKien.FlatStyle = FlatStyle.Flat;
+            btnTaoSuKien.FlatAppearance.BorderSize = 0;
+            btnTaoSuKien.FlatAppearance.MouseOverBackColor = Color.FromArgb(43, 75, 119);
+            btnTaoSuKien.BackColor = Color.FromArgb(24, 98, 184);
+            btnTaoSuKien.ForeColor = Color.White;
+            btnTaoSuKien.UseVisualStyleBackColor = false;
+            btnTaoSuKien.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            btnTaoSuKien.Cursor = Cursors.Hand;
+            btnTaoSuKien.MinimumSize = new Size(144, 36);
+            btnTaoSuKien.Padding = new Padding(8, 0, 8, 0);
             dgvSuKien.Dock=DockStyle.Fill;
             dgvSuKien.ReadOnly=true;
             dgvSuKien.AllowUserToAddRows=false;
@@ -367,6 +383,7 @@ namespace EventManager.UI.UserControls.Admin
         private Panel pnlDanhSach;
         private Panel pnlTieuDeDanhSach;
         private Label lblDanhSach;
+        private Button btnTaoSuKien;
         private TableLayoutPanel pnlThaoTac;
         private Panel pnlTuKhoa;
         private Label lblTuKhoa;
