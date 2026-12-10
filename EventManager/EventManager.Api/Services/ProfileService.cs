@@ -88,7 +88,7 @@ namespace EventManager.Api.Services
         }
 
         /// <summary>Đổi mật khẩu: phải nhập đúng mật khẩu hiện tại; mật khẩu mới ≥ 6 ký tự và khác mật khẩu cũ.</summary>
-        private static void ChangePassword(User user, string? currentPassword, string newPassword)
+        internal static void ChangePassword(User user, string? currentPassword, string newPassword)
         {
             if (string.IsNullOrEmpty(currentPassword) || string.IsNullOrEmpty(user.PasswordHash)
                 || !BCrypt.Net.BCrypt.Verify(currentPassword, user.PasswordHash))

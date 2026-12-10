@@ -16,7 +16,7 @@ namespace EventManager.UI.Forms.Admin
         {
             InitializeComponent();
             Text = "Tạo thông báo";
-            cboDoiTuong.SelectedIndex = 0;
+            cboDoiTuong.SelectedIndex = -1; // không mặc định "Tất cả", Admin tự chọn
             btnLuu.Click += btnLuu_Click;
         }
 

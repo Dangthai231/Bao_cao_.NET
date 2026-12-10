@@ -33,6 +33,7 @@ namespace EventManager.UI.Forms.Canbo
         {
             lblTaiKhoan.Text = !string.IsNullOrWhiteSpace(session.FullName) ? session.FullName
                 : !string.IsNullOrWhiteSpace(session.Username) ? session.Username : "Cán bộ";
+            EnableChangePassword(lblTaiKhoan);
 
             btnHome.Click += (s, e) => OpenHome();
             btnDocuments.Click += (s, e) => OpenDocuments();

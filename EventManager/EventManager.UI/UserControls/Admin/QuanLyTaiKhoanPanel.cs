@@ -29,7 +29,7 @@ namespace EventManager.UI.UserControls.Admin
             dgvTaiKhoan.CellToolTipTextNeeded += (_, e) =>
             {
                 if (GetAccountIconAction(e.RowIndex, e.ColumnIndex) is string action)
-                    e.ToolTipText = action == "Đặt lại MK" ? "Đặt lại mật khẩu" : action;
+                    e.ToolTipText = action;
             };
 
             btnXoaLoc.Click += (s, e) =>
@@ -89,15 +89,15 @@ namespace EventManager.UI.UserControls.Admin
             AdminGridHelper.AddColumn(dgvTaiKhoan, "Role", "Vai trò");
             dgvTaiKhoan.Columns["colRole"].MinimumWidth = LogicalToDeviceUnits(116);
             AdminGridHelper.AddColumn(dgvTaiKhoan, "IsActive", "Trạng thái");
-            AdminGridHelper.AddActionColumns(dgvTaiKhoan, item => new[] { "Chi tiết", "Sửa", "Khóa/Mở", "Đặt lại MK" },
-                "Chi tiết", "Sửa", "Khóa/Mở", "Đặt lại MK");
+            // Admin không đổi mật khẩu thay người dùng: mỗi người tự đổi mật khẩu của mình
+            AdminGridHelper.AddActionColumns(dgvTaiKhoan, item => new[] { "Chi tiết", "Sửa", "Khóa/Mở" },
+                "Chi tiết", "Sửa", "Khóa/Mở");
             foreach (var column in dgvTaiKhoan.Columns.OfType<DataGridViewButtonColumn>())
             {
                 column.HeaderText = column.Text switch
                 {
                     "Chi tiết" => "Xem",
                     "Khóa/Mở" => "Khóa",
-                    "Đặt lại MK" => "Mật khẩu",
                     _ => column.Text
                 };
                 column.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter;
@@ -147,7 +147,6 @@ namespace EventManager.UI.UserControls.Admin
                     case "Chi tiết": ShowAccountDetail(account); break;
                     case "Sửa": await EditAccountAsync(account); break;
                     case "Khóa/Mở": await ToggleLockAsync(account); break;
-                    case "Đặt lại MK": await ResetPasswordAsync(account); break;
                 }
             }
         }
@@ -178,15 +177,7 @@ namespace EventManager.UI.UserControls.Admin
                 await LoadDataAsync();
         }
 
-        // 6. Đặt lại mật khẩu
-        private async Task ResetPasswordAsync(AdminAccountDto account)
-        {
-            using var form = TaoTaiKhoanForm.ForResetPassword(account);
-            if (form.ShowDialog(this) != DialogResult.OK) return;
-            AdminHelper.ShowResult(await _apiService.ResetPasswordAsync(account.Id, form.Result.Password ?? ""));
-        }
-
-        // 7. Xem chi tiết tài khoản
+        // 6. Xem chi tiết tài khoản
         private void ShowAccountDetail(AdminAccountDto a)
         {
             string text =

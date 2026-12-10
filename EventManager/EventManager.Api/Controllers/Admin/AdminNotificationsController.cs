@@ -40,12 +40,12 @@ namespace EventManager.Api.Controllers.Admin
             return Ok(new { message = "Cập nhật thông báo thành công!" });
         }
 
-        // PUT: api/admin/notifications/5/publish - Đăng thông báo "Chưa đăng"
+        // PUT: api/admin/notifications/5/publish - Đăng thông báo "Chưa đăng" đến đối tượng Admin chọn
         [HttpPut("{id:int}/publish")]
-        public async Task<IActionResult> Publish(int id)
+        public async Task<IActionResult> Publish(int id, [FromBody] PublishNotificationRequest? request)
         {
-            await _notifications.PublishAsync(id);
-            return Ok(new { message = "Đã đăng thông báo." });
+            string audience = await _notifications.PublishAsync(id, request?.TargetAudience);
+            return Ok(new { message = $"Đã đăng thông báo đến: {audience}." });
         }
 
         // PUT: api/admin/notifications/5/withdraw - Gỡ thông báo

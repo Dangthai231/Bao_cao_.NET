@@ -173,9 +173,13 @@ namespace EventManager.UI.UserControls.Admin
                     await EditAsync(n);
                     return;
                 case "Đăng":
-                    if (!AdminHelper.Confirm($"Đăng thông báo {n.NotificationCode} \"{n.Title}\"?\n"
-                        + $"Sau khi đăng, người nhận ({n.TargetAudience}) sẽ nhìn thấy thông báo này.")) return;
-                    result = await _apiService.PublishNotificationAsync(n.Id);
+                    // Bắt buộc chọn đối tượng nhận, rồi xác nhận lại đúng đối tượng đã chọn
+                    var audience = AdminHelper.ChooseAudience(FindForm());
+                    if (audience == null) return;
+                    if (!AdminHelper.Confirm($"Đăng thông báo {n.NotificationCode} \"{n.Title}\"?\n\n"
+                        + $"Đối tượng nhận: {audience.Value.Label}\n"
+                        + "Chỉ nhóm này nhìn thấy thông báo sau khi đăng.")) return;
+                    result = await _apiService.PublishNotificationAsync(n.Id, audience.Value.Value);
                     break;
                 case "Xóa":
                     if (!AdminHelper.Confirm($"Xóa thông báo chưa đăng {n.NotificationCode} \"{n.Title}\"?\n"

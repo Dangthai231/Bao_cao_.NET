@@ -75,6 +75,7 @@ namespace EventManager.UI.UserControls.CanBo
             txtObjective.Clear();
             txtDescription.Clear();
             nudBudget.Value = 0;
+            nudBudget.Text = ""; // không điền sẵn kinh phí, cán bộ tự nhập
             lblFormTitle.Text = "Lập kế hoạch mới";
             btnSave.Text = "Gửi duyệt";
             SetEditable(true);
@@ -120,6 +121,13 @@ namespace EventManager.UI.UserControls.CanBo
             {
                 MessageBox.Show("Vui lòng nhập tên kế hoạch!", "Thiếu thông tin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 txtPlanName.Focus();
+                return;
+            }
+            // Kinh phí bắt buộc tự nhập (xét ô trống trước khi đọc Value, vì Value sẽ tự về 0)
+            if (string.IsNullOrWhiteSpace(nudBudget.Text))
+            {
+                MessageBox.Show("Vui lòng nhập kinh phí dự kiến (VNĐ)!", "Thiếu thông tin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                nudBudget.Focus();
                 return;
             }
 

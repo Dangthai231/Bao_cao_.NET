@@ -52,13 +52,5 @@ namespace EventManager.Api.Controllers.Admin
             await _accounts.ChangeStateAsync(id, request.IsActive, User.GetUserId());
             return Ok(new { message = request.IsActive ? "Đã mở khóa tài khoản." : "Đã khóa tài khoản." });
         }
-
-        // PUT: api/admin/accounts/5/password - Đặt lại mật khẩu
-        [HttpPut("{id:int}/password")]
-        public async Task<IActionResult> ResetPassword(int id, [FromBody] AdminPasswordRequest request)
-        {
-            await _accounts.ResetPasswordAsync(id, request.Password);
-            return Ok(new { message = "Đặt lại mật khẩu thành công!" });
-        }
     }
 }

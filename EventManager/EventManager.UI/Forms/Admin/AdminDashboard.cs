@@ -27,6 +27,7 @@ namespace EventManager.UI.Forms.Admin
                 throw new UnauthorizedAccessException("Tài khoản không có quyền Admin.");
 
             lblTaiKhoan.Text = session.FullName ?? session.Username;
+            EnableChangePassword(lblTaiKhoan);
 
             btnTongQuan.Click += (s, e) => ShowPage(btnTongQuan, new TongQuanPanel());
             btnSuKien.Click += (s, e) => ShowPage(btnSuKien, new QuanLySuKienPanel());

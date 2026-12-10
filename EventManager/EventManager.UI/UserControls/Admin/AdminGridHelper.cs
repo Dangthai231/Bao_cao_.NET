@@ -267,7 +267,6 @@ namespace EventManager.UI.UserControls.Admin
                 "Chi tiết" => "\uE7B3", // View
                 "Sửa" => "\uE70F", // Edit
                 "Phân công" => "\uE8FA", // AddFriend
-                "Theo dõi" => "\uE9D2", // Diagnostic
                 "Duyệt" => "\uE73E", // CheckMark
                 "Từ chối" => "\uE711", // Cancel
                 "Đăng" => "\uE74A", // Upload

@@ -121,7 +121,12 @@ namespace EventManager.Api.Services
         {
             if (string.IsNullOrWhiteSpace(r.PlanName)) throw AppException.BadRequest("Tên kế hoạch không được để trống!");
             if (r.Budget < 0) throw AppException.BadRequest("Kinh phí không được âm!");
+            if (r.Budget > MaxBudget) throw AppException.BadRequest("Kinh phí quá lớn (tối đa 1 tỷ đồng)!");
+            if (decimal.Round(r.Budget, 0) != r.Budget) throw AppException.BadRequest("Kinh phí phải là số nguyên (VNĐ)!");
         }
+
+        /// <summary>Bằng giới hạn ô Kinh phí trên giao diện.</summary>
+        private const decimal MaxBudget = 1_000_000_000m;
 
         /// <summary>
         /// Kiểm tra ở backend (không tin giao diện): kế hoạch phải gắn với sự kiện chưa hủy

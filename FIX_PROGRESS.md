@@ -91,3 +91,18 @@ Còn tồn đọng / chưa kiểm thử:
 - Trang Tài liệu (`ucQuanLyTaiLieu.cs`): bỏ hàm bo góc nút riêng.
 - Bỏ `AdminHelper.ShowError` (chỉ chuyển tiếp), các chỗ gọi dùng thẳng `UiHelper.ShowError`.
 - Không đổi nghiệp vụ, API hay Database. Build Debug/Release 0 lỗi. Đã chạy WinForms thật (Cán bộ, 1366x768): trang Người tham gia (có chọn sự kiện có sinh viên) và trang Tài liệu hiển thị đúng. Chưa bấm thử điểm danh/lưu trên GUI.
+
+## 9. Thông báo, mật khẩu, giao sự kiện và lập kế hoạch — nhánh `sua-nghiep-vu-ke-hoach` (từ main 26def39)
+
+- **Đăng thông báo:** khi bấm Đăng, Admin phải chọn đối tượng (Tất cả / Cán bộ phụ trách sự kiện / Sinh viên); không chọn sẵn mục nào. Hộp xác nhận ghi rõ đối tượng. API `PUT api/admin/notifications/{id}/publish` bắt buộc có `targetAudience` và lưu đối tượng lúc đăng. Form tạo thông báo cũng không còn chọn sẵn "Tất cả".
+- **Mật khẩu:** bỏ nút "Đặt lại MK" và API `PUT api/admin/accounts/{id}/password` (Admin không đổi mật khẩu thay người khác). Thêm `PUT api/auth/password` để tự đổi mật khẩu (kiểm tra mật khẩu hiện tại, mật khẩu mới ít nhất 6 ký tự và khác mật khẩu cũ, lưu BCrypt). Admin và Cán bộ bấm vào tên mình ở góc trên để đổi; Sinh viên vẫn đổi trong trang Thông tin cá nhân. Bảng tài khoản không trả về mật khẩu.
+- **Giao diện:** bỏ dòng "Hệ thống Quản lý Sự kiện • Phiên bản 1.0" ở màn hình đăng nhập. Bỏ cột "Theo dõi" ở danh sách sự kiện của Admin, cùng form `TheoDoiSuKienForm` không còn dùng. Các cột còn lại tự giãn theo chiều rộng.
+- **Quy trình Admin tạo sự kiện → giao Cán bộ → Cán bộ lập kế hoạch → Admin duyệt:** sau khi gộp `main` (PR #29), dùng cách làm của nhánh `Nanh` (nút "+ Tạo sự kiện", kế hoạch gắn với sự kiện được phân công, duyệt không tạo sự kiện mới); bỏ phần trùng của nhánh này.
+- **Kinh phí:** ô kinh phí để trống, cán bộ phải tự nhập. Chỉ sửa được khi kế hoạch Chờ duyệt hoặc Từ chối. API từ chối kinh phí âm, lẻ hoặc trên 1 tỷ (bằng giới hạn ô nhập).
+- **Database:** không đổi cấu trúc, không có migration hoặc SQL mới.
+- **Kiểm thử:**
+  - Build Debug/Release 0 lỗi.
+  - API trên DB test `event_test` sau khi gộp `main`: 54/54 đạt. Gồm gọi trái quyền trực tiếp: Cán bộ không được giao, Admin, Sinh viên, chưa đăng nhập.
+  - WinForms thật ở 1366x768: màn hình đăng nhập, Sự kiện, Tài khoản (Admin), Kế hoạch (Cán bộ), hộp chọn đối tượng, hộp đổi mật khẩu, form tạo sự kiện.
+  - Chưa bấm tay qua toàn bộ luồng trên GUI.
+- **Còn lại:** kế hoạch cũ chưa gắn sự kiện vẫn duyệt được theo cách cũ (tạo sự kiện mới) để không mất dữ liệu.

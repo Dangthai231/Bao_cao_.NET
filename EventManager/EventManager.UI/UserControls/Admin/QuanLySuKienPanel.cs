@@ -118,8 +118,8 @@ namespace EventManager.UI.UserControls.Admin
             AdminGridHelper.AddColumn(dgvSuKien, "RegisteredCount", "Đăng ký");
             AdminGridHelper.AddColumn(dgvSuKien, "ManagerName", "Cán bộ phụ trách");
             AdminGridHelper.AddColumn(dgvSuKien, "Status", "Trạng thái");
-            AddEventActionColumns(item => new[] { "Chi tiết", "Sửa", "Phân công", "Theo dõi" },
-                "Chi tiết", "Sửa", "Phân công", "Theo dõi");
+            AddEventActionColumns(item => new[] { "Chi tiết", "Sửa", "Phân công" },
+                "Chi tiết", "Sửa", "Phân công");
 
             BindPage(filtered);
             lblTrangThai.Text = filtered.Count == 0 ? "Không tìm thấy sự kiện phù hợp." : $"Hiển thị {filtered.Count} sự kiện";
@@ -174,7 +174,6 @@ namespace EventManager.UI.UserControls.Admin
                     case "Chi tiết": ShowEventDetail(ev); break;
                     case "Sửa": await EditEventAsync(ev); break;
                     case "Phân công": await AssignManagerAsync(ev); break;
-                    case "Theo dõi": await ShowProgressAsync(ev); break;
                 }
             }
             else if (item is AdminPlanDto plan)
@@ -238,21 +237,6 @@ namespace EventManager.UI.UserControls.Admin
                 if (!AdminHelper.Confirm($"Phân công {manager.FullName} phụ trách sự kiện {ev.Title}?")) return;
                 if (AdminHelper.ShowResult(await _apiService.AssignManagerAsync(ev.Id, form.SelectedManagerId)))
                     await LoadDataAsync();
-            }
-            catch (Exception ex)
-            {
-                UiHelper.ShowError(ex);
-            }
-        }
-
-        // 8. Theo dõi sự kiện: thống kê đăng ký / điểm danh
-        private async Task ShowProgressAsync(AdminEventDto ev)
-        {
-            try
-            {
-                var progress = await _apiService.GetEventProgressAsync(ev.Id);
-                using var form = new TheoDoiSuKienForm(progress);
-                form.ShowDialog(this);
             }
             catch (Exception ex)
             {

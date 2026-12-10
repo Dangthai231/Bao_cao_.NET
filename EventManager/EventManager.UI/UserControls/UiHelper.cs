@@ -126,6 +126,76 @@ namespace EventManager.UI.UserControls
         /// LoginForm là form chính, đóng Dashboard sẽ thoát luôn app; khởi động lại để quay về
         /// màn hình đăng nhập với phiên mới (token cũ bị bỏ).
         /// </summary>
+        /// <summary>
+        /// Bấm vào tên tài khoản trên thanh trên cùng để tự đổi mật khẩu
+        /// (Admin, Cán bộ; Sinh viên đổi trong trang Thông tin cá nhân).
+        /// </summary>
+        public static void EnableChangePassword(Label accountLabel)
+        {
+            accountLabel.Cursor = Cursors.Hand;
+            new ToolTip().SetToolTip(accountLabel, "Bấm để đổi mật khẩu");
+            accountLabel.Click += (_, _) => ShowChangePasswordDialog(accountLabel.FindForm());
+        }
+
+        private static void ShowChangePasswordDialog(IWin32Window? owner)
+        {
+            using var form = new Form
+            {
+                Text = "Đổi mật khẩu",
+                FormBorderStyle = FormBorderStyle.FixedDialog,
+                StartPosition = FormStartPosition.CenterParent,
+                MaximizeBox = false,
+                MinimizeBox = false,
+                ShowInTaskbar = false,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                Font = new Font("Segoe UI", 10F)
+            };
+            var layout = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, AutoSize = true, WrapContents = false, Padding = new Padding(16) };
+            TextBox AddField(string caption)
+            {
+                layout.Controls.Add(new Label { Text = caption, AutoSize = true, Margin = new Padding(0, 6, 0, 2) });
+                var box = new TextBox { Width = 300, UseSystemPasswordChar = true, MaxLength = 100 };
+                layout.Controls.Add(box);
+                return box;
+            }
+            var txtCurrent = AddField("Mật khẩu hiện tại");
+            var txtNew = AddField("Mật khẩu mới (ít nhất 6 ký tự)");
+            var txtConfirm = AddField("Xác nhận mật khẩu mới");
+
+            var ok = new Button { Text = "Đổi mật khẩu", AutoSize = true };
+            var cancel = new Button { Text = "Hủy", DialogResult = DialogResult.Cancel, AutoSize = true };
+            var buttons = new FlowLayoutPanel { AutoSize = true, Margin = new Padding(0, 14, 0, 0) };
+            buttons.Controls.AddRange(new Control[] { ok, cancel });
+            layout.Controls.Add(buttons);
+            form.Controls.Add(layout);
+            form.AcceptButton = ok;
+            form.CancelButton = cancel;
+
+            ok.Click += async (_, _) =>
+            {
+                string? error =
+                    txtCurrent.Text.Length == 0 ? "Vui lòng nhập mật khẩu hiện tại." :
+                    txtNew.Text.Length < AdminHelper.MinPasswordLength ? $"Mật khẩu mới phải có ít nhất {AdminHelper.MinPasswordLength} ký tự." :
+                    txtNew.Text != txtConfirm.Text ? "Xác nhận mật khẩu mới không khớp." :
+                    txtNew.Text == txtCurrent.Text ? "Mật khẩu mới phải khác mật khẩu hiện tại." : null;
+                if (error != null)
+                {
+                    MessageBox.Show(form, error, "Thông tin không hợp lệ", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                ok.Enabled = false;
+                var (success, message) = await ApiService.Instance.ChangeMyPasswordAsync(txtCurrent.Text, txtNew.Text);
+                ok.Enabled = true;
+                MessageBox.Show(form, message, success ? "Thành công" : "Không đổi được mật khẩu", MessageBoxButtons.OK,
+                    success ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+                if (success) form.DialogResult = DialogResult.OK;
+            };
+
+            form.ShowDialog(owner);
+        }
+
         public static void Logout()
         {
             if (AdminHelper.Confirm("Bạn có chắc muốn đăng xuất?"))

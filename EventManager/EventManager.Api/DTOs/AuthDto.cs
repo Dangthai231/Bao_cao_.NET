@@ -25,4 +25,11 @@ namespace EventManager.Api.DTOs
         /// <summary>Thời điểm token hết hạn (UTC).</summary>
         public DateTime TokenExpiry { get; set; }
     }
+
+    /// <summary>Người dùng tự đổi mật khẩu: phải nhập đúng mật khẩu hiện tại.</summary>
+    public class ChangePasswordRequest
+    {
+        public string? CurrentPassword { get; set; }
+        public string? NewPassword { get; set; }
+    }
 }

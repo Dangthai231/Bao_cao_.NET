@@ -250,6 +250,21 @@ namespace EventManager.UI.Services
         public Task<List<CanBoPlanDto>> GetMyPlansAsync()
             => GetListAsync<CanBoPlanDto>("api/canbo/plans");
 
+        /// <summary>Tự đổi mật khẩu của tài khoản đang đăng nhập (Admin / Cán bộ).</summary>
+        public async Task<(bool Success, string Message)> ChangeMyPasswordAsync(string currentPassword, string newPassword)
+        {
+            try
+            {
+                var response = await _httpClient.PutAsJsonAsync("api/auth/password",
+                    new { CurrentPassword = currentPassword, NewPassword = newPassword });
+                return (response.IsSuccessStatusCode, await ReadMessageAsync(response));
+            }
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+            {
+                return (false, FriendlyMessage(ex));
+            }
+        }
+
         public async Task<(bool Success, string Message)> SavePlanAsync(CanBoPlanDto plan)
         {
             var response = plan.Id > 0

@@ -215,7 +215,7 @@ namespace EventManager.UI.UserControls.CanBo
             lblBudget.ForeColor = Color.FromArgb(65, 88, 116);
             lblBudget.Name = "lblBudget";
             lblBudget.TabIndex = 10;
-            lblBudget.Text = "Kinh phí (VNĐ)";
+            lblBudget.Text = "Kinh phí VNĐ (*)";
             lblBudget.TextAlign = ContentAlignment.BottomLeft;
             //
             // nudBudget
