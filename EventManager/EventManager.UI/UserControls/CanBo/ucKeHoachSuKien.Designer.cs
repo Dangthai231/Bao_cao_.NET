@@ -319,7 +319,7 @@ namespace EventManager.UI.UserControls.CanBo
             headerStyle.WrapMode = DataGridViewTriState.True;
             dgvPlans.ColumnHeadersDefaultCellStyle = headerStyle;
             dgvPlans.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dgvPlans.Columns.AddRange(new DataGridViewColumn[] { colName, colStart, colLocation, colBudget, colStatus, colNote, colEvent });
+            dgvPlans.Columns.AddRange(new DataGridViewColumn[] { colEvent, colStart, colBudget, colStatus, colNote, colName, colLocation });
             cellStyle.Alignment = DataGridViewContentAlignment.MiddleLeft;
             cellStyle.BackColor = Color.White;
             cellStyle.Font = new Font("Segoe UI", 10F);
@@ -347,6 +347,7 @@ namespace EventManager.UI.UserControls.CanBo
             colName.HeaderText = "Kế hoạch";
             colName.Name = "colName";
             colName.ReadOnly = true;
+            colName.Visible = false;
             //
             // colStart
             //
@@ -364,6 +365,7 @@ namespace EventManager.UI.UserControls.CanBo
             colLocation.HeaderText = "Địa điểm";
             colLocation.Name = "colLocation";
             colLocation.ReadOnly = true;
+            colLocation.Visible = false;
             //
             // colBudget
             //
@@ -394,7 +396,8 @@ namespace EventManager.UI.UserControls.CanBo
             // colEvent
             //
             colEvent.DataPropertyName = "EventTitle";
-            colEvent.FillWeight = 120F;
+            colEvent.FillWeight = 160F;
+            colEvent.MinimumWidth = 140;
             colEvent.HeaderText = "Sự kiện";
             colEvent.Name = "colEvent";
             colEvent.ReadOnly = true;
