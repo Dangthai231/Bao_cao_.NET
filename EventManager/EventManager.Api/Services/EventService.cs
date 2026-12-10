@@ -183,6 +183,15 @@ namespace EventManager.Api.Services
                 throw AppException.BadRequest("Vui lòng nhập lý do từ chối.");
             if (request.Approved && plan.EventId == null)
                 throw AppException.BadRequest("Kế hoạch chưa gắn với sự kiện nào nên không thể duyệt. Hãy từ chối để cán bộ chọn sự kiện và gửi lại.");
+            if (request.Approved)
+            {
+                // Chỉ duyệt khi sự kiện chưa hủy và người lập kế hoạch vẫn đang phụ trách sự kiện đó
+                var ev = await _context.Events.AsNoTracking().FirstOrDefaultAsync(e => e.Id == plan.EventId);
+                if (ev == null || ev.Status == EventStatus.Cancelled)
+                    throw AppException.BadRequest("Sự kiện của kế hoạch này đã bị hủy, không thể duyệt. Hãy từ chối kế hoạch.");
+                if (ev.ManagerId != plan.CreatedById)
+                    throw AppException.BadRequest("Người lập kế hoạch không còn phụ trách sự kiện này, không thể duyệt. Hãy từ chối kế hoạch.");
+            }
 
             plan.Status = request.Approved ? PlanStatus.Approved : PlanStatus.Rejected;
             plan.ReviewNote = InputRules.Clean(request.Reason);
