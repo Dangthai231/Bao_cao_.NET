@@ -17,6 +17,7 @@ namespace EventManager.UI.UserControls.CanBo
     {
         private readonly ApiService _apiService = ApiService.Instance;
         private int _editingId; // 0 = đang lập kế hoạch mới
+        private bool _loaded;
 
         public ucKeHoachSuKien()
         {
@@ -26,8 +27,11 @@ namespace EventManager.UI.UserControls.CanBo
             cboEvent.ValueMember = "Id";
             ClearForm();
 
-            Load += async (s, e) => { await LoadEventsAsync(); await LoadPlansAsync(); };
-            btnRefresh.Click += async (s, e) => await LoadPlansAsync();
+            Load += async (s, e) => { _loaded = true; await LoadEventsAsync(); await LoadPlansAsync(); };
+            // Trang này được giữ lại khi chuyển menu (KeepPage) nên Load chỉ chạy 1 lần:
+            // mỗi lần mở lại trang hoặc bấm "Làm mới" thì tải lại cả sự kiện được phân công lẫn kế hoạch.
+            ParentChanged += async (s, e) => { if (_loaded && Parent != null) { await LoadEventsAsync(); await LoadPlansAsync(); } };
+            btnRefresh.Click += async (s, e) => { await LoadEventsAsync(); await LoadPlansAsync(); };
             btnNew.Click += (s, e) => ClearForm();
             btnSave.Click += async (s, e) => await SaveAsync();
             btnDelete.Click += async (s, e) => await DeleteAsync();
@@ -40,8 +44,11 @@ namespace EventManager.UI.UserControls.CanBo
         {
             try
             {
+                var selected = cboEvent.SelectedValue; // giữ lựa chọn đang có nếu sự kiện vẫn còn được phân công
                 cboEvent.DataSource = await _apiService.GetDocumentEventsAsync();
                 cboEvent.SelectedIndex = -1;
+                if (selected is int id) cboEvent.SelectedValue = id;
+                if (cboEvent.SelectedValue is not int) cboEvent.SelectedIndex = -1;
             }
             catch (Exception ex)
             {
