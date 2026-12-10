@@ -38,7 +38,6 @@ namespace EventManager.UI.UserControls
             col5 = new DataGridViewTextBoxColumn();
             colEvent = new DataGridViewTextBoxColumn();
             label1 = new Label();
-            lblSubtitle = new Label();
             pnlTableCard = new Panel();
             btnDelete = new Button();
             btnExport = new Button();
@@ -60,26 +59,15 @@ namespace EventManager.UI.UserControls
             label1.TabIndex = 5;
             label1.Text = "Quản lý tài liệu sự kiện";
             // 
-            // lblSubtitle
-            // 
-            lblSubtitle.AutoSize = true;
-            lblSubtitle.Font = new Font("Segoe UI", 9F);
-            lblSubtitle.ForeColor = Color.FromArgb(100, 116, 139);
-            lblSubtitle.Location = new Point(22, 44);
-            lblSubtitle.Name = "lblSubtitle";
-            lblSubtitle.Size = new Size(300, 15);
-            lblSubtitle.TabIndex = 10;
-            lblSubtitle.Text = "Danh sách và quản lý các tài liệu, hồ sơ liên quan sự kiện";
-            // 
             // pnlTableCard
             // 
             pnlTableCard.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             pnlTableCard.BackColor = Color.White;
             pnlTableCard.Controls.Add(dgvDocuments);
-            pnlTableCard.Location = new Point(20, 72);
+            pnlTableCard.Location = new Point(20, 52);
             pnlTableCard.Name = "pnlTableCard";
             pnlTableCard.Padding = new Padding(1);
-            pnlTableCard.Size = new Size(906, 350);
+            pnlTableCard.Size = new Size(906, 370);
             pnlTableCard.TabIndex = 11;
             // 
             // dgvDocuments
@@ -123,7 +111,7 @@ namespace EventManager.UI.UserControls
             dgvDocuments.RowHeadersVisible = false;
             dgvDocuments.RowTemplate.Height = 38;
             dgvDocuments.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvDocuments.Size = new Size(904, 348);
+            dgvDocuments.Size = new Size(904, 368);
             dgvDocuments.TabIndex = 6;
             // 
             // col1
@@ -241,7 +229,6 @@ namespace EventManager.UI.UserControls
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(248, 250, 252);
             Controls.Add(pnlTableCard);
-            Controls.Add(lblSubtitle);
             Controls.Add(label1);
             Controls.Add(btnDelete);
             Controls.Add(btnExport);
@@ -268,7 +255,6 @@ namespace EventManager.UI.UserControls
         private Label lblEvent;
         private ComboBox cboUploadEvent;
         private Label label1;
-        private Label lblSubtitle;
         private Panel pnlTableCard;
         private Button btnDelete;
         private Button btnExport;

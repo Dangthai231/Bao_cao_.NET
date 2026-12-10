@@ -415,7 +415,7 @@ namespace EventManager.UI.UserControls.CanBo
             }
             else
             {
-                lblPendingStatus.Text = "Bấm vào cột Điểm danh hoặc biểu tượng ✓ để điểm danh, sau đó bấm Lưu điểm danh";
+                lblPendingStatus.Text = "";
                 lblPendingStatus.ForeColor = Color.FromArgb(100, 116, 139);
             }
             UpdateSaveButtonText();

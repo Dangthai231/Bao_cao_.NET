@@ -33,7 +33,6 @@ namespace EventManager.UI.UserControls.SinhVien
             DataGridViewCellStyle altStyle = new DataGridViewCellStyle();
             DataGridViewCellStyle dateStyle = new DataGridViewCellStyle();
             lblTitle = new Label();
-            lblSubtitle = new Label();
             tlpCards = new TableLayoutPanel();
             lblStatTotal = new SinhVienMetricLabel();
             lblStatUpcoming = new SinhVienMetricLabel();
@@ -88,16 +87,6 @@ namespace EventManager.UI.UserControls.SinhVien
             lblTitle.Size = new Size(1002, 44);
             lblTitle.TabIndex = 0;
             lblTitle.Text = "Tra cứu sự kiện";
-            //
-            // lblSubtitle
-            //
-            lblSubtitle.Dock = DockStyle.Top;
-            lblSubtitle.ForeColor = Color.FromArgb(75, 94, 119);
-            lblSubtitle.Location = new Point(24, 64);
-            lblSubtitle.Name = "lblSubtitle";
-            lblSubtitle.Size = new Size(1002, 26);
-            lblSubtitle.TabIndex = 1;
-            lblSubtitle.Text = "Tìm kiếm, lọc theo ngày, xem chi tiết và đăng ký tham gia sự kiện";
             //
             // tlpCards
             //
@@ -509,7 +498,6 @@ namespace EventManager.UI.UserControls.SinhVien
             BackColor = Color.FromArgb(242, 246, 250);
             Controls.Add(pnlList);
             Controls.Add(tlpCards);
-            Controls.Add(lblSubtitle);
             Controls.Add(lblTitle);
             Controls.Add(pnlFooter);
             Font = new Font("Segoe UI", 10F);
@@ -535,7 +523,6 @@ namespace EventManager.UI.UserControls.SinhVien
         #endregion
 
         private Label lblTitle;
-        private Label lblSubtitle;
         private TableLayoutPanel tlpCards;
         private SinhVienMetricLabel lblStatTotal;
         private SinhVienMetricLabel lblStatUpcoming;

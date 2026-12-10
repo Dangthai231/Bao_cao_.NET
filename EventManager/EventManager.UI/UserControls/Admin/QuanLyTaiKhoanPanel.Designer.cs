@@ -10,7 +10,6 @@ namespace EventManager.UI.UserControls.Admin
         {
             pnlSoTrang = AdminGridHelper.CreatePager();
             lblTieuDe = new Label();
-            lblMoTa = new Label();
             dgvTaiKhoan = new DataGridView();
             pnlDanhSach = new Panel();
             pnlTieuDeDanhSach = new Panel();
@@ -50,7 +49,6 @@ namespace EventManager.UI.UserControls.Admin
             btnTimKiem.Name = "btnTimKiem";
             btnTaoTaiKhoan.Name = "btnTaoTaiKhoan";
             lblTieuDe.Name = "lblTieuDe";
-            lblMoTa.Name = "lblMoTa";
             cboVaiTro.Name = "cboVaiTro";
             cboTinhTrang.Name = "cboTinhTrang";
             lblTong.Name = "lblTong";
@@ -65,10 +63,6 @@ namespace EventManager.UI.UserControls.Admin
             lblTieuDe.Font = new Font("Segoe UI", 23F, FontStyle.Bold);
             lblTieuDe.Dock=DockStyle.Top;
             lblTieuDe.Height = 44;
-            lblMoTa.Text = "Tra cứu và quản lý trạng thái tài khoản trong hệ thống";
-            lblMoTa.ForeColor = Color.FromArgb(75, 94, 119);
-            lblMoTa.Dock=DockStyle.Top;
-            lblMoTa.Height = 26;
             pnlThongKe.Dock=DockStyle.Top;
             pnlThongKe.Height = 96;
             pnlThongKe.ColumnCount = 4;
@@ -214,7 +208,6 @@ namespace EventManager.UI.UserControls.Admin
             pnlDanhSach.Controls.Add(pnlTieuDeDanhSach);
             Controls.Add(pnlDanhSach);
             Controls.Add(pnlThongKe);
-            Controls.Add(lblMoTa);
             Controls.Add(lblTieuDe);
             pnlPhanTrang.Name = "pnlPhanTrang";
             pnlPhanTrang.Dock = DockStyle.Bottom;
@@ -344,7 +337,6 @@ namespace EventManager.UI.UserControls.Admin
         private Button btnXoaLoc;
         private Button btnTaoTaiKhoan;
         private Label lblTieuDe;
-        private Label lblMoTa;
         private ComboBox cboVaiTro;
         private ComboBox cboTinhTrang;
         private AdminMetricLabel lblTong;

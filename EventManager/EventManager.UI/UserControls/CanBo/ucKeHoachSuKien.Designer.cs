@@ -34,7 +34,6 @@ namespace EventManager.UI.UserControls.CanBo
             DataGridViewCellStyle dateStyle = new DataGridViewCellStyle();
             DataGridViewCellStyle moneyStyle = new DataGridViewCellStyle();
             lblTitle = new Label();
-            lblSubtitle = new Label();
             tlpBody = new TableLayoutPanel();
             pnlForm = new Panel();
             tlpForm = new TableLayoutPanel();
@@ -70,7 +69,6 @@ namespace EventManager.UI.UserControls.CanBo
             colStatus = new DataGridViewTextBoxColumn();
             colNote = new DataGridViewTextBoxColumn();
             colEvent = new DataGridViewTextBoxColumn();
-            lblHint = new Label();
             pnlListHeader = new Panel();
             lblListTitle = new Label();
             btnRefresh = new Button();
@@ -94,16 +92,6 @@ namespace EventManager.UI.UserControls.CanBo
             lblTitle.Size = new Size(1002, 44);
             lblTitle.TabIndex = 0;
             lblTitle.Text = "Kế hoạch sự kiện";
-            //
-            // lblSubtitle
-            //
-            lblSubtitle.Dock = DockStyle.Top;
-            lblSubtitle.ForeColor = Color.FromArgb(75, 94, 119);
-            lblSubtitle.Location = new Point(24, 64);
-            lblSubtitle.Name = "lblSubtitle";
-            lblSubtitle.Size = new Size(1002, 30);
-            lblSubtitle.TabIndex = 1;
-            lblSubtitle.Text = "Lập kế hoạch tổ chức sự kiện và gửi Admin duyệt. Kế hoạch được duyệt sẽ tạo sự kiện do bạn phụ trách.";
             //
             // tlpBody
             //
@@ -398,7 +386,6 @@ namespace EventManager.UI.UserControls.CanBo
             //
             pnlList.BackColor = Color.White;
             pnlList.Controls.Add(dgvPlans);
-            pnlList.Controls.Add(lblHint);
             pnlList.Controls.Add(pnlListHeader);
             pnlList.Dock = DockStyle.Fill;
             pnlList.Margin = new Padding(0);
@@ -507,16 +494,6 @@ namespace EventManager.UI.UserControls.CanBo
             colEvent.Name = "colEvent";
             colEvent.ReadOnly = true;
             //
-            // lblHint
-            //
-            lblHint.Dock = DockStyle.Bottom;
-            lblHint.ForeColor = Color.FromArgb(75, 94, 119);
-            lblHint.Name = "lblHint";
-            lblHint.Size = new Size(600, 32);
-            lblHint.TabIndex = 1;
-            lblHint.Text = "Chọn kế hoạch \"Chờ duyệt\" hoặc \"Từ chối\" để sửa và gửi lại.";
-            lblHint.TextAlign = ContentAlignment.MiddleLeft;
-            //
             // pnlListHeader
             //
             pnlListHeader.Controls.Add(lblListTitle);
@@ -555,7 +532,6 @@ namespace EventManager.UI.UserControls.CanBo
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(242, 246, 250);
             Controls.Add(tlpBody);
-            Controls.Add(lblSubtitle);
             Controls.Add(lblTitle);
             Font = new Font("Segoe UI", 10F);
             ForeColor = Color.FromArgb(28, 46, 70);
@@ -578,7 +554,6 @@ namespace EventManager.UI.UserControls.CanBo
         #endregion
 
         private Label lblTitle;
-        private Label lblSubtitle;
         private TableLayoutPanel tlpBody;
         private Panel pnlForm;
         private TableLayoutPanel tlpForm;
@@ -613,7 +588,6 @@ namespace EventManager.UI.UserControls.CanBo
         private DataGridViewTextBoxColumn colStatus;
         private DataGridViewTextBoxColumn colNote;
         private DataGridViewTextBoxColumn colEvent;
-        private Label lblHint;
         private Panel pnlListHeader;
         private Label lblListTitle;
         private Button btnRefresh;

@@ -23,7 +23,6 @@ namespace EventManager.UI.UserControls.CanBo
             mnuChuaDiemDanh = new System.Windows.Forms.ToolStripMenuItem();
             pnlHeader = new System.Windows.Forms.Panel();
             lblTitle = new System.Windows.Forms.Label();
-            lblSubtitle = new System.Windows.Forms.Label();
 
             pnlCards = new System.Windows.Forms.TableLayoutPanel();
             cardTotalEvents = new EventManager.UI.UserControls.Admin.AdminMetricLabel();
@@ -80,11 +79,10 @@ namespace EventManager.UI.UserControls.CanBo
             // ── pnlHeader ──
             pnlHeader.BackColor = System.Drawing.Color.Transparent;
             pnlHeader.Dock = System.Windows.Forms.DockStyle.Top;
-            pnlHeader.Height = 60;
+            pnlHeader.Height = 42;
             pnlHeader.Name = "pnlHeader";
             pnlHeader.Padding = new System.Windows.Forms.Padding(0, 0, 0, 8);
             pnlHeader.Controls.Add(lblTitle);
-            pnlHeader.Controls.Add(lblSubtitle);
 
             lblTitle.AutoSize = true;
             lblTitle.Font = new System.Drawing.Font("Segoe UI", 15.5F, System.Drawing.FontStyle.Bold);
@@ -93,12 +91,6 @@ namespace EventManager.UI.UserControls.CanBo
             lblTitle.Name = "lblTitle";
             lblTitle.Text = "Quản lý người tham gia";
 
-            lblSubtitle.AutoSize = true;
-            lblSubtitle.Font = new System.Drawing.Font("Segoe UI", 9F);
-            lblSubtitle.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);
-            lblSubtitle.Location = new System.Drawing.Point(2, 30);
-            lblSubtitle.Name = "lblSubtitle";
-            lblSubtitle.Text = "Điểm danh và quản lý sinh viên theo từng sự kiện";
 
             // ── pnlCards: 4 thẻ thống kê (AdminMetricLabel, giống trang chủ) ──
             pnlCards.BackColor = System.Drawing.Color.Transparent;
@@ -395,7 +387,7 @@ namespace EventManager.UI.UserControls.CanBo
             lblPendingStatus.Location = new System.Drawing.Point(16, 19);
             lblPendingStatus.Name = "lblPendingStatus";
             lblPendingStatus.Size = new System.Drawing.Size(355, 20);
-            lblPendingStatus.Text = "Bấm vào cột Điểm danh hoặc ✓ để điểm danh, sau đó bấm Lưu điểm danh";
+            lblPendingStatus.Text = "";
 
             btnSaveAttendance.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
             btnSaveAttendance.BackColor = System.Drawing.Color.FromArgb(37, 99, 235);
@@ -477,7 +469,6 @@ namespace EventManager.UI.UserControls.CanBo
 
         private System.Windows.Forms.Panel pnlHeader;
         private System.Windows.Forms.Label lblTitle;
-        private System.Windows.Forms.Label lblSubtitle;
 
         private System.Windows.Forms.TableLayoutPanel pnlCards;
         private EventManager.UI.UserControls.Admin.AdminMetricLabel cardTotalEvents;

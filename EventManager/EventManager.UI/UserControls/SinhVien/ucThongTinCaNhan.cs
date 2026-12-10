@@ -25,18 +25,7 @@ namespace EventManager.UI.UserControls.SinhVien
             btnEdit.Click += (s, e) => SetEditMode(true);
             btnCancelEdit.Click += (s, e) => { ShowProfile(); SetEditMode(false); };
             btnSave.Click += async (s, e) => await SaveAsync();
-            // Khung đổi mật khẩu hẹp thì câu gợi ý xuống 2-3 dòng: tăng chiều cao để không bị cắt chữ
-            lblPasswordHint.SizeChanged += (s, e) => FitPasswordHintHeight();
-
             SetEditMode(false);
-        }
-
-        private void FitPasswordHintHeight()
-        {
-            int textWidth = Math.Max(1, lblPasswordHint.Width - lblPasswordHint.Padding.Horizontal);
-            int need = TextRenderer.MeasureText(lblPasswordHint.Text, lblPasswordHint.Font, new Size(textWidth, 0),
-                TextFormatFlags.WordBreak).Height + lblPasswordHint.Padding.Vertical + LogicalToDeviceUnits(4);
-            if (lblPasswordHint.Height < need) lblPasswordHint.Height = need;
         }
 
         // 1. Xem thông tin cá nhân

@@ -9,7 +9,6 @@ namespace EventManager.UI.UserControls.Admin
         private void InitializeComponent()
         {
             lblTieuDe = new Label();
-            lblMoTa = new Label();
             dgvSuKien = new DataGridView();
             pnlDanhSach = new Panel();
             pnlTieuDeDanhSach = new Panel();
@@ -58,7 +57,6 @@ namespace EventManager.UI.UserControls.Admin
             txtTimKiem.Name = "txtTimKiem";
             btnTimKiem.Name = "btnTimKiem";
             lblTieuDe.Name = "lblTieuDe";
-            lblMoTa.Name = "lblMoTa";
             cboTrangThai.Name = "cboTrangThai";
             lblTongSuKien.Name = "lblTongSuKien";
             lblSapDienRa.Name = "lblSapDienRa";
@@ -73,10 +71,6 @@ namespace EventManager.UI.UserControls.Admin
             lblTieuDe.Font = new Font("Segoe UI", 23F, FontStyle.Bold);
             lblTieuDe.Dock=DockStyle.Top;
             lblTieuDe.Height = 44;
-            lblMoTa.Text = "Cập nhật, phân công và theo dõi sự kiện";
-            lblMoTa.ForeColor = Color.FromArgb(75, 94, 119);
-            lblMoTa.Dock=DockStyle.Top;
-            lblMoTa.Height = 26;
             pnlThongKe.Dock=DockStyle.Top;
             pnlThongKe.Height = 96;
             pnlThongKe.ColumnCount = 4;
@@ -280,7 +274,6 @@ namespace EventManager.UI.UserControls.Admin
             pnlDanhSach.Controls.Add(pnlTieuDeDanhSach);
             Controls.Add(pnlDanhSach);
             Controls.Add(pnlThongKe);
-            Controls.Add(lblMoTa);
             Controls.Add(lblTieuDe);
             Controls.Add(pnlChanBang);
             AutoScaleDimensions = new SizeF(7F, 17F);
@@ -396,7 +389,6 @@ namespace EventManager.UI.UserControls.Admin
         private DateTimePicker dtpDenNgay;
         private ComboBox cboCanBoLoc;
         private Label lblTieuDe;
-        private Label lblMoTa;
         private ComboBox cboTrangThai;
         private AdminMetricLabel lblTongSuKien;
         private AdminMetricLabel lblSapDienRa;

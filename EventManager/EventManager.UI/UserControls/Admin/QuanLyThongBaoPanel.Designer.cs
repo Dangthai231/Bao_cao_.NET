@@ -12,7 +12,6 @@ namespace EventManager.UI.UserControls.Admin
             DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
             DataGridViewCellStyle dataGridViewCellStyle3 = new DataGridViewCellStyle();
             lblTieuDe = new Label();
-            lblMoTa = new Label();
             dgvThongBao = new DataGridView();
             pnlDanhSach = new Panel();
             pnlThaoTac = new TableLayoutPanel();
@@ -65,16 +64,6 @@ namespace EventManager.UI.UserControls.Admin
             lblTieuDe.Size = new Size(1002, 58);
             lblTieuDe.TabIndex = 3;
             lblTieuDe.Text = "Quản lý thông báo";
-            // 
-            // lblMoTa
-            // 
-            lblMoTa.Dock = DockStyle.Top;
-            lblMoTa.ForeColor = Color.FromArgb(75, 94, 119);
-            lblMoTa.Location = new Point(24, 78);
-            lblMoTa.Name = "lblMoTa";
-            lblMoTa.Size = new Size(1002, 26);
-            lblMoTa.TabIndex = 2;
-            lblMoTa.Text = "Soạn, đăng, chỉnh sửa và gỡ thông báo gửi cán bộ, sinh viên";
             // 
             // dgvThongBao
             // 
@@ -505,7 +494,6 @@ namespace EventManager.UI.UserControls.Admin
             BackColor = Color.FromArgb(242, 246, 250);
             Controls.Add(pnlDanhSach);
             Controls.Add(pnlThongKe);
-            Controls.Add(lblMoTa);
             Controls.Add(lblTieuDe);
             var pnlChanBang = new Panel { Dock = DockStyle.Bottom, Height = 40 };
             pnlChanBang.Controls.Add(lblTrangThai);
@@ -559,7 +547,6 @@ namespace EventManager.UI.UserControls.Admin
         private ComboBox cboDoiTuongLoc;
         private Button btnTaoThongBao;
         private Label lblTieuDe;
-        private Label lblMoTa;
         private AdminMetricLabel lblTong;
         private AdminMetricLabel lblChoDuyet;
         private AdminMetricLabel lblDaDuyet;

@@ -33,7 +33,6 @@ namespace EventManager.UI.UserControls.SinhVien
             DataGridViewCellStyle altStyle = new DataGridViewCellStyle();
             DataGridViewCellStyle dateStyle = new DataGridViewCellStyle();
             lblTitle = new Label();
-            lblSubtitle = new Label();
             tlpCards = new TableLayoutPanel();
             lblTotal = new SinhVienMetricLabel();
             lblUpcoming = new SinhVienMetricLabel();
@@ -52,7 +51,6 @@ namespace EventManager.UI.UserControls.SinhVien
             pnlShow = new Panel();
             cboFilter = new ComboBox();
             lblFilter = new Label();
-            lblFilterHint = new Label();
             pnlListHeader = new Panel();
             pnlListHeaderGap1 = new Panel();
             pnlListHeaderGap2 = new Panel();
@@ -80,16 +78,6 @@ namespace EventManager.UI.UserControls.SinhVien
             lblTitle.Size = new Size(1002, 44);
             lblTitle.TabIndex = 0;
             lblTitle.Text = "Sự kiện đã đăng ký";
-            //
-            // lblSubtitle
-            //
-            lblSubtitle.Dock = DockStyle.Top;
-            lblSubtitle.ForeColor = Color.FromArgb(75, 94, 119);
-            lblSubtitle.Location = new Point(24, 64);
-            lblSubtitle.Name = "lblSubtitle";
-            lblSubtitle.Size = new Size(1002, 26);
-            lblSubtitle.TabIndex = 1;
-            lblSubtitle.Text = "Xem thông tin đăng ký, hủy đăng ký và theo dõi trạng thái tham gia";
             //
             // tlpCards
             //
@@ -282,7 +270,6 @@ namespace EventManager.UI.UserControls.SinhVien
             tlpFilter.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 260F));
             tlpFilter.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             tlpFilter.Controls.Add(pnlShow, 0, 0);
-            tlpFilter.Controls.Add(lblFilterHint, 1, 0);
             tlpFilter.Dock = DockStyle.Top;
             tlpFilter.Location = new Point(14, 62);
             tlpFilter.Name = "tlpFilter";
@@ -319,16 +306,6 @@ namespace EventManager.UI.UserControls.SinhVien
             lblFilter.Size = new Size(100, 21);
             lblFilter.TabIndex = 0;
             lblFilter.Text = "Hiển thị";
-            //
-            // lblFilterHint
-            //
-            lblFilterHint.Dock = DockStyle.Fill;
-            lblFilterHint.ForeColor = Color.FromArgb(75, 94, 119);
-            lblFilterHint.Name = "lblFilterHint";
-            lblFilterHint.Padding = new Padding(0, 21, 0, 0);
-            lblFilterHint.TabIndex = 1;
-            lblFilterHint.Text = "Chọn một dòng để xem thông tin hoặc hủy đăng ký (chỉ hủy được trước khi sự kiện bắt đầu).";
-            lblFilterHint.TextAlign = ContentAlignment.MiddleLeft;
             //
             // pnlListHeader
             //
@@ -436,7 +413,6 @@ namespace EventManager.UI.UserControls.SinhVien
             BackColor = Color.FromArgb(242, 246, 250);
             Controls.Add(pnlList);
             Controls.Add(tlpCards);
-            Controls.Add(lblSubtitle);
             Controls.Add(lblTitle);
             Controls.Add(pnlFooter);
             Font = new Font("Segoe UI", 10F);
@@ -458,7 +434,6 @@ namespace EventManager.UI.UserControls.SinhVien
         #endregion
 
         private Label lblTitle;
-        private Label lblSubtitle;
         private TableLayoutPanel tlpCards;
         private SinhVienMetricLabel lblTotal;
         private SinhVienMetricLabel lblUpcoming;
@@ -477,7 +452,6 @@ namespace EventManager.UI.UserControls.SinhVien
         private Panel pnlShow;
         private ComboBox cboFilter;
         private Label lblFilter;
-        private Label lblFilterHint;
         private Panel pnlListHeader;
         private Label lblListTitle;
         private Panel pnlListHeaderGap1;
