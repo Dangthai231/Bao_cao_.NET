@@ -9,7 +9,7 @@ namespace EventManager.Api.Services
 {
     /// <summary>
     /// Nghiệp vụ "Quản lý sự kiện" của Admin: tra cứu, tạo, cập nhật, phân công cán bộ,
-    /// theo dõi tiến độ và duyệt kế hoạch (duyệt kế hoạch cũng tạo ra sự kiện).
+    /// theo dõi tiến độ và duyệt kế hoạch của cán bộ (kế hoạch gắn với sự kiện có sẵn).
     /// </summary>
     public class EventService
     {
@@ -144,6 +144,11 @@ namespace EventManager.Api.Services
         public async Task<List<AdminPlanDto>> GetPlansAsync()
         {
             var plans = await _context.Plans.AsNoTracking().OrderByDescending(p => p.Id).ToListAsync();
+            var eventIds = plans.Where(p => p.EventId.HasValue).Select(p => p.EventId!.Value).ToList();
+            var eventTitles = await _context.Events.AsNoTracking()
+                .Where(e => eventIds.Contains(e.Id))
+                .ToDictionaryAsync(e => e.Id, e => e.Title);
+
             return plans.Select(p => new AdminPlanDto
             {
                 Id = p.Id,
@@ -157,59 +162,35 @@ namespace EventManager.Api.Services
                 MaxParticipants = p.MaxParticipants,
                 Status = p.Status,
                 ReviewNote = p.ReviewNote,
-                EventId = p.EventId
+                EventId = p.EventId,
+                EventTitle = p.EventId.HasValue ? eventTitles.GetValueOrDefault(p.EventId.Value, "") : ""
             }).ToList();
         }
 
         /// <summary>
-        /// Duyệt hoặc từ chối kế hoạch. Duyệt thì tạo sự kiện mới từ kế hoạch,
-        /// giao cho chính cán bộ lập kế hoạch phụ trách.
+        /// Duyệt hoặc từ chối kế hoạch: chỉ đổi trạng thái kế hoạch, KHÔNG tạo sự kiện.
+        /// Sự kiện do Admin tạo trước; kế hoạch gắn với sự kiện đó qua EventId.
         /// </summary>
-        public async Task ReviewPlanAsync(int planId, AdminReviewRequest request, int adminId)
+        public async Task ReviewPlanAsync(int planId, AdminReviewRequest request)
         {
-            // Transaction: cập nhật kế hoạch và tạo sự kiện cùng thành công hoặc cùng không xảy ra
-            await using var transaction = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
+            // Khóa dòng kế hoạch (FOR UPDATE) để cán bộ không sửa/xóa chen vào lúc Admin đang duyệt
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+            await _context.Database.ExecuteSqlInterpolatedAsync($"SELECT Id FROM Plans WHERE Id = {planId} FOR UPDATE");
             var plan = await _context.Plans.FindAsync(planId) ?? throw AppException.NotFound();
             if (plan.Status != PlanStatus.Pending)
                 throw AppException.WrongState(plan.Status);
             if (!request.Approved && string.IsNullOrWhiteSpace(request.Reason))
                 throw AppException.BadRequest("Vui lòng nhập lý do từ chối.");
-
-            var eventRequest = PlanToEventRequest(plan);
-            // Kiểm tra bằng đúng quy tắc của sự kiện (kế hoạch được phép chưa có địa điểm)
-            string? error = request.Approved ? FindError(eventRequest, requiresLocation: false) : null;
-            if (error != null)
-                throw AppException.BadRequest("Kế hoạch chưa đủ thông tin để tạo sự kiện: " + error);
+            if (request.Approved && plan.EventId == null)
+                throw AppException.BadRequest("Kế hoạch chưa gắn với sự kiện nào nên không thể duyệt. Hãy từ chối để cán bộ chọn sự kiện và gửi lại.");
 
             plan.Status = request.Approved ? PlanStatus.Approved : PlanStatus.Rejected;
             plan.ReviewNote = InputRules.Clean(request.Reason);
-
-            if (request.Approved && plan.EventId == null)
-            {
-                var ev = new Event { CreatedById = adminId, ManagerId = plan.CreatedById };
-                CopyToEvent(eventRequest, ev);
-                _context.Events.Add(ev);
-                await _context.SaveChangesAsync(); // lưu để có ev.Id
-                plan.EventId = ev.Id;
-            }
-
             await _context.SaveChangesAsync();
             await transaction.CommitAsync();
         }
 
         // ───────────── Hàm phụ ─────────────
-
-        /// <summary>Chuyển kế hoạch của Cán bộ thành dữ liệu tạo sự kiện.</summary>
-        private static AdminEventRequest PlanToEventRequest(Plan plan) => new()
-        {
-            Title = plan.PlanName ?? string.Empty,
-            Description = string.IsNullOrWhiteSpace(plan.Objective) ? plan.Description : plan.Objective + "\r\n" + plan.Description,
-            Location = plan.Location,
-            StartDate = plan.StartDate,
-            EndDate = plan.EndDate == default ? null : plan.EndDate,
-            MaxParticipants = plan.MaxParticipants,
-            Status = EventStatus.Ongoing
-        };
 
         /// <summary>Trả về câu báo lỗi đầu tiên, hoặc null nếu dữ liệu sự kiện hợp lệ.</summary>
         private static string? FindError(AdminEventRequest request, bool requiresLocation)

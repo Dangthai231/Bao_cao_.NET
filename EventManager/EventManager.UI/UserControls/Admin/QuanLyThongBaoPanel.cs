@@ -14,8 +14,6 @@ namespace EventManager.UI.UserControls.Admin
         private int _page;
         private bool _isLoading;
         private readonly System.Windows.Forms.Timer _refreshTimer = new() { Interval = 15_000 };
-        private DateTime? _fromDate;
-        private DateTime? _throughDate;
         private List<AdminNotificationDto> _notifications = new List<AdminNotificationDto>();
 
         public QuanLyThongBaoPanel()
@@ -54,26 +52,14 @@ namespace EventManager.UI.UserControls.Admin
             cboDoiTuongLoc.Items.AddRange(new object[] { "Tất cả", "Cán bộ", "Sinh viên" });
             cboDoiTuongLoc.SelectedIndex = 0;
             cboDoiTuongLoc.SelectedIndexChanged += (_, _) => ShowFirstPage();
-            AdminHelper.ConfigureOptionalDate(dtpTuNgay);
-            AdminHelper.ConfigureOptionalDate(dtpDenNgay);
             btnXoaLoc.Click += (s, e) =>
             {
                 txtTimKiem.Clear();
-                dtpTuNgay.Checked = false;
-                dtpDenNgay.Checked = false;
-                _fromDate = null;
-                _throughDate = null;
                 cboDoiTuongLoc.SelectedIndex = 0;
                 cboTrangThaiLoc.SelectedIndex = 0;
                 ShowFirstPage();
             };
-            btnTimKiem.Click += (s, e) =>
-            {
-                if (!AdminHelper.ReadDateFilter(dtpTuNgay, dtpDenNgay, lblTrangThai, out var from, out var through)) return;
-                _fromDate = from;
-                _throughDate = through;
-                ShowFirstPage();
-            };
+            btnTimKiem.Click += (s, e) => ShowFirstPage();
             btnTaoThongBao.Click += async (s, e) => await CreateAsync();
             cboTrangThaiLoc.SelectedIndexChanged += (_, _) => ShowFirstPage();
 
@@ -150,10 +136,8 @@ namespace EventManager.UI.UserControls.Admin
                     || (n.NotificationCode ?? "").Contains(keyword, StringComparison.OrdinalIgnoreCase)
                     || (n.Content ?? "").Contains(keyword, StringComparison.OrdinalIgnoreCase)
                     || (n.CreatorName ?? "").Contains(keyword, StringComparison.OrdinalIgnoreCase)).ToList();
-            rows = rows.Where(n => (_fromDate == null || n.SendDate.Date >= _fromDate.Value)
-                && (_throughDate == null || n.SendDate.Date <= _throughDate.Value)
-                // Lọc theo người nhận: thông báo gửi "Tất cả" thì cả Cán bộ và Sinh viên đều nhận
-                && (cboDoiTuongLoc.SelectedIndex <= 0 || n.TargetAudience == "Tất cả"
+            // Lọc theo người nhận: thông báo gửi "Tất cả" thì cả Cán bộ và Sinh viên đều nhận
+            rows = rows.Where(n => (cboDoiTuongLoc.SelectedIndex <= 0 || n.TargetAudience == "Tất cả"
                     || n.TargetAudience == cboDoiTuongLoc.SelectedItem as string)).ToList();
             // Giữ dòng đang chọn sau khi tải lại
             var selectedId = (dgvThongBao.CurrentRow?.DataBoundItem as AdminNotificationDto)?.Id;

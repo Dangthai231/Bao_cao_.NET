@@ -14,8 +14,6 @@ namespace EventManager.UI.UserControls.Admin
         private readonly ApiService _apiService = ApiService.Instance;
         private int _page;
         private readonly AdminDataLoader _loader = new();
-        private DateTime? _fromDate;
-        private DateTime? _throughDate;
         private List<AdminEventDto> _events = new List<AdminEventDto>();
         private List<AdminPlanDto> _plans = new List<AdminPlanDto>();
 
@@ -41,26 +39,14 @@ namespace EventManager.UI.UserControls.Admin
             dgvSuKien.CellContentClick += dgvSuKien_CellContentClick;
             btnTaoSuKien.Click += async (s, e) => await CreateEventAsync();
 
-            AdminHelper.ConfigureOptionalDate(dtpTuNgay);
-            AdminHelper.ConfigureOptionalDate(dtpDenNgay);
             btnXoaLoc.Click += (s, e) =>
             {
                 txtTimKiem.Clear();
-                dtpTuNgay.Checked = false;
-                dtpDenNgay.Checked = false;
-                _fromDate = null;
-                _throughDate = null;
                 cboCanBoLoc.SelectedIndex = 0;
                 cboTrangThai.SelectedIndex = 0;
                 ResetPageForFilters();
             };
-            btnTimKiem.Click += (s, e) =>
-            {
-                if (!AdminHelper.ReadDateFilter(dtpTuNgay, dtpDenNgay, lblTrangThai, out var from, out var through)) return;
-                _fromDate = from;
-                _throughDate = through;
-                ResetPageForFilters();
-            };
+            btnTimKiem.Click += (s, e) => ResetPageForFilters();
             cboTrangThai.SelectedIndexChanged += (s, e) => ResetPageForFilters();
             tabSuKien.SelectedIndexChanged += (s, e) =>
             {
@@ -123,8 +109,6 @@ namespace EventManager.UI.UserControls.Admin
             var filtered = _events
                 .Where(ev => (cboTrangThai.SelectedIndex <= 0 || ev.Status == statusFilter)
                     && (keyword.Length == 0 || ev.Title.Contains(keyword, StringComparison.OrdinalIgnoreCase))
-                    && (_fromDate == null || ev.StartDate.Date >= _fromDate.Value)
-                    && (_throughDate == null || ev.StartDate.Date <= _throughDate.Value)
                     && (cboCanBoLoc.SelectedIndex <= 0 || ev.ManagerName == cboCanBoLoc.SelectedItem as string))
                 .ToList();
 
@@ -146,6 +130,7 @@ namespace EventManager.UI.UserControls.Admin
         {
             AdminGridHelper.Setup(dgvSuKien);
             AdminGridHelper.AddColumn(dgvSuKien, "PlanName", "Kế hoạch");
+            AdminGridHelper.AddColumn(dgvSuKien, "EventTitle", "Sự kiện");
             AdminGridHelper.AddColumn(dgvSuKien, "StartDate", "Bắt đầu", "dd/MM/yyyy");
             AdminGridHelper.AddColumn(dgvSuKien, "Budget", "Ngân sách", "N0");
             AdminGridHelper.AddColumn(dgvSuKien, "MaxParticipants", "Số chỗ");
@@ -284,9 +269,9 @@ namespace EventManager.UI.UserControls.Admin
         // 9. Duyệt / từ chối kế hoạch
         private async Task ReviewPlanAsync(AdminPlanDto plan, bool approved)
         {
-            // Duyệt kế hoạch => API tạo sự kiện mới từ kế hoạch
+            // Duyệt chỉ đổi trạng thái kế hoạch, không tạo sự kiện mới
             if (!AdminHelper.AskReview(this, approved,
-                    $"Duyệt kế hoạch \"{plan.PlanName}\"?\nHệ thống sẽ tạo sự kiện mới từ kế hoạch này.",
+                    $"Duyệt kế hoạch \"{plan.PlanName}\" cho sự kiện \"{plan.EventTitle}\"?",
                     "Từ chối kế hoạch", out string? reason)) return;
 
             if (AdminHelper.ShowResult(await _apiService.ReviewPlanAsync(plan.Id, approved, reason)))

@@ -37,22 +37,15 @@ namespace EventManager.UI.UserControls.CanBo
             tlpBody = new TableLayoutPanel();
             pnlForm = new Panel();
             tlpForm = new TableLayoutPanel();
+            lblEvent = new Label();
+            cboEvent = new ComboBox();
             lblPlanName = new Label();
             txtPlanName = new TextBox();
             lblObjective = new Label();
             txtObjective = new TextBox();
-            lblLocation = new Label();
-            txtLocation = new TextBox();
-            lblStart = new Label();
-            lblEnd = new Label();
-            dtpStart = new DateTimePicker();
-            dtpEnd = new DateTimePicker();
             lblBudget = new Label();
             nudBudget = new NumericUpDown();
-            lblMaxParticipants = new Label();
-            nudMaxParticipants = new NumericUpDown();
             components = new System.ComponentModel.Container();
-            toolTip = new ToolTip(components);
             lblDescription = new Label();
             txtDescription = new TextBox();
             pnlFormButtons = new FlowLayoutPanel();
@@ -76,7 +69,6 @@ namespace EventManager.UI.UserControls.CanBo
             pnlForm.SuspendLayout();
             tlpForm.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)nudBudget).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)nudMaxParticipants).BeginInit();
             pnlFormButtons.SuspendLayout();
             pnlList.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvPlans).BeginInit();
@@ -125,28 +117,24 @@ namespace EventManager.UI.UserControls.CanBo
             tlpForm.ColumnCount = 2;
             tlpForm.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
             tlpForm.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
-            tlpForm.Controls.Add(lblPlanName, 0, 0);
-            tlpForm.Controls.Add(txtPlanName, 0, 1);
-            tlpForm.Controls.Add(lblObjective, 0, 2);
-            tlpForm.Controls.Add(txtObjective, 0, 3);
-            tlpForm.Controls.Add(lblLocation, 0, 4);
-            tlpForm.Controls.Add(txtLocation, 0, 5);
-            tlpForm.Controls.Add(lblStart, 0, 6);
-            tlpForm.Controls.Add(lblEnd, 1, 6);
-            tlpForm.Controls.Add(dtpStart, 0, 7);
-            tlpForm.Controls.Add(dtpEnd, 1, 7);
-            tlpForm.Controls.Add(lblBudget, 0, 8);
-            tlpForm.Controls.Add(nudBudget, 0, 9);
-            tlpForm.Controls.Add(lblMaxParticipants, 1, 8);
-            tlpForm.Controls.Add(nudMaxParticipants, 1, 9);
-            tlpForm.Controls.Add(lblDescription, 0, 10);
-            tlpForm.Controls.Add(txtDescription, 0, 11);
-            tlpForm.Controls.Add(pnlFormButtons, 0, 12);
+            tlpForm.Controls.Add(lblEvent, 0, 0);
+            tlpForm.Controls.Add(cboEvent, 0, 1);
+            tlpForm.Controls.Add(lblPlanName, 0, 2);
+            tlpForm.Controls.Add(txtPlanName, 0, 3);
+            tlpForm.Controls.Add(lblObjective, 0, 4);
+            tlpForm.Controls.Add(txtObjective, 0, 5);
+            tlpForm.Controls.Add(lblBudget, 0, 6);
+            tlpForm.SetColumnSpan(lblBudget, 2);
+            tlpForm.SetColumnSpan(nudBudget, 2);
+            tlpForm.Controls.Add(nudBudget, 0, 7);
+            tlpForm.Controls.Add(lblDescription, 0, 8);
+            tlpForm.Controls.Add(txtDescription, 0, 9);
+            tlpForm.Controls.Add(pnlFormButtons, 0, 10);
             tlpForm.Dock = DockStyle.Top;
             tlpForm.AutoSize = true;
             tlpForm.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             tlpForm.Name = "tlpForm";
-            tlpForm.RowCount = 13;
+            tlpForm.RowCount = 11;
             tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 24F));
             tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
             tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 24F));
@@ -156,20 +144,35 @@ namespace EventManager.UI.UserControls.CanBo
             tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 24F));
             tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
             tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 24F));
-            tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
-            tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 24F));
-            tlpForm.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 160F));
             tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 50F));
+            tlpForm.SetColumnSpan(lblEvent, 2);
+            tlpForm.SetColumnSpan(cboEvent, 2);
             tlpForm.SetColumnSpan(lblPlanName, 2);
             tlpForm.SetColumnSpan(txtPlanName, 2);
             tlpForm.SetColumnSpan(lblObjective, 2);
             tlpForm.SetColumnSpan(txtObjective, 2);
-            tlpForm.SetColumnSpan(lblLocation, 2);
-            tlpForm.SetColumnSpan(txtLocation, 2);
             tlpForm.SetColumnSpan(lblDescription, 2);
             tlpForm.SetColumnSpan(txtDescription, 2);
             tlpForm.SetColumnSpan(pnlFormButtons, 2);
             tlpForm.TabIndex = 1;
+            //
+            // lblEvent
+            //
+            lblEvent.Dock = DockStyle.Fill;
+            lblEvent.ForeColor = Color.FromArgb(65, 88, 116);
+            lblEvent.Name = "lblEvent";
+            lblEvent.TabIndex = 22;
+            lblEvent.Text = "Sự kiện phụ trách (*)";
+            lblEvent.TextAlign = ContentAlignment.BottomLeft;
+            //
+            // cboEvent: chỉ liệt kê sự kiện Admin đã phân công cho cán bộ đang đăng nhập
+            //
+            cboEvent.Dock = DockStyle.Top;
+            cboEvent.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboEvent.Margin = new Padding(0, 4, 0, 0);
+            cboEvent.Name = "cboEvent";
+            cboEvent.TabIndex = 0;
             //
             // lblPlanName
             //
@@ -206,59 +209,6 @@ namespace EventManager.UI.UserControls.CanBo
             txtObjective.Name = "txtObjective";
             txtObjective.TabIndex = 3;
             //
-            // lblLocation
-            //
-            lblLocation.Dock = DockStyle.Fill;
-            lblLocation.ForeColor = Color.FromArgb(65, 88, 116);
-            lblLocation.Name = "lblLocation";
-            lblLocation.TabIndex = 4;
-            lblLocation.Text = "Địa điểm";
-            lblLocation.TextAlign = ContentAlignment.BottomLeft;
-            //
-            // txtLocation
-            //
-            txtLocation.BorderStyle = BorderStyle.FixedSingle;
-            txtLocation.Dock = DockStyle.Top;
-            txtLocation.Margin = new Padding(0, 4, 0, 0);
-            txtLocation.Name = "txtLocation";
-            txtLocation.TabIndex = 5;
-            //
-            // lblStart
-            //
-            lblStart.Dock = DockStyle.Fill;
-            lblStart.ForeColor = Color.FromArgb(65, 88, 116);
-            lblStart.Name = "lblStart";
-            lblStart.TabIndex = 6;
-            lblStart.Text = "Bắt đầu (*)";
-            lblStart.TextAlign = ContentAlignment.BottomLeft;
-            //
-            // lblEnd
-            //
-            lblEnd.Dock = DockStyle.Fill;
-            lblEnd.ForeColor = Color.FromArgb(65, 88, 116);
-            lblEnd.Name = "lblEnd";
-            lblEnd.TabIndex = 7;
-            lblEnd.Text = "Kết thúc";
-            lblEnd.TextAlign = ContentAlignment.BottomLeft;
-            //
-            // dtpStart
-            //
-            dtpStart.CustomFormat = "dd/MM/yyyy HH:mm";
-            dtpStart.Dock = DockStyle.Top;
-            dtpStart.Format = DateTimePickerFormat.Custom;
-            dtpStart.Margin = new Padding(0, 4, 8, 0);
-            dtpStart.Name = "dtpStart";
-            dtpStart.TabIndex = 8;
-            //
-            // dtpEnd
-            //
-            dtpEnd.CustomFormat = "dd/MM/yyyy HH:mm";
-            dtpEnd.Dock = DockStyle.Top;
-            dtpEnd.Format = DateTimePickerFormat.Custom;
-            dtpEnd.Margin = new Padding(0, 4, 0, 0);
-            dtpEnd.Name = "dtpEnd";
-            dtpEnd.TabIndex = 9;
-            //
             // lblBudget
             //
             lblBudget.Dock = DockStyle.Fill;
@@ -277,25 +227,6 @@ namespace EventManager.UI.UserControls.CanBo
             nudBudget.Name = "nudBudget";
             nudBudget.TabIndex = 11;
             nudBudget.ThousandsSeparator = true;
-            //
-            // lblMaxParticipants
-            //
-            lblMaxParticipants.Dock = DockStyle.Fill;
-            lblMaxParticipants.ForeColor = Color.FromArgb(65, 88, 116);
-            lblMaxParticipants.Name = "lblMaxParticipants";
-            lblMaxParticipants.TabIndex = 20;
-            lblMaxParticipants.Text = "Số chỗ";
-            lblMaxParticipants.TextAlign = ContentAlignment.BottomLeft;
-            //
-            // nudMaxParticipants
-            //
-            nudMaxParticipants.Dock = DockStyle.Top;
-            nudMaxParticipants.Increment = new decimal(new int[] { 10, 0, 0, 0 });
-            nudMaxParticipants.Margin = new Padding(0, 4, 8, 0);
-            nudMaxParticipants.Maximum = new decimal(new int[] { 100000, 0, 0, 0 });
-            nudMaxParticipants.Name = "nudMaxParticipants";
-            nudMaxParticipants.TabIndex = 21;
-            toolTip.SetToolTip(nudMaxParticipants, "0 = không giới hạn số người đăng ký");
             //
             // lblDescription
             //
@@ -490,7 +421,7 @@ namespace EventManager.UI.UserControls.CanBo
             //
             colEvent.DataPropertyName = "EventTitle";
             colEvent.FillWeight = 120F;
-            colEvent.HeaderText = "Sự kiện đã tạo";
+            colEvent.HeaderText = "Sự kiện";
             colEvent.Name = "colEvent";
             colEvent.ReadOnly = true;
             //
@@ -543,7 +474,6 @@ namespace EventManager.UI.UserControls.CanBo
             tlpForm.ResumeLayout(false);
             tlpForm.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)nudBudget).EndInit();
-            ((System.ComponentModel.ISupportInitialize)nudMaxParticipants).EndInit();
             pnlFormButtons.ResumeLayout(false);
             pnlList.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)dgvPlans).EndInit();
@@ -557,21 +487,14 @@ namespace EventManager.UI.UserControls.CanBo
         private TableLayoutPanel tlpBody;
         private Panel pnlForm;
         private TableLayoutPanel tlpForm;
+        private Label lblEvent;
+        private ComboBox cboEvent;
         private Label lblPlanName;
         private TextBox txtPlanName;
         private Label lblObjective;
         private TextBox txtObjective;
-        private Label lblLocation;
-        private TextBox txtLocation;
-        private Label lblStart;
-        private Label lblEnd;
-        private DateTimePicker dtpStart;
-        private DateTimePicker dtpEnd;
         private Label lblBudget;
         private NumericUpDown nudBudget;
-        private Label lblMaxParticipants;
-        private NumericUpDown nudMaxParticipants;
-        private ToolTip toolTip;
         private Label lblDescription;
         private TextBox txtDescription;
         private FlowLayoutPanel pnlFormButtons;

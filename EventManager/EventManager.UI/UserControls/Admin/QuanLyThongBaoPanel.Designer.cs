@@ -21,12 +21,6 @@ namespace EventManager.UI.UserControls.Admin
             pnlTuKhoa = new Panel();
             txtTimKiem = new TextBox();
             lblTuKhoa = new Label();
-            pnlTuNgay = new Panel();
-            dtpTuNgay = new DateTimePicker();
-            lblTuNgay = new Label();
-            pnlDenNgay = new Panel();
-            dtpDenNgay = new DateTimePicker();
-            lblDenNgay = new Label();
             pnlDoiTuong = new Panel();
             cboDoiTuongLoc = new ComboBox();
             lblDoiTuong = new Label();
@@ -47,8 +41,6 @@ namespace EventManager.UI.UserControls.Admin
             pnlDanhSach.SuspendLayout();
             pnlThaoTac.SuspendLayout();
             pnlTuKhoa.SuspendLayout();
-            pnlTuNgay.SuspendLayout();
-            pnlDenNgay.SuspendLayout();
             pnlDoiTuong.SuspendLayout();
             pnlNutLoc.SuspendLayout();
             pnlTieuDeDanhSach.SuspendLayout();
@@ -124,19 +116,15 @@ namespace EventManager.UI.UserControls.Admin
             // pnlThaoTac
             // 
             pnlThaoTac.BackColor = Color.FromArgb(243, 247, 252);
-            pnlThaoTac.ColumnCount = 6;
-            pnlThaoTac.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
-            pnlThaoTac.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 18F));
-            pnlThaoTac.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 18F));
-            pnlThaoTac.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 17F));
-            pnlThaoTac.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 22F));
+            pnlThaoTac.ColumnCount = 4;
+            pnlThaoTac.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 40F));
+            pnlThaoTac.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 27F));
+            pnlThaoTac.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33F));
             pnlThaoTac.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 84F));
             pnlThaoTac.Controls.Add(pnlTuKhoa, 0, 0);
-            pnlThaoTac.Controls.Add(pnlTuNgay, 1, 0);
-            pnlThaoTac.Controls.Add(pnlDenNgay, 2, 0);
-            pnlThaoTac.Controls.Add(pnlTrangThaiLoc, 3, 0);
-            pnlThaoTac.Controls.Add(pnlDoiTuong, 4, 0);
-            pnlThaoTac.Controls.Add(pnlNutLoc, 5, 0);
+            pnlThaoTac.Controls.Add(pnlTrangThaiLoc, 1, 0);
+            pnlThaoTac.Controls.Add(pnlDoiTuong, 2, 0);
+            pnlThaoTac.Controls.Add(pnlNutLoc, 3, 0);
             pnlThaoTac.Dock = DockStyle.Top;
             pnlThaoTac.Location = new Point(14, 62);
             pnlThaoTac.Name = "pnlThaoTac";
@@ -181,76 +169,6 @@ namespace EventManager.UI.UserControls.Admin
             lblTuKhoa.Size = new Size(268, 25);
             lblTuKhoa.TabIndex = 1;
             lblTuKhoa.Text = "Từ khóa";
-            // 
-            // pnlTuNgay
-            // 
-            pnlTuNgay.Controls.Add(dtpTuNgay);
-            pnlTuNgay.Controls.Add(lblTuNgay);
-            pnlTuNgay.Dock = DockStyle.Fill;
-            pnlTuNgay.Location = new Point(290, 10);
-            pnlTuNgay.Margin = new Padding(0, 0, 12, 0);
-            pnlTuNgay.Name = "pnlTuNgay";
-            pnlTuNgay.Size = new Size(176, 58);
-            pnlTuNgay.TabIndex = 1;
-            // 
-            // dtpTuNgay
-            // 
-            dtpTuNgay.AccessibleName = "Từ ngày";
-            dtpTuNgay.Checked = false;
-            dtpTuNgay.CustomFormat = "'Chưa chọn'";
-            dtpTuNgay.Dock = DockStyle.Top;
-            dtpTuNgay.Format = DateTimePickerFormat.Custom;
-            dtpTuNgay.Location = new Point(0, 25);
-            dtpTuNgay.Margin = new Padding(0, 5, 8, 6);
-            dtpTuNgay.Name = "dtpTuNgay";
-            dtpTuNgay.ShowCheckBox = true;
-            dtpTuNgay.Size = new Size(176, 30);
-            dtpTuNgay.TabIndex = 0;
-            // 
-            // lblTuNgay
-            // 
-            lblTuNgay.Dock = DockStyle.Top;
-            lblTuNgay.ForeColor = Color.FromArgb(65, 88, 116);
-            lblTuNgay.Location = new Point(0, 0);
-            lblTuNgay.Name = "lblTuNgay";
-            lblTuNgay.Size = new Size(176, 25);
-            lblTuNgay.TabIndex = 1;
-            lblTuNgay.Text = "Từ ngày";
-            // 
-            // pnlDenNgay
-            // 
-            pnlDenNgay.Controls.Add(dtpDenNgay);
-            pnlDenNgay.Controls.Add(lblDenNgay);
-            pnlDenNgay.Dock = DockStyle.Fill;
-            pnlDenNgay.Location = new Point(472, 10);
-            pnlDenNgay.Margin = new Padding(0, 0, 16, 0);
-            pnlDenNgay.Name = "pnlDenNgay";
-            pnlDenNgay.Size = new Size(172, 58);
-            pnlDenNgay.TabIndex = 2;
-            // 
-            // dtpDenNgay
-            // 
-            dtpDenNgay.AccessibleName = "Đến ngày";
-            dtpDenNgay.Checked = false;
-            dtpDenNgay.CustomFormat = "'Chưa chọn'";
-            dtpDenNgay.Dock = DockStyle.Top;
-            dtpDenNgay.Format = DateTimePickerFormat.Custom;
-            dtpDenNgay.Location = new Point(0, 25);
-            dtpDenNgay.Margin = new Padding(0, 5, 8, 6);
-            dtpDenNgay.Name = "dtpDenNgay";
-            dtpDenNgay.ShowCheckBox = true;
-            dtpDenNgay.Size = new Size(172, 30);
-            dtpDenNgay.TabIndex = 0;
-            // 
-            // lblDenNgay
-            // 
-            lblDenNgay.Dock = DockStyle.Top;
-            lblDenNgay.ForeColor = Color.FromArgb(65, 88, 116);
-            lblDenNgay.Location = new Point(0, 0);
-            lblDenNgay.Name = "lblDenNgay";
-            lblDenNgay.Size = new Size(172, 25);
-            lblDenNgay.TabIndex = 1;
-            lblDenNgay.Text = "Đến ngày";
             // 
             // pnlTrangThaiLoc
             //
@@ -509,8 +427,6 @@ namespace EventManager.UI.UserControls.Admin
             pnlThaoTac.ResumeLayout(false);
             pnlTuKhoa.ResumeLayout(false);
             pnlTuKhoa.PerformLayout();
-            pnlTuNgay.ResumeLayout(false);
-            pnlDenNgay.ResumeLayout(false);
             pnlDoiTuong.ResumeLayout(false);
             pnlNutLoc.ResumeLayout(false);
             pnlTieuDeDanhSach.ResumeLayout(false);
@@ -529,10 +445,6 @@ namespace EventManager.UI.UserControls.Admin
         private ComboBox cboTrangThaiLoc;
         private Panel pnlTuKhoa;
         private Label lblTuKhoa;
-        private Panel pnlTuNgay;
-        private Label lblTuNgay;
-        private Panel pnlDenNgay;
-        private Label lblDenNgay;
         private Panel pnlDoiTuong;
         private Label lblDoiTuong;
         private TableLayoutPanel pnlThongKe;
@@ -542,8 +454,6 @@ namespace EventManager.UI.UserControls.Admin
         private FlowLayoutPanel pnlNutLoc;
         private Button btnTimKiem;
         private Button btnXoaLoc;
-        private DateTimePicker dtpTuNgay;
-        private DateTimePicker dtpDenNgay;
         private ComboBox cboDoiTuongLoc;
         private Button btnTaoThongBao;
         private Label lblTieuDe;

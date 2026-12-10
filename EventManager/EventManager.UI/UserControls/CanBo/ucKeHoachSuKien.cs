@@ -9,7 +9,8 @@ using System.Windows.Forms;
 namespace EventManager.UI.UserControls.CanBo
 {
     /// <summary>
-    /// Cán bộ lập kế hoạch sự kiện và gửi Admin duyệt; xem kết quả duyệt (trạng thái + ghi chú của Admin).
+    /// Cán bộ lập kế hoạch cho sự kiện Admin đã phân công mình phụ trách và gửi Admin duyệt;
+    /// xem kết quả duyệt (trạng thái + ghi chú của Admin). Cán bộ không tạo sự kiện mới.
     /// Kế hoạch bị từ chối có thể sửa rồi gửi lại.
     /// </summary>
     public partial class ucKeHoachSuKien : UserControl
@@ -21,15 +22,31 @@ namespace EventManager.UI.UserControls.CanBo
         {
             InitializeComponent();
             dgvPlans.AutoGenerateColumns = false;
+            cboEvent.DisplayMember = "Title";
+            cboEvent.ValueMember = "Id";
             ClearForm();
 
-            Load += async (s, e) => await LoadPlansAsync();
+            Load += async (s, e) => { await LoadEventsAsync(); await LoadPlansAsync(); };
             btnRefresh.Click += async (s, e) => await LoadPlansAsync();
             btnNew.Click += (s, e) => ClearForm();
             btnSave.Click += async (s, e) => await SaveAsync();
             btnDelete.Click += async (s, e) => await DeleteAsync();
             dgvPlans.CellClick += (s, e) => { if (e.RowIndex >= 0) EditSelected(); };
             dgvPlans.CellFormatting += DgvPlans_CellFormatting;
+        }
+
+        // Sự kiện Admin đã phân công cho cán bộ này (dùng chung API "sự kiện mình phụ trách" của trang Tài liệu)
+        private async Task LoadEventsAsync()
+        {
+            try
+            {
+                cboEvent.DataSource = await _apiService.GetDocumentEventsAsync();
+                cboEvent.SelectedIndex = -1;
+            }
+            catch (Exception ex)
+            {
+                UiHelper.ShowError(ex, "Không tải được danh sách sự kiện phụ trách.");
+            }
         }
 
         private async Task LoadPlansAsync()
@@ -53,14 +70,11 @@ namespace EventManager.UI.UserControls.CanBo
         private void ClearForm()
         {
             _editingId = 0;
+            cboEvent.SelectedIndex = -1;
             txtPlanName.Clear();
             txtObjective.Clear();
-            txtLocation.Clear();
             txtDescription.Clear();
             nudBudget.Value = 0;
-            nudMaxParticipants.Value = 0;
-            dtpStart.Value = DateTime.Today.AddDays(7).AddHours(8);
-            dtpEnd.Value = DateTime.Today.AddDays(7).AddHours(11);
             lblFormTitle.Text = "Lập kế hoạch mới";
             btnSave.Text = "Gửi duyệt";
             SetEditable(true);
@@ -69,7 +83,7 @@ namespace EventManager.UI.UserControls.CanBo
 
         private void SetEditable(bool editable)
         {
-            foreach (Control c in new Control[] { txtPlanName, txtObjective, txtLocation, txtDescription, nudBudget, nudMaxParticipants, dtpStart, dtpEnd })
+            foreach (Control c in new Control[] { cboEvent, txtPlanName, txtObjective, txtDescription, nudBudget })
                 c.Enabled = editable;
             btnSave.Enabled = editable;
         }
@@ -79,14 +93,13 @@ namespace EventManager.UI.UserControls.CanBo
         {
             if (dgvPlans.CurrentRow?.DataBoundItem is not CanBoPlanDto p) return;
             _editingId = p.Id;
+            // Kế hoạch cũ chưa gắn sự kiện (hoặc sự kiện không còn do mình phụ trách) thì để trống để chọn lại
+            if (p.EventId.HasValue) cboEvent.SelectedValue = p.EventId.Value;
+            if (!p.EventId.HasValue || cboEvent.SelectedValue is not int) cboEvent.SelectedIndex = -1;
             txtPlanName.Text = p.PlanName;
             txtObjective.Text = p.Objective;
-            txtLocation.Text = p.Location;
             txtDescription.Text = p.Description;
             nudBudget.Value = Math.Min(nudBudget.Maximum, Math.Max(0, p.Budget));
-            nudMaxParticipants.Value = Math.Min(nudMaxParticipants.Maximum, Math.Max(0, p.MaxParticipants));
-            dtpStart.Value = p.StartDate < dtpStart.MinDate ? DateTime.Today : p.StartDate;
-            dtpEnd.Value = p.EndDate < dtpEnd.MinDate ? dtpStart.Value : p.EndDate;
 
             bool editable = p.Status == "Chờ duyệt" || p.Status == "Từ chối";
             lblFormTitle.Text = editable ? $"Sửa kế hoạch #{p.Id}" : $"Kế hoạch #{p.Id} ({p.Status})";
@@ -97,29 +110,27 @@ namespace EventManager.UI.UserControls.CanBo
 
         private async Task SaveAsync()
         {
+            if (cboEvent.SelectedValue is not int eventId)
+            {
+                MessageBox.Show("Vui lòng chọn sự kiện bạn phụ trách!", "Thiếu thông tin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                cboEvent.Focus();
+                return;
+            }
             if (string.IsNullOrWhiteSpace(txtPlanName.Text))
             {
                 MessageBox.Show("Vui lòng nhập tên kế hoạch!", "Thiếu thông tin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 txtPlanName.Focus();
                 return;
             }
-            if (dtpEnd.Value < dtpStart.Value)
-            {
-                MessageBox.Show("Thời gian kết thúc phải sau thời gian bắt đầu!", "Sai thời gian", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
 
             var plan = new CanBoPlanDto
             {
                 Id = _editingId,
+                EventId = eventId,
                 PlanName = txtPlanName.Text.Trim(),
                 Objective = txtObjective.Text.Trim(),
-                Location = txtLocation.Text.Trim(),
                 Description = txtDescription.Text.Trim(),
-                StartDate = dtpStart.Value,
-                EndDate = dtpEnd.Value,
-                Budget = nudBudget.Value,
-                MaxParticipants = (int)nudMaxParticipants.Value
+                Budget = nudBudget.Value
             };
 
             btnSave.Enabled = false;

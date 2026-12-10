@@ -67,8 +67,8 @@ namespace EventManager.Api.Controllers.Admin
         [HttpPut("plans/{id:int}")]
         public async Task<IActionResult> ReviewPlan(int id, [FromBody] AdminReviewRequest request)
         {
-            await _events.ReviewPlanAsync(id, request, User.GetUserId());
-            return Ok(new { message = request.Approved ? "Đã duyệt kế hoạch và tạo sự kiện." : "Đã từ chối kế hoạch." });
+            await _events.ReviewPlanAsync(id, request);
+            return Ok(new { message = request.Approved ? "Đã duyệt kế hoạch." : "Đã từ chối kế hoạch." });
         }
     }
 }

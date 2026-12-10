@@ -21,6 +21,7 @@ namespace EventManager.UI.Forms.Admin
             dgvChiTiet.Columns.Add("colGiaTri", "Giá trị");
 
             dgvChiTiet.Rows.Add("Tên kế hoạch", plan.PlanName);
+            dgvChiTiet.Rows.Add("Sự kiện", string.IsNullOrEmpty(plan.EventTitle) ? "Chưa gắn sự kiện" : plan.EventTitle);
             dgvChiTiet.Rows.Add("Mục tiêu", plan.Objective);
             dgvChiTiet.Rows.Add("Mô tả", plan.Description);
             dgvChiTiet.Rows.Add("Địa điểm", plan.Location);
@@ -30,8 +31,6 @@ namespace EventManager.UI.Forms.Admin
             dgvChiTiet.Rows.Add("Trạng thái", plan.Status);
             if (!string.IsNullOrWhiteSpace(plan.ReviewNote))
                 dgvChiTiet.Rows.Add("Ghi chú duyệt", plan.ReviewNote);
-            if (plan.EventId.HasValue)
-                dgvChiTiet.Rows.Add("Sự kiện đã tạo", "Đã tạo sự kiện từ kế hoạch này");
         }
 
         private void DuyetKeHoachForm_Load(object sender, EventArgs e)

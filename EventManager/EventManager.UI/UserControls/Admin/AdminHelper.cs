@@ -135,33 +135,6 @@ namespace EventManager.UI.UserControls.Admin
             _ => role
         };
 
-        public static void ConfigureOptionalDate(DateTimePicker picker)
-        {
-            void UpdateDisplay() => picker.CustomFormat = picker.Checked ? "dd/MM/yyyy" : "'Chưa chọn'";
-            picker.ValueChanged += (_, _) => UpdateDisplay();
-            picker.DropDown += (_, _) => { picker.CustomFormat = "dd/MM/yyyy"; };
-            picker.CloseUp += (_, _) => UpdateDisplay();
-            UpdateDisplay();
-        }
-
-        /// <summary>Đọc khoảng ngày của bộ lọc; nếu "từ ngày" sau "đến ngày" thì báo ở thanh trạng thái</summary>
-        public static bool ReadDateFilter(DateTimePicker start, DateTimePicker end, Label status,
-            out DateTime? from, out DateTime? through)
-        {
-            if (TryReadDateRange(start, end, out from, out through)) return true;
-            status.Text = "Từ ngày phải trước hoặc bằng đến ngày.";
-            end.Focus();
-            return false;
-        }
-
-        public static bool TryReadDateRange(DateTimePicker start, DateTimePicker end,
-            out DateTime? from, out DateTime? through)
-        {
-            from = start.Checked ? start.Value.Date : null;
-            through = end.Checked ? end.Value.Date : null;
-            return from == null || through == null || from <= through;
-        }
-
         // ── Trạng thái sự kiện: CSDL lưu tiếng Anh, giao diện hiện tiếng Việt ──
         public static string EventStatusText(string status) => status switch
         {
