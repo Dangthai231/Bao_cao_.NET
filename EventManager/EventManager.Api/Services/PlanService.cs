@@ -119,7 +119,6 @@ namespace EventManager.Api.Services
 
         private static void CheckRequest(PlanRequest r)
         {
-            if (string.IsNullOrWhiteSpace(r.PlanName)) throw AppException.BadRequest("Tên kế hoạch không được để trống!");
             if (r.Budget < 0) throw AppException.BadRequest("Kinh phí không được âm!");
             if (r.Budget > MaxBudget) throw AppException.BadRequest("Kinh phí quá lớn (tối đa 1 tỷ đồng)!");
             if (decimal.Round(r.Budget, 0) != r.Budget) throw AppException.BadRequest("Kinh phí phải là số nguyên (VNĐ)!");
@@ -143,7 +142,7 @@ namespace EventManager.Api.Services
         private static void CopyToPlan(PlanRequest r, Event ev, Plan p)
         {
             p.EventId = r.EventId;
-            p.PlanName = r.PlanName.Trim();
+            p.PlanName = "Kế hoạch " + ev.Title; // tên kế hoạch đặt theo sự kiện
             p.Objective = r.Objective?.Trim() ?? "";
             p.Description = r.Description?.Trim() ?? "";
             p.Budget = r.Budget;

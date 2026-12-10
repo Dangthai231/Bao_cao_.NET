@@ -5,7 +5,6 @@ namespace EventManager.Api.DTOs
     {
         /// <summary>Sự kiện (do Admin tạo) mà kế hoạch này tổ chức — bắt buộc, phải do chính cán bộ phụ trách.</summary>
         public int EventId { get; set; }
-        public string PlanName { get; set; } = string.Empty;
         public string Objective { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
         public decimal Budget { get; set; }
