@@ -40,10 +40,6 @@ namespace EventManager.UI.Forms.SinhVien
             btnLogout = new Button();
             pnlHeader = new Panel();
             lblPageTitle = new Label();
-            pnlSearch = new Panel();
-            pnlSearchBox = new Panel();
-            txtQuickSearch = new TextBox();
-            btnQuickSearch = new Button();
             pnlAccount = new Panel();
             lblWelcome = new Label();
             btnHamburger = new Button();
@@ -51,8 +47,6 @@ namespace EventManager.UI.Forms.SinhVien
             pnlSidebar.SuspendLayout();
             pnlMenu.SuspendLayout();
             pnlHeader.SuspendLayout();
-            pnlSearch.SuspendLayout();
-            pnlSearchBox.SuspendLayout();
             pnlAccount.SuspendLayout();
             SuspendLayout();
             //
@@ -233,7 +227,6 @@ namespace EventManager.UI.Forms.SinhVien
             //
             pnlHeader.BackColor = Color.White;
             pnlHeader.Controls.Add(lblPageTitle);
-            pnlHeader.Controls.Add(pnlSearch);
             pnlHeader.Controls.Add(pnlAccount);
             pnlHeader.Controls.Add(btnHamburger);
             pnlHeader.Dock = DockStyle.Top;
@@ -256,58 +249,13 @@ namespace EventManager.UI.Forms.SinhVien
             lblPageTitle.Text = "Tra cứu sự kiện";
             lblPageTitle.TextAlign = ContentAlignment.MiddleLeft;
             //
-            // pnlSearch
             //
-            pnlSearch.Controls.Add(pnlSearchBox);
-            pnlSearch.Controls.Add(btnQuickSearch);
-            pnlSearch.Dock = DockStyle.Right;
-            pnlSearch.Location = new Point(536, 10);
-            pnlSearch.Name = "pnlSearch";
-            pnlSearch.Padding = new Padding(0, 6, 12, 6);
-            pnlSearch.Size = new Size(260, 48);
-            pnlSearch.TabIndex = 2;
             //
-            // pnlSearchBox
             //
-            pnlSearchBox.BackColor = Color.FromArgb(242, 246, 250);
-            pnlSearchBox.Controls.Add(txtQuickSearch);
-            pnlSearchBox.Dock = DockStyle.Fill;
-            pnlSearchBox.Location = new Point(0, 6);
-            pnlSearchBox.Name = "pnlSearchBox";
-            pnlSearchBox.Padding = new Padding(12, 8, 8, 0);
-            pnlSearchBox.Size = new Size(194, 36);
-            pnlSearchBox.TabIndex = 0;
             //
-            // txtQuickSearch
             //
-            txtQuickSearch.AccessibleName = "Tìm sự kiện";
-            txtQuickSearch.BackColor = Color.FromArgb(242, 246, 250);
-            txtQuickSearch.BorderStyle = BorderStyle.None;
-            txtQuickSearch.Dock = DockStyle.Top;
-            txtQuickSearch.ForeColor = Color.FromArgb(28, 46, 70);
-            txtQuickSearch.Location = new Point(12, 8);
-            txtQuickSearch.Name = "txtQuickSearch";
-            txtQuickSearch.PlaceholderText = "Tìm sự kiện";
-            txtQuickSearch.Size = new Size(174, 18);
-            txtQuickSearch.TabIndex = 0;
             //
-            // btnQuickSearch
             //
-            btnQuickSearch.AccessibleName = "Tìm kiếm";
-            btnQuickSearch.BackColor = Color.FromArgb(37, 99, 235);
-            btnQuickSearch.Cursor = Cursors.Hand;
-            btnQuickSearch.Dock = DockStyle.Right;
-            btnQuickSearch.FlatAppearance.BorderSize = 0;
-            btnQuickSearch.FlatAppearance.MouseOverBackColor = Color.FromArgb(29, 78, 216);
-            btnQuickSearch.FlatStyle = FlatStyle.Flat;
-            btnQuickSearch.ForeColor = Color.White;
-            btnQuickSearch.Location = new Point(194, 6);
-            btnQuickSearch.Name = "btnQuickSearch";
-            btnQuickSearch.Size = new Size(54, 36);
-            btnQuickSearch.TabIndex = 1;
-            btnQuickSearch.Text = "Tìm";
-            btnQuickSearch.UseVisualStyleBackColor = false;
-            btnQuickSearch.Click += btnQuickSearch_Click;
             //
             // pnlAccount
             //
@@ -382,9 +330,6 @@ namespace EventManager.UI.Forms.SinhVien
             pnlSidebar.ResumeLayout(false);
             pnlMenu.ResumeLayout(false);
             pnlHeader.ResumeLayout(false);
-            pnlSearch.ResumeLayout(false);
-            pnlSearchBox.ResumeLayout(false);
-            pnlSearchBox.PerformLayout();
             pnlAccount.ResumeLayout(false);
             ResumeLayout(false);
         }
@@ -403,10 +348,6 @@ namespace EventManager.UI.Forms.SinhVien
         private Button btnLogout;
         private Panel pnlHeader;
         private Label lblPageTitle;
-        private Panel pnlSearch;
-        private Panel pnlSearchBox;
-        private TextBox txtQuickSearch;
-        private Button btnQuickSearch;
         private Panel pnlAccount;
         private Label lblWelcome;
         private Button btnHamburger;

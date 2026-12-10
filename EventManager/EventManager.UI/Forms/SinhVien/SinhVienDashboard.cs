@@ -33,8 +33,6 @@ namespace EventManager.UI.Forms.SinhVien
             SetMenuIcon(btnNotifications, "");  // Chuông
             SetMenuIcon(btnProfile, "");         // Người dùng
 
-            txtQuickSearch.KeyDown += txtQuickSearch_KeyDown;
-
             // Mở Trang chủ mặc định
             ShowHome();
         }
@@ -69,19 +67,6 @@ namespace EventManager.UI.Forms.SinhVien
         private void btnProfile_Click(object sender, EventArgs e)
         {
             ShowPage(btnProfile, _pages.Keep(btnProfile, () => new ucThongTinCaNhan(_session)));
-        }
-
-        // Ô tìm nhanh trên thanh trên cùng: mở Tra cứu sự kiện với từ khóa đã nhập
-        private void btnQuickSearch_Click(object sender, EventArgs e)
-        {
-            ShowPage(btnEvents, new ucTraCuuSuKien(_session, txtQuickSearch.Text.Trim()));
-        }
-
-        private void txtQuickSearch_KeyDown(object? sender, KeyEventArgs e)
-        {
-            if (e.KeyCode != Keys.Enter) return;
-            e.SuppressKeyPress = true;
-            btnQuickSearch.PerformClick();
         }
 
         // Ẩn/hiện sidebar

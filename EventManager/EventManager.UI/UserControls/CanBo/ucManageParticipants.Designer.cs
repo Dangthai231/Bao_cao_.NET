@@ -228,6 +228,7 @@ namespace EventManager.UI.UserControls.CanBo
 
             pnlSearchBox.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
             pnlSearchBox.BackColor = System.Drawing.Color.White;
+            pnlSearchBox.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             pnlSearchBox.Cursor = System.Windows.Forms.Cursors.IBeam;
             pnlSearchBox.Location = new System.Drawing.Point(368, 17);
             pnlSearchBox.Name = "pnlSearchBox";
@@ -239,10 +240,10 @@ namespace EventManager.UI.UserControls.CanBo
             txtSearch.BorderStyle = System.Windows.Forms.BorderStyle.None;
             txtSearch.Font = new System.Drawing.Font("Segoe UI", 9F);
             txtSearch.ForeColor = System.Drawing.Color.FromArgb(30, 41, 59);
-            txtSearch.Location = new System.Drawing.Point(30, 9);
+            txtSearch.Location = new System.Drawing.Point(8, 8);
             txtSearch.Name = "txtSearch";
-            txtSearch.PlaceholderText = "Tìm theo tên, mã SV...";
-            txtSearch.Size = new System.Drawing.Size(152, 16);
+            txtSearch.PlaceholderText = "Nhập tên hoặc mã SV";
+            txtSearch.Size = new System.Drawing.Size(174, 16);
 
             btnRefresh.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
             btnRefresh.BackColor = System.Drawing.Color.White;
@@ -323,19 +324,19 @@ namespace EventManager.UI.UserControls.CanBo
 
             colEmail.HeaderText = "Email";
             colEmail.Name = "colEmail";
-            colEmail.FillWeight = 138F;
+            colEmail.FillWeight = 122F;
             colEmail.MinimumWidth = 112;
             colEmail.ReadOnly = true;
 
             colSoDienThoai.HeaderText = "Số điện thoại";
             colSoDienThoai.Name = "colSoDienThoai";
-            colSoDienThoai.FillWeight = 98F;
+            colSoDienThoai.FillWeight = 112F;
             colSoDienThoai.MinimumWidth = 90;
             colSoDienThoai.ReadOnly = true;
 
             colDiemDanh.HeaderText = "Điểm danh";
             colDiemDanh.Name = "colDiemDanh";
-            colDiemDanh.FillWeight = 128F;
+            colDiemDanh.FillWeight = 134F;
             colDiemDanh.MinimumWidth = 118;
             colDiemDanh.ReadOnly = true;
 
@@ -349,7 +350,7 @@ namespace EventManager.UI.UserControls.CanBo
             colThaoTac.HeaderText = "Thao tác";
             colThaoTac.Name = "colThaoTac";
             colThaoTac.ReadOnly = true;
-            colThaoTac.Width = 68;
+            colThaoTac.Width = 84;
 
             dgvParticipants.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[]
             {
