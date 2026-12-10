@@ -52,6 +52,12 @@ namespace EventManager.Api.Services
             if (error != null)
                 throw AppException.BadRequest(error);
 
+            // Sự kiện đã hủy thì không mở lại; chỉ được "Hoàn thành" khi sự kiện đã bắt đầu
+            if (ev.Status == EventStatus.Cancelled && request.Status != EventStatus.Cancelled)
+                throw AppException.BadRequest("Sự kiện đã hủy, không thể mở lại.");
+            if (request.Status == EventStatus.Completed && request.StartDate > DateTime.Now)
+                throw AppException.BadRequest("Sự kiện chưa diễn ra, chưa thể đánh dấu Hoàn thành.");
+
             // Không cho giảm số chỗ xuống dưới số lượt đăng ký còn hiệu lực
             if (request.MaxParticipants > 0)
             {

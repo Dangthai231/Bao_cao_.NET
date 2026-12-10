@@ -1,4 +1,3 @@
-using System.Drawing.Drawing2D;
 using EventManager.UI.Services;
 using EventManager.UI.UserControls.Admin;
 
@@ -130,19 +129,6 @@ namespace EventManager.UI.UserControls
         {
             if (AdminHelper.Confirm("Bạn có chắc muốn đăng xuất?"))
                 Application.Restart();
-        }
-
-        /// <summary>Đường viền hình chữ nhật bo 4 góc (radius = bán kính góc)</summary>
-        public static GraphicsPath RoundedRect(Rectangle rect, int radius)
-        {
-            var path = new GraphicsPath();
-            int d = Math.Max(1, radius * 2);
-            path.AddArc(rect.X, rect.Y, d, d, 180, 90);
-            path.AddArc(rect.Right - d, rect.Y, d, d, 270, 90);
-            path.AddArc(rect.Right - d, rect.Bottom - d, d, d, 0, 90);
-            path.AddArc(rect.X, rect.Bottom - d, d, d, 90, 90);
-            path.CloseFigure();
-            return path;
         }
 
         /// <summary>

@@ -1,6 +1,5 @@
 using System;
 using System.Drawing;
-using System.Drawing.Drawing2D;
 using System.Linq;
 using System.Windows.Forms;
 using EventManager.UI.UserControls.Admin;
@@ -59,7 +58,7 @@ namespace EventManager.UI.UserControls.SinhVien
         }
 
         /// <summary>
-        /// Vẽ các ô của những cột được chọn thành nhãn bo tròn (giống cột Trạng thái bên Admin).
+        /// Tô màu chữ các ô của những cột được chọn theo trạng thái (giống cột Trạng thái bên Admin).
         /// </summary>
         public static void UseStatusBadges(DataGridView grid, params DataGridViewColumn[] columns)
         {
@@ -69,21 +68,19 @@ namespace EventManager.UI.UserControls.SinhVien
                 if (!columns.Contains(grid.Columns[e.ColumnIndex])) return;
                 if (e.FormattedValue is not string text || string.IsNullOrWhiteSpace(text) || text == "—") return;
 
-                AdminGridHelper.PaintBadge(grid, e, text, BadgeFont, StatusColor(text));
+                AdminGridHelper.PaintStatusText(grid, e, text, BadgeFont, StatusColor(text));
             };
         }
 
-        /// <summary>Vẽ viền xám nhạt bo góc cho các panel dạng "card" màu trắng.</summary>
+        /// <summary>Vẽ viền xám nhạt 1px (góc vuông) cho các panel dạng "card" màu trắng.</summary>
         public static void AttachCardBorder(params Control[] cards)
         {
             foreach (var card in cards)
             {
                 card.Paint += (s, e) =>
                 {
-                    e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-                    using var path = UiHelper.RoundedRect(new Rectangle(0, 0, card.Width - 1, card.Height - 1), 8);
                     using var pen = new Pen(Border, 1);
-                    e.Graphics.DrawPath(pen, path);
+                    e.Graphics.DrawRectangle(pen, 0, 0, card.Width - 1, card.Height - 1);
                 };
                 card.Resize += (s, e) => card.Invalidate();
             }
