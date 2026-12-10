@@ -9,7 +9,7 @@ namespace EventManager.Api.Services
 {
     /// <summary>
     /// Nghiệp vụ "Quản lý sự kiện" của Admin: tra cứu, tạo, cập nhật, phân công cán bộ,
-    /// theo dõi tiến độ và duyệt kế hoạch của cán bộ (kế hoạch gắn với sự kiện có sẵn).
+    /// và duyệt kế hoạch của cán bộ (kế hoạch gắn với sự kiện có sẵn).
     /// </summary>
     public class EventService
     {
@@ -101,42 +101,6 @@ namespace EventManager.Api.Services
 
             ev.ManagerId = managerId;
             await _context.SaveChangesAsync();
-        }
-
-        /// <summary>Theo dõi sự kiện: số đăng ký, hủy, có mặt, vắng, chưa điểm danh và tỉ lệ tham gia.</summary>
-        public async Task<AdminProgressDto> GetProgressAsync(int id)
-        {
-            var ev = await _context.Events.AsNoTracking().FirstOrDefaultAsync(e => e.Id == id)
-                     ?? throw AppException.NotFound();
-
-            var participants = await _context.Participants.AsNoTracking()
-                .Where(p => p.EventId == id)
-                .OrderBy(p => p.FullName)
-                .ToListAsync();
-            var active = participants.Where(p => ParticipantRules.GetConfirmation(p) != RegistrationStatus.Cancelled).ToList();
-            int attended = active.Count(p => ParticipantRules.GetAttendance(p) == AttendanceStatus.Present);
-            int absent = active.Count(p => ParticipantRules.GetAttendance(p) == AttendanceStatus.Absent);
-
-            return new AdminProgressDto
-            {
-                EventId = ev.Id,
-                EventTitle = ev.Title,
-                MaxParticipants = ev.MaxParticipants,
-                Registered = active.Count,
-                Cancelled = participants.Count - active.Count,
-                Attended = attended,
-                Absent = absent,
-                NotMarked = active.Count - attended - absent,
-                Progress = active.Count == 0 ? 0 : (int)Math.Round(attended * 100.0 / active.Count),
-                Participants = participants.Select(p => new AdminParticipantDto
-                {
-                    Code = ParticipantRules.GetCode(p),
-                    FullName = p.FullName,
-                    Email = p.Email,
-                    Confirmation = ParticipantRules.GetConfirmation(p),
-                    Attendance = ParticipantRules.GetAttendance(p)
-                }).ToList()
-            };
         }
 
         // ───────────── Kế hoạch ─────────────

@@ -53,11 +53,6 @@ namespace EventManager.Api.Controllers.Admin
             return Ok(new { message = "Phân công cán bộ thành công!" });
         }
 
-        // GET: api/admin/events/5/progress - Theo dõi sự kiện
-        [HttpGet("{id:int}/progress")]
-        public async Task<IActionResult> GetProgress(int id)
-            => Ok(await _events.GetProgressAsync(id));
-
         // GET: api/admin/events/plans - Danh sách kế hoạch
         [HttpGet("plans")]
         public async Task<IActionResult> GetPlans()
