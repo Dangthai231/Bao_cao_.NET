@@ -6,7 +6,7 @@ using System.ComponentModel;
 namespace EventManager.UI.UserControls.Admin
 {
     /// <summary>
-    /// Quản lý sự kiện: tạo, sửa, tra cứu, phân công cán bộ, theo dõi tiến độ
+    /// Quản lý sự kiện: tạo, sửa, xem chi tiết, tra cứu, phân công cán bộ
     /// và duyệt kế hoạch tổ chức (tab thứ 2).
     /// </summary>
     public partial class QuanLySuKienPanel : UserControl
@@ -101,7 +101,7 @@ namespace EventManager.UI.UserControls.Admin
             ShowCurrentTab();
         }
 
-        // 2. Tra cứu sự kiện: lọc theo từ khóa, trạng thái, ngày rồi phân trang
+        // 2. Tra cứu sự kiện: lọc theo từ khóa, trạng thái, cán bộ phụ trách rồi phân trang
         private void ShowEvents()
         {
             string statusFilter = AdminHelper.EventStatusCode(cboTrangThai.Text);
@@ -160,7 +160,7 @@ namespace EventManager.UI.UserControls.Admin
             AdminGridHelper.StyleActionColumns(dgvSuKien, 48);
         }
 
-        // 4. Bấm nút trên lưới => gọi đúng thao tác bên dưới
+        // 4. Bấm nút trên lưới (Chi tiết, Sửa, Phân công / Chi tiết, Duyệt, Từ chối) => gọi đúng thao tác bên dưới
         private async void dgvSuKien_CellContentClick(object? sender, DataGridViewCellEventArgs e)
         {
             string? action = AdminGridHelper.GetClickedAction(dgvSuKien, e);
@@ -187,6 +187,7 @@ namespace EventManager.UI.UserControls.Admin
             }
         }
 
+        // 5. Xem chi tiết sự kiện
         private void ShowEventDetail(AdminEventDto ev)
         {
             string end = ev.EndDate?.ToString("dd/MM/yyyy HH:mm") ?? "Chưa xác định";
@@ -198,7 +199,7 @@ namespace EventManager.UI.UserControls.Admin
             MessageBox.Show(this, detail, "Chi tiết sự kiện", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
-        // Tạo sự kiện mới (sau đó dùng nút "Phân công" để giao cán bộ phụ trách)
+        // 6. Tạo sự kiện mới (sau đó dùng nút "Phân công" để giao cán bộ phụ trách)
         private async Task CreateEventAsync()
         {
             using var form = new SuKienForm();
@@ -206,7 +207,7 @@ namespace EventManager.UI.UserControls.Admin
                 await LoadDataAsync();
         }
 
-        // 6. Sửa sự kiện
+        // 7. Sửa sự kiện
         private async Task EditEventAsync(AdminEventDto ev)
         {
             using var form = new SuKienForm(ev);
@@ -214,7 +215,7 @@ namespace EventManager.UI.UserControls.Admin
                 await LoadDataAsync();
         }
 
-        // 7. Phân công cán bộ phụ trách
+        // 8. Phân công cán bộ phụ trách
         private async Task AssignManagerAsync(AdminEventDto ev)
         {
             try
@@ -244,13 +245,14 @@ namespace EventManager.UI.UserControls.Admin
             }
         }
 
+        // 9. Xem chi tiết kế hoạch
         private void ShowPlanDetail(AdminPlanDto plan)
         {
             using var form = new DuyetKeHoachForm(plan);
             form.ShowDialog(this);
         }
 
-        // 9. Duyệt / từ chối kế hoạch
+        // 10. Duyệt / từ chối kế hoạch
         private async Task ReviewPlanAsync(AdminPlanDto plan, bool approved)
         {
             // Duyệt chỉ đổi trạng thái kế hoạch, không tạo sự kiện mới

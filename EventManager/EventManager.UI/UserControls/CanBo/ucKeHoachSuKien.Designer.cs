@@ -39,8 +39,6 @@ namespace EventManager.UI.UserControls.CanBo
             tlpForm = new TableLayoutPanel();
             lblEvent = new Label();
             cboEvent = new ComboBox();
-            lblPlanName = new Label();
-            txtPlanName = new TextBox();
             lblObjective = new Label();
             txtObjective = new TextBox();
             lblBudget = new Label();
@@ -119,24 +117,20 @@ namespace EventManager.UI.UserControls.CanBo
             tlpForm.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
             tlpForm.Controls.Add(lblEvent, 0, 0);
             tlpForm.Controls.Add(cboEvent, 0, 1);
-            tlpForm.Controls.Add(lblPlanName, 0, 2);
-            tlpForm.Controls.Add(txtPlanName, 0, 3);
-            tlpForm.Controls.Add(lblObjective, 0, 4);
-            tlpForm.Controls.Add(txtObjective, 0, 5);
-            tlpForm.Controls.Add(lblBudget, 0, 6);
+            tlpForm.Controls.Add(lblObjective, 0, 2);
+            tlpForm.Controls.Add(txtObjective, 0, 3);
+            tlpForm.Controls.Add(lblBudget, 0, 4);
             tlpForm.SetColumnSpan(lblBudget, 2);
             tlpForm.SetColumnSpan(nudBudget, 2);
-            tlpForm.Controls.Add(nudBudget, 0, 7);
-            tlpForm.Controls.Add(lblDescription, 0, 8);
-            tlpForm.Controls.Add(txtDescription, 0, 9);
-            tlpForm.Controls.Add(pnlFormButtons, 0, 10);
+            tlpForm.Controls.Add(nudBudget, 0, 5);
+            tlpForm.Controls.Add(lblDescription, 0, 6);
+            tlpForm.Controls.Add(txtDescription, 0, 7);
+            tlpForm.Controls.Add(pnlFormButtons, 0, 8);
             tlpForm.Dock = DockStyle.Top;
             tlpForm.AutoSize = true;
             tlpForm.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             tlpForm.Name = "tlpForm";
-            tlpForm.RowCount = 11;
-            tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 24F));
-            tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
+            tlpForm.RowCount = 9;
             tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 24F));
             tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
             tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 24F));
@@ -148,8 +142,6 @@ namespace EventManager.UI.UserControls.CanBo
             tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 50F));
             tlpForm.SetColumnSpan(lblEvent, 2);
             tlpForm.SetColumnSpan(cboEvent, 2);
-            tlpForm.SetColumnSpan(lblPlanName, 2);
-            tlpForm.SetColumnSpan(txtPlanName, 2);
             tlpForm.SetColumnSpan(lblObjective, 2);
             tlpForm.SetColumnSpan(txtObjective, 2);
             tlpForm.SetColumnSpan(lblDescription, 2);
@@ -173,24 +165,6 @@ namespace EventManager.UI.UserControls.CanBo
             cboEvent.Margin = new Padding(0, 4, 0, 0);
             cboEvent.Name = "cboEvent";
             cboEvent.TabIndex = 0;
-            //
-            // lblPlanName
-            //
-            lblPlanName.Dock = DockStyle.Fill;
-            lblPlanName.ForeColor = Color.FromArgb(65, 88, 116);
-            lblPlanName.Name = "lblPlanName";
-            lblPlanName.TabIndex = 0;
-            lblPlanName.Text = "Tên kế hoạch (*)";
-            lblPlanName.TextAlign = ContentAlignment.BottomLeft;
-            //
-            // txtPlanName
-            //
-            txtPlanName.BorderStyle = BorderStyle.FixedSingle;
-            txtPlanName.Dock = DockStyle.Top;
-            txtPlanName.Margin = new Padding(0, 4, 0, 0);
-            txtPlanName.MaxLength = 200;
-            txtPlanName.Name = "txtPlanName";
-            txtPlanName.TabIndex = 1;
             //
             // lblObjective
             //
@@ -489,8 +463,6 @@ namespace EventManager.UI.UserControls.CanBo
         private TableLayoutPanel tlpForm;
         private Label lblEvent;
         private ComboBox cboEvent;
-        private Label lblPlanName;
-        private TextBox txtPlanName;
         private Label lblObjective;
         private TextBox txtObjective;
         private Label lblBudget;

@@ -78,7 +78,6 @@ namespace EventManager.UI.UserControls.CanBo
         {
             _editingId = 0;
             cboEvent.SelectedIndex = -1;
-            txtPlanName.Clear();
             txtObjective.Clear();
             txtDescription.Clear();
             nudBudget.Value = 0;
@@ -91,7 +90,7 @@ namespace EventManager.UI.UserControls.CanBo
 
         private void SetEditable(bool editable)
         {
-            foreach (Control c in new Control[] { cboEvent, txtPlanName, txtObjective, txtDescription, nudBudget })
+            foreach (Control c in new Control[] { cboEvent, txtObjective, txtDescription, nudBudget })
                 c.Enabled = editable;
             btnSave.Enabled = editable;
         }
@@ -104,7 +103,6 @@ namespace EventManager.UI.UserControls.CanBo
             // Kế hoạch cũ chưa gắn sự kiện (hoặc sự kiện không còn do mình phụ trách) thì để trống để chọn lại
             if (p.EventId.HasValue) cboEvent.SelectedValue = p.EventId.Value;
             if (!p.EventId.HasValue || cboEvent.SelectedValue is not int) cboEvent.SelectedIndex = -1;
-            txtPlanName.Text = p.PlanName;
             txtObjective.Text = p.Objective;
             txtDescription.Text = p.Description;
             nudBudget.Value = Math.Min(nudBudget.Maximum, Math.Max(0, p.Budget));
@@ -124,12 +122,6 @@ namespace EventManager.UI.UserControls.CanBo
                 cboEvent.Focus();
                 return;
             }
-            if (string.IsNullOrWhiteSpace(txtPlanName.Text))
-            {
-                MessageBox.Show("Vui lòng nhập tên kế hoạch!", "Thiếu thông tin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                txtPlanName.Focus();
-                return;
-            }
             // Kinh phí bắt buộc tự nhập (xét ô trống trước khi đọc Value, vì Value sẽ tự về 0)
             if (string.IsNullOrWhiteSpace(nudBudget.Text))
             {
@@ -142,7 +134,6 @@ namespace EventManager.UI.UserControls.CanBo
             {
                 Id = _editingId,
                 EventId = eventId,
-                PlanName = txtPlanName.Text.Trim(),
                 Objective = txtObjective.Text.Trim(),
                 Description = txtDescription.Text.Trim(),
                 Budget = nudBudget.Value
