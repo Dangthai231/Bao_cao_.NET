@@ -21,15 +21,4 @@
     <PackageReference Include="ClosedXML" Version="0.105.1" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Compile Update="UserControls\CanBo\ucManageParticipants.Ve.cs">
-      <DependentUpon>ucManageParticipants.cs</DependentUpon>
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Update="UserControls\CanBo\ucManageParticipants.Excel.cs">
-      <DependentUpon>ucManageParticipants.cs</DependentUpon>
-      <SubType>Code</SubType>
-    </Compile>
-  </ItemGroup>
-
 </Project>

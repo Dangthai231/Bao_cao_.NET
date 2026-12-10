@@ -6,7 +6,6 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
-using System.Drawing.Drawing2D;
 using System.IO;
 using System.Text;
 using System.Windows.Forms;
@@ -37,10 +36,6 @@ namespace EventManager.UI.UserControls
                 e.Graphics.DrawRectangle(pen, 0, 0, pnlTableCard.Width - 1, pnlTableCard.Height - 1);
             };
 
-            ApplyButtonRounded(btnUpload, 6);
-            ApplyButtonRounded(btnExport, 6);
-            ApplyButtonRounded(btnDelete, 6);
-
             // Cột "Sự kiện" và ô chọn sự kiện khi tải lên (tài liệu chung hoặc tài liệu của sự kiện mình phụ trách)
             dgvDocuments.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Sự kiện", DataPropertyName = "EventTitle", Name = "colEvent" });
             var lblEvent = new Label { Text = "Gắn với:", AutoSize = true, Font = new Font("Segoe UI", 9F), ForeColor = Color.FromArgb(71, 85, 105),
@@ -57,25 +52,6 @@ namespace EventManager.UI.UserControls
             this.Load += ucManageDocuments_Load;
             // Nhấp đúp một dòng để tải tài liệu về máy
             dgvDocuments.CellDoubleClick += async (s, e) => { if (e.RowIndex >= 0) await DownloadSelectedAsync(); };
-        }
-
-        private void ApplyButtonRounded(Button btn, int radius)
-        {
-            void update()
-            {
-                if (btn.Width <= 0 || btn.Height <= 0) return;
-                using var path = new GraphicsPath();
-                int d = radius * 2;
-                path.AddArc(0, 0, d, d, 180, 90);
-                path.AddArc(btn.Width - d, 0, d, d, 270, 90);
-                path.AddArc(btn.Width - d, btn.Height - d, d, d, 0, 90);
-                path.AddArc(0, btn.Height - d, d, d, 90, 90);
-                path.CloseFigure();
-                btn.Region?.Dispose();
-                btn.Region = new Region(path);
-            }
-            update();
-            btn.SizeChanged += (s, e) => update();
         }
 
         // Tạo sự kiện Load cho UserControl (Nhấp đúp chuột vào nền giao diện để tự sinh ra hàm này)

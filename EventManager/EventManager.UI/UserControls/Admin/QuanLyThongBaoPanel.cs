@@ -125,7 +125,7 @@ namespace EventManager.UI.UserControls.Admin
             {
                 if (IsDisposed) return;
                 lblTrangThai.Text = "Không tải được dữ liệu";
-                if (!silent) AdminHelper.ShowError(ex);
+                if (!silent) UiHelper.ShowError(ex);
             }
             finally
             {
