@@ -1,3 +1,4 @@
+using EventManager.UI.Forms;
 using EventManager.UI.Services;
 using EventManager.UI.UserControls.Admin;
 
@@ -5,7 +6,7 @@ namespace EventManager.UI.UserControls
 {
     /// <summary>
     /// Các hàm giao diện dùng chung cho cả 3 vai trò (Admin, Cán bộ, Sinh viên):
-    /// icon nút menu, hình chữ nhật bo góc, hộp thoại danh sách (kết quả tìm kiếm, tất cả sự kiện).
+    /// icon nút menu, hộp thoại danh sách (kết quả tìm kiếm, tất cả sự kiện).
     /// </summary>
     public static class UiHelper
     {
@@ -132,38 +133,13 @@ namespace EventManager.UI.UserControls
         }
 
         /// <summary>
-        /// Hộp thoại chỉ để xem: dòng tóm tắt ở trên + bảng dữ liệu bên dưới.
+        /// Mở hộp thoại chỉ để xem (XemBangForm): dòng tóm tắt ở trên + bảng dữ liệu bên dưới.
         /// addColumns: hàm thêm các cột cho bảng (VD: AdminGridHelper.AddEventColumns).
         /// </summary>
         public static void ShowGridDialog(Form owner, string title, string summary, Size size,
             Action<DataGridView> addColumns, object data)
         {
-            using var dialog = new Form
-            {
-                Text = title,
-                Font = owner.Font,
-                StartPosition = FormStartPosition.CenterParent,
-                ClientSize = size,
-                MinimumSize = new Size(size.Width - 200, size.Height - 120),
-                Padding = new Padding(16),
-                BackColor = Color.White,
-                ShowInTaskbar = false
-            };
-            var lblSummary = new Label
-            {
-                Text = summary,
-                Dock = DockStyle.Top,
-                Height = 40,
-                AutoEllipsis = true,
-                TextAlign = ContentAlignment.MiddleLeft
-            };
-            var grid = new DataGridView { Dock = DockStyle.Fill };
-            AdminGridHelper.Setup(grid);
-            addColumns(grid);
-            grid.DataSource = data;
-
-            dialog.Controls.Add(grid);
-            dialog.Controls.Add(lblSummary);
+            using var dialog = new XemBangForm(owner, title, summary, size, addColumns, data);
             dialog.ShowDialog(owner);
         }
 

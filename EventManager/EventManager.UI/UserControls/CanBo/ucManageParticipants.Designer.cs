@@ -15,15 +15,21 @@ namespace EventManager.UI.UserControls.CanBo
 
         private void InitializeComponent()
         {
+            components = new System.ComponentModel.Container();
+            toolTip = new System.Windows.Forms.ToolTip(components);
+            attendanceMenu = new System.Windows.Forms.ContextMenuStrip(components);
+            mnuDaDiemDanh = new System.Windows.Forms.ToolStripMenuItem();
+            mnuVang = new System.Windows.Forms.ToolStripMenuItem();
+            mnuChuaDiemDanh = new System.Windows.Forms.ToolStripMenuItem();
             pnlHeader = new System.Windows.Forms.Panel();
             lblTitle = new System.Windows.Forms.Label();
             lblSubtitle = new System.Windows.Forms.Label();
 
             pnlCards = new System.Windows.Forms.TableLayoutPanel();
-            cardTotalEvents = new System.Windows.Forms.Panel();
-            cardTotalParticipants = new System.Windows.Forms.Panel();
-            cardAttended = new System.Windows.Forms.Panel();
-            cardNotCheckedIn = new System.Windows.Forms.Panel();
+            cardTotalEvents = new EventManager.UI.UserControls.Admin.AdminMetricLabel();
+            cardTotalParticipants = new EventManager.UI.UserControls.Admin.AdminMetricLabel();
+            cardAttended = new EventManager.UI.UserControls.Admin.AdminMetricLabel();
+            cardNotCheckedIn = new EventManager.UI.UserControls.Admin.AdminMetricLabel();
 
             pnlMainSplit = new System.Windows.Forms.TableLayoutPanel();
             pnlEventsCard = new System.Windows.Forms.Panel();
@@ -38,6 +44,7 @@ namespace EventManager.UI.UserControls.CanBo
             pnlSearchBox = new System.Windows.Forms.Panel();
             txtSearch = new System.Windows.Forms.TextBox();
             btnRefresh = new System.Windows.Forms.Button();
+            pnlRightHeaderLine = new System.Windows.Forms.Panel();
 
             pnlGridHost = new System.Windows.Forms.Panel();
             dgvParticipants = new System.Windows.Forms.DataGridView();
@@ -53,6 +60,8 @@ namespace EventManager.UI.UserControls.CanBo
             pnlRightFooter = new System.Windows.Forms.Panel();
             lblPendingStatus = new System.Windows.Forms.Label();
             btnSaveAttendance = new System.Windows.Forms.Button();
+            btnExport = new System.Windows.Forms.Button();
+            pnlRightFooterLine = new System.Windows.Forms.Panel();
 
             pnlHeader.SuspendLayout();
             pnlCards.SuspendLayout();
@@ -65,6 +74,7 @@ namespace EventManager.UI.UserControls.CanBo
             pnlGridHost.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvParticipants).BeginInit();
             pnlRightFooter.SuspendLayout();
+            attendanceMenu.SuspendLayout();
             SuspendLayout();
 
             // ── pnlHeader ──
@@ -90,7 +100,7 @@ namespace EventManager.UI.UserControls.CanBo
             lblSubtitle.Name = "lblSubtitle";
             lblSubtitle.Text = "Điểm danh và quản lý sinh viên theo từng sự kiện";
 
-            // ── pnlCards (4 KPI Cards) ──
+            // ── pnlCards: 4 thẻ thống kê (AdminMetricLabel, giống trang chủ) ──
             pnlCards.BackColor = System.Drawing.Color.Transparent;
             pnlCards.ColumnCount = 4;
             pnlCards.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
@@ -111,18 +121,34 @@ namespace EventManager.UI.UserControls.CanBo
             cardTotalEvents.Dock = System.Windows.Forms.DockStyle.Fill;
             cardTotalEvents.Margin = new System.Windows.Forms.Padding(0, 0, 9, 0);
             cardTotalEvents.Name = "cardTotalEvents";
+            cardTotalEvents.BackColor = System.Drawing.Color.White;
+            cardTotalEvents.ForeColor = System.Drawing.Color.FromArgb(37, 99, 235);
+            cardTotalEvents.Glyph = "\uE787";
+            cardTotalEvents.Text = "Tổng sự kiện\r\n0";
 
             cardTotalParticipants.Dock = System.Windows.Forms.DockStyle.Fill;
             cardTotalParticipants.Margin = new System.Windows.Forms.Padding(4, 0, 5, 0);
             cardTotalParticipants.Name = "cardTotalParticipants";
+            cardTotalParticipants.BackColor = System.Drawing.Color.White;
+            cardTotalParticipants.ForeColor = System.Drawing.Color.FromArgb(22, 163, 74);
+            cardTotalParticipants.Glyph = "\uE716";
+            cardTotalParticipants.Text = "Tổng người tham gia\r\n0";
 
             cardAttended.Dock = System.Windows.Forms.DockStyle.Fill;
             cardAttended.Margin = new System.Windows.Forms.Padding(5, 0, 4, 0);
             cardAttended.Name = "cardAttended";
+            cardAttended.BackColor = System.Drawing.Color.White;
+            cardAttended.ForeColor = System.Drawing.Color.FromArgb(13, 148, 136);
+            cardAttended.Glyph = "\uE73E";
+            cardAttended.Text = "Đã điểm danh\r\n0";
 
             cardNotCheckedIn.Dock = System.Windows.Forms.DockStyle.Fill;
             cardNotCheckedIn.Margin = new System.Windows.Forms.Padding(9, 0, 0, 0);
             cardNotCheckedIn.Name = "cardNotCheckedIn";
+            cardNotCheckedIn.BackColor = System.Drawing.Color.White;
+            cardNotCheckedIn.ForeColor = System.Drawing.Color.FromArgb(217, 119, 6);
+            cardNotCheckedIn.Glyph = "\uE917";
+            cardNotCheckedIn.Text = "Chưa điểm danh\r\n0";
 
             // ── pnlMainSplit (Master-Detail) ──
             pnlMainSplit.BackColor = System.Drawing.Color.Transparent;
@@ -137,7 +163,7 @@ namespace EventManager.UI.UserControls.CanBo
             pnlMainSplit.Controls.Add(pnlParticipantsCard, 1, 0);
 
             // ── Left Card: Danh sách sự kiện ──
-            pnlEventsCard.BackColor = System.Drawing.Color.White;
+            pnlEventsCard.BackColor = System.Drawing.Color.FromArgb(226, 232, 240); // màu viền (Padding = 1)
             pnlEventsCard.Dock = System.Windows.Forms.DockStyle.Fill;
             pnlEventsCard.Margin = new System.Windows.Forms.Padding(0, 0, 10, 0);
             pnlEventsCard.Name = "pnlEventsCard";
@@ -165,7 +191,7 @@ namespace EventManager.UI.UserControls.CanBo
             pnlEventList.Padding = new System.Windows.Forms.Padding(12, 2, 12, 12);
 
             // ── Right Card: Danh sách người tham gia theo sự kiện ──
-            pnlParticipantsCard.BackColor = System.Drawing.Color.White;
+            pnlParticipantsCard.BackColor = System.Drawing.Color.FromArgb(226, 232, 240); // màu viền (Padding = 1)
             pnlParticipantsCard.Dock = System.Windows.Forms.DockStyle.Fill;
             pnlParticipantsCard.Margin = new System.Windows.Forms.Padding(0);
             pnlParticipantsCard.Name = "pnlParticipantsCard";
@@ -182,6 +208,12 @@ namespace EventManager.UI.UserControls.CanBo
             pnlRightHeader.Controls.Add(lblEventStats);
             pnlRightHeader.Controls.Add(pnlSearchBox);
             pnlRightHeader.Controls.Add(btnRefresh);
+            pnlRightHeader.Controls.Add(pnlRightHeaderLine);
+
+            pnlRightHeaderLine.BackColor = System.Drawing.Color.FromArgb(241, 245, 249);
+            pnlRightHeaderLine.Dock = System.Windows.Forms.DockStyle.Bottom;
+            pnlRightHeaderLine.Name = "pnlRightHeaderLine";
+            pnlRightHeaderLine.Size = new System.Drawing.Size(677, 1);
 
             lblSelectedEventTitle.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
             lblSelectedEventTitle.AutoEllipsis = true;
@@ -223,14 +255,16 @@ namespace EventManager.UI.UserControls.CanBo
             btnRefresh.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
             btnRefresh.BackColor = System.Drawing.Color.White;
             btnRefresh.Cursor = System.Windows.Forms.Cursors.Hand;
-            btnRefresh.FlatAppearance.BorderSize = 0;
+            btnRefresh.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(203, 213, 225);
+            btnRefresh.FlatAppearance.BorderSize = 1;
+            btnRefresh.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(248, 250, 252);
             btnRefresh.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             btnRefresh.Font = new System.Drawing.Font("Segoe UI", 8.75F, System.Drawing.FontStyle.Bold);
             btnRefresh.ForeColor = System.Drawing.Color.FromArgb(51, 65, 85);
             btnRefresh.Location = new System.Drawing.Point(568, 17);
             btnRefresh.Name = "btnRefresh";
             btnRefresh.Size = new System.Drawing.Size(92, 34);
-            btnRefresh.Text = "";
+            btnRefresh.Text = "Làm mới";
             btnRefresh.UseVisualStyleBackColor = false;
 
             // ── pnlGridHost & DataGridView ──
@@ -346,6 +380,13 @@ namespace EventManager.UI.UserControls.CanBo
             pnlRightFooter.Size = new System.Drawing.Size(677, 58);
             pnlRightFooter.Controls.Add(lblPendingStatus);
             pnlRightFooter.Controls.Add(btnSaveAttendance);
+            pnlRightFooter.Controls.Add(btnExport);
+            pnlRightFooter.Controls.Add(pnlRightFooterLine);
+
+            pnlRightFooterLine.BackColor = System.Drawing.Color.FromArgb(241, 245, 249);
+            pnlRightFooterLine.Dock = System.Windows.Forms.DockStyle.Top;
+            pnlRightFooterLine.Name = "pnlRightFooterLine";
+            pnlRightFooterLine.Size = new System.Drawing.Size(677, 1);
 
             lblPendingStatus.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
             lblPendingStatus.AutoEllipsis = true;
@@ -353,21 +394,53 @@ namespace EventManager.UI.UserControls.CanBo
             lblPendingStatus.ForeColor = System.Drawing.Color.FromArgb(100, 116, 139);
             lblPendingStatus.Location = new System.Drawing.Point(16, 19);
             lblPendingStatus.Name = "lblPendingStatus";
-            lblPendingStatus.Size = new System.Drawing.Size(470, 20);
+            lblPendingStatus.Size = new System.Drawing.Size(355, 20);
             lblPendingStatus.Text = "Bấm vào cột Điểm danh hoặc ✓ để điểm danh, sau đó bấm Lưu điểm danh";
 
             btnSaveAttendance.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
-            btnSaveAttendance.BackColor = System.Drawing.Color.White;
+            btnSaveAttendance.BackColor = System.Drawing.Color.FromArgb(37, 99, 235);
             btnSaveAttendance.Cursor = System.Windows.Forms.Cursors.Hand;
             btnSaveAttendance.FlatAppearance.BorderSize = 0;
+            btnSaveAttendance.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(29, 78, 216);
             btnSaveAttendance.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             btnSaveAttendance.Font = new System.Drawing.Font("Segoe UI", 9.25F, System.Drawing.FontStyle.Bold);
             btnSaveAttendance.ForeColor = System.Drawing.Color.White;
             btnSaveAttendance.Location = new System.Drawing.Point(499, 10);
             btnSaveAttendance.Name = "btnSaveAttendance";
             btnSaveAttendance.Size = new System.Drawing.Size(162, 38);
-            btnSaveAttendance.Text = "";
+            btnSaveAttendance.Text = "Lưu điểm danh";
             btnSaveAttendance.UseVisualStyleBackColor = false;
+
+            btnExport.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
+            btnExport.BackColor = System.Drawing.Color.White;
+            btnExport.Cursor = System.Windows.Forms.Cursors.Hand;
+            btnExport.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(203, 213, 225);
+            btnExport.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            btnExport.Font = new System.Drawing.Font("Segoe UI", 9.25F, System.Drawing.FontStyle.Bold);
+            btnExport.ForeColor = System.Drawing.Color.FromArgb(51, 65, 85);
+            btnExport.Location = new System.Drawing.Point(379, 10);
+            btnExport.Name = "btnExport";
+            btnExport.Size = new System.Drawing.Size(110, 38);
+            btnExport.Text = "Xuất Excel";
+            toolTip.SetToolTip(btnExport, "Xuất danh sách sinh viên của sự kiện đang chọn ra file Excel");
+            btnExport.UseVisualStyleBackColor = false;
+
+            // ── attendanceMenu: menu chọn trạng thái khi bấm cột Điểm danh ──
+            attendanceMenu.Font = new System.Drawing.Font("Segoe UI", 9F);
+            attendanceMenu.Items.AddRange(new System.Windows.Forms.ToolStripItem[] { mnuDaDiemDanh, mnuVang, mnuChuaDiemDanh });
+            attendanceMenu.Name = "attendanceMenu";
+
+            mnuDaDiemDanh.ForeColor = System.Drawing.Color.FromArgb(21, 128, 61);
+            mnuDaDiemDanh.Name = "mnuDaDiemDanh";
+            mnuDaDiemDanh.Text = "Đã điểm danh";
+
+            mnuVang.ForeColor = System.Drawing.Color.FromArgb(185, 28, 28);
+            mnuVang.Name = "mnuVang";
+            mnuVang.Text = "Vắng";
+
+            mnuChuaDiemDanh.ForeColor = System.Drawing.Color.FromArgb(180, 83, 9);
+            mnuChuaDiemDanh.Name = "mnuChuaDiemDanh";
+            mnuChuaDiemDanh.Text = "Chưa điểm danh";
 
             // ── ucQuanLyNguoiThamGia ──
             AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
@@ -397,6 +470,7 @@ namespace EventManager.UI.UserControls.CanBo
             pnlGridHost.ResumeLayout(true);
             ((System.ComponentModel.ISupportInitialize)dgvParticipants).EndInit();
             pnlRightFooter.ResumeLayout(true);
+            attendanceMenu.ResumeLayout(false);
             ResumeLayout(true);
             PerformLayout();
         }
@@ -406,10 +480,10 @@ namespace EventManager.UI.UserControls.CanBo
         private System.Windows.Forms.Label lblSubtitle;
 
         private System.Windows.Forms.TableLayoutPanel pnlCards;
-        private System.Windows.Forms.Panel cardTotalEvents;
-        private System.Windows.Forms.Panel cardTotalParticipants;
-        private System.Windows.Forms.Panel cardAttended;
-        private System.Windows.Forms.Panel cardNotCheckedIn;
+        private EventManager.UI.UserControls.Admin.AdminMetricLabel cardTotalEvents;
+        private EventManager.UI.UserControls.Admin.AdminMetricLabel cardTotalParticipants;
+        private EventManager.UI.UserControls.Admin.AdminMetricLabel cardAttended;
+        private EventManager.UI.UserControls.Admin.AdminMetricLabel cardNotCheckedIn;
 
         private System.Windows.Forms.TableLayoutPanel pnlMainSplit;
         private System.Windows.Forms.Panel pnlEventsCard;
@@ -439,5 +513,13 @@ namespace EventManager.UI.UserControls.CanBo
         private System.Windows.Forms.Panel pnlRightFooter;
         private System.Windows.Forms.Label lblPendingStatus;
         private System.Windows.Forms.Button btnSaveAttendance;
+        private System.Windows.Forms.Button btnExport;
+        private System.Windows.Forms.Panel pnlRightHeaderLine;
+        private System.Windows.Forms.Panel pnlRightFooterLine;
+        private System.Windows.Forms.ToolTip toolTip;
+        private System.Windows.Forms.ContextMenuStrip attendanceMenu;
+        private System.Windows.Forms.ToolStripMenuItem mnuDaDiemDanh;
+        private System.Windows.Forms.ToolStripMenuItem mnuVang;
+        private System.Windows.Forms.ToolStripMenuItem mnuChuaDiemDanh;
     }
 }

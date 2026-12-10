@@ -15,8 +15,6 @@ namespace EventManager.UI.UserControls.CanBo
     public partial class ucQuanLyNguoiThamGia : UserControl
     {
         private readonly ApiService _apiService = ApiService.Instance;
-        private readonly ToolTip _toolTip = new ToolTip();
-        private readonly ContextMenuStrip _attendanceMenu = new ContextMenuStrip();
 
         private ParticipantEventDto? _globalSummary;
         private List<ParticipantEventDto> _events = new List<ParticipantEventDto>();
@@ -34,9 +32,6 @@ namespace EventManager.UI.UserControls.CanBo
         public ucQuanLyNguoiThamGia()
         {
             InitializeComponent();
-            components ??= new System.ComponentModel.Container();
-            components.Add(_toolTip);
-            components.Add(_attendanceMenu);
 
             SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint, true);
             EnableDoubleBuffering(dgvParticipants);
@@ -54,63 +49,23 @@ namespace EventManager.UI.UserControls.CanBo
                 ?.SetValue(control, true, null);
         }
 
+        // Menu điểm danh, 4 thẻ thống kê, nút Xuất Excel, đường kẻ: đã vẽ sẵn trong Designer
         private void SetupAttendanceMenu()
         {
-            _attendanceMenu.Font = new Font("Segoe UI", 9F);
-
-            var itemPresent = new ToolStripMenuItem("Đã điểm danh")
-            {
-                ForeColor = Color.FromArgb(21, 128, 61)
-            };
-            itemPresent.Click += (s, e) => ApplyMenuAttendance("Đã điểm danh");
-
-            var itemAbsent = new ToolStripMenuItem("Vắng")
-            {
-                ForeColor = Color.FromArgb(185, 28, 28)
-            };
-            itemAbsent.Click += (s, e) => ApplyMenuAttendance("Vắng");
-
-            var itemPending = new ToolStripMenuItem("Chưa điểm danh")
-            {
-                ForeColor = Color.FromArgb(180, 83, 9)
-            };
-            itemPending.Click += (s, e) => ApplyMenuAttendance("Chưa điểm danh");
-
-            _attendanceMenu.Items.AddRange(new ToolStripItem[] { itemPresent, itemAbsent, itemPending });
+            mnuDaDiemDanh.Click += (s, e) => ApplyMenuAttendance("Đã điểm danh");
+            mnuVang.Click += (s, e) => ApplyMenuAttendance("Vắng");
+            mnuChuaDiemDanh.Click += (s, e) => ApplyMenuAttendance("Chưa điểm danh");
         }
 
         private void SetupCustomPainting()
         {
-            // 4 KPI Cards
-            SetupKpiCard(cardTotalEvents, "Tổng sự kiện", () => _events.Count.ToString());
-            SetupKpiCard(cardTotalParticipants, "Tổng người tham gia", () => (_globalSummary?.TongSoNguoi ?? 0).ToString());
-            SetupKpiCard(cardAttended, "Đã điểm danh", () => (_globalSummary?.DaDiemDanh ?? 0).ToString());
-            SetupKpiCard(cardNotCheckedIn, "Chưa điểm danh", () => (_globalSummary?.ChuaDiemDanh ?? 0).ToString());
-
-            // Master-Detail Outer Cards
-            pnlEventsCard.Paint += (s, e) => DrawFlatBorder(pnlEventsCard, e);
-            pnlParticipantsCard.Paint += (s, e) => DrawFlatBorder(pnlParticipantsCard, e);
-
-            // Divider lines in Right Card
-            pnlRightHeader.Paint += (s, e) =>
-            {
-                using var pen = new Pen(Color.FromArgb(241, 245, 249), 1);
-                e.Graphics.DrawLine(pen, 0, pnlRightHeader.Height - 1, pnlRightHeader.Width, pnlRightHeader.Height - 1);
-            };
-
-            pnlRightFooter.Paint += (s, e) =>
-            {
-                using var pen = new Pen(Color.FromArgb(241, 245, 249), 1);
-                e.Graphics.DrawLine(pen, 0, 0, pnlRightFooter.Width, 0);
-            };
-
             // Ô tìm kiếm viền phẳng + kính lúp
             pnlSearchBox.Paint += PnlSearchBox_Paint;
             pnlSearchBox.Click += (s, e) => txtSearch.Focus();
             txtSearch.GotFocus += (s, e) => pnlSearchBox.Invalidate();
             txtSearch.LostFocus += (s, e) => pnlSearchBox.Invalidate();
 
-            SetupFlatButtons();
+            UpdateSaveButtonText();
 
             // Grid custom rendering
             dgvParticipants.CellPainting += DgvParticipants_CellPainting;
@@ -132,33 +87,12 @@ namespace EventManager.UI.UserControls.CanBo
             txtSearch.TextChanged += (s, e) => ApplyParticipantFilter();
             btnRefresh.Click += BtnRefresh_Click;
             btnSaveAttendance.Click += BtnSaveAttendance_Click;
-            SetupExportButton();
+            btnExport.Click += BtnExport_Click;
         }
 
         // =========================================================================
         // XUẤT DANH SÁCH NGƯỜI THAM GIA (Excel)
         // =========================================================================
-        private readonly Button btnExport = new Button();
-
-        private void SetupExportButton()
-        {
-            btnExport.Text = "Xuất Excel";
-            btnExport.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            btnExport.Size = new Size(110, 38);
-            btnExport.Location = new Point(btnSaveAttendance.Left - btnExport.Width - 10, btnSaveAttendance.Top);
-            btnExport.FlatStyle = FlatStyle.Flat;
-            btnExport.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
-            btnExport.BackColor = Color.White;
-            btnExport.ForeColor = Color.FromArgb(51, 65, 85);
-            btnExport.Font = new Font("Segoe UI", 9.25F, FontStyle.Bold);
-            btnExport.Cursor = Cursors.Hand;
-            btnExport.UseVisualStyleBackColor = false;
-            btnExport.Click += BtnExport_Click;
-            pnlRightFooter.Controls.Add(btnExport);
-            lblPendingStatus.Width = Math.Max(120, btnExport.Left - lblPendingStatus.Left - 8);
-            _toolTip.SetToolTip(btnExport, "Xuất danh sách sinh viên của sự kiện đang chọn ra file Excel");
-        }
-
         private void BtnExport_Click(object? sender, EventArgs e)
         {
             if (_selectedEvent == null)
@@ -257,7 +191,7 @@ namespace EventManager.UI.UserControls.CanBo
                 _globalSummary = allEventDtos.FirstOrDefault(e => e.Id == 0);
                 _events = allEventDtos.Where(e => e.Id > 0).ToList();
 
-                pnlCards.Invalidate(true);
+                UpdateKpiCards();
                 RenderEventCards();
 
                 ParticipantEventDto? target = null;
@@ -313,7 +247,7 @@ namespace EventManager.UI.UserControls.CanBo
                     ? ev.ThoiGianBatDau.Value.ToLocalTime().ToString("yyyy-MM-dd HH:mm")
                     : "Chưa có lịch";
                 string locationText = string.IsNullOrWhiteSpace(ev.DiaDiem) ? "Chưa cập nhật" : ev.DiaDiem;
-                _toolTip.SetToolTip(card,
+                toolTip.SetToolTip(card,
                     $"{ev.TenSuKien}\nThời gian: {timeText}\nĐịa điểm: {locationText}\n" +
                     $"Đăng ký: {ev.TongSoNguoi} SV (Đã điểm danh: {ev.DaDiemDanh}, Vắng: {ev.Vang}, Chưa: {ev.ChuaDiemDanh})");
 
@@ -530,7 +464,7 @@ namespace EventManager.UI.UserControls.CanBo
 
                 _menuTargetParticipant = item;
                 var cellRect = dgvParticipants.GetCellDisplayRectangle(e.ColumnIndex, e.RowIndex, false);
-                _attendanceMenu.Show(dgvParticipants, new Point(cellRect.Left + 8, cellRect.Bottom - 6));
+                attendanceMenu.Show(dgvParticipants, new Point(cellRect.Left + 8, cellRect.Bottom - 6));
                 return;
             }
 
@@ -712,26 +646,15 @@ namespace EventManager.UI.UserControls.CanBo
         // VẼ GIAO DIỆN PHẲNG (Ô SỐ LIỆU, KHUNG, LƯỚI)
         // Font dùng chung để không tạo Font mới mỗi lần vẽ.
         // =========================================================================
-        private static readonly Color BorderColor = Color.FromArgb(226, 232, 240);
-        private static readonly Font KpiTitleFont = new Font("Segoe UI", 8.5F);
-        private static readonly Font KpiValueFont = new Font("Segoe UI", 15.5F, FontStyle.Bold);
         private static readonly Font StatusFont = new Font("Segoe UI", 8.5F, FontStyle.Bold);
 
-        private void SetupKpiCard(Panel card, string title, Func<string> getValue)
+        /// <summary>Cập nhật 4 thẻ thống kê (dòng 1 tiêu đề, dòng 2 con số)</summary>
+        private void UpdateKpiCards()
         {
-            card.BackColor = Color.White;
-            card.Paint += (s, e) =>
-            {
-                DrawFlatBorder(card, e);
-                TextRenderer.DrawText(e.Graphics, title, KpiTitleFont, new Point(16, 12), Color.FromArgb(100, 116, 139));
-                TextRenderer.DrawText(e.Graphics, getValue(), KpiValueFont, new Point(14, 30), Color.FromArgb(15, 23, 42));
-            };
-        }
-
-        private static void DrawFlatBorder(Control control, PaintEventArgs e)
-        {
-            using var pen = new Pen(BorderColor, 1);
-            e.Graphics.DrawRectangle(pen, 0, 0, control.Width - 1, control.Height - 1);
+            cardTotalEvents.Text = $"Tổng sự kiện\n{_events.Count}";
+            cardTotalParticipants.Text = $"Tổng người tham gia\n{_globalSummary?.TongSoNguoi ?? 0}";
+            cardAttended.Text = $"Đã điểm danh\n{_globalSummary?.DaDiemDanh ?? 0}";
+            cardNotCheckedIn.Text = $"Chưa điểm danh\n{_globalSummary?.ChuaDiemDanh ?? 0}";
         }
 
         private void PnlSearchBox_Paint(object? sender, PaintEventArgs e)
@@ -745,18 +668,6 @@ namespace EventManager.UI.UserControls.CanBo
             using var iconPen = new Pen(Color.FromArgb(148, 163, 184), 1.5F);
             e.Graphics.DrawEllipse(iconPen, 10, 10, 10, 10);
             e.Graphics.DrawLine(iconPen, 19, 19, 23, 23);
-        }
-
-        private void SetupFlatButtons()
-        {
-            btnRefresh.Text = "Làm mới";
-            btnRefresh.FlatAppearance.BorderSize = 1;
-            btnRefresh.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
-            btnRefresh.FlatAppearance.MouseOverBackColor = Color.FromArgb(248, 250, 252);
-
-            btnSaveAttendance.BackColor = Color.FromArgb(37, 99, 235);
-            btnSaveAttendance.FlatAppearance.MouseOverBackColor = Color.FromArgb(29, 78, 216);
-            UpdateSaveButtonText();
         }
 
         private void UpdateSaveButtonText()

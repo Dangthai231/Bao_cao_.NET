@@ -36,18 +36,9 @@ namespace EventManager.UI.UserControls
                 e.Graphics.DrawRectangle(pen, 0, 0, pnlTableCard.Width - 1, pnlTableCard.Height - 1);
             };
 
-            // Cột "Sự kiện" và ô chọn sự kiện khi tải lên (tài liệu chung hoặc tài liệu của sự kiện mình phụ trách)
-            dgvDocuments.Columns.Add(new DataGridViewTextBoxColumn { HeaderText = "Sự kiện", DataPropertyName = "EventTitle", Name = "colEvent" });
-            var lblEvent = new Label { Text = "Gắn với:", AutoSize = true, Font = new Font("Segoe UI", 9F), ForeColor = Color.FromArgb(71, 85, 105),
-                Anchor = AnchorStyles.Bottom | AnchorStyles.Right };
-            cboUploadEvent = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 260, Font = new Font("Segoe UI", 9.25F),
-                Anchor = AnchorStyles.Bottom | AnchorStyles.Right };
+            // Ô "Gắn với" (chọn sự kiện khi tải lên) và cột "Sự kiện" đã có sẵn trong Designer
             cboUploadEvent.Items.Add(new DocumentEventOption { Id = 0, Title = "Tài liệu chung" });
             cboUploadEvent.SelectedIndex = 0;
-            cboUploadEvent.Location = new Point(pnlTableCard.Right - cboUploadEvent.Width, btnUpload.Top + 6);
-            lblEvent.Location = new Point(cboUploadEvent.Left - 62, btnUpload.Top + 10);
-            Controls.Add(lblEvent);
-            Controls.Add(cboUploadEvent);
 
             this.Load += ucManageDocuments_Load;
             // Nhấp đúp một dòng để tải tài liệu về máy
@@ -55,7 +46,6 @@ namespace EventManager.UI.UserControls
         }
 
         // Tạo sự kiện Load cho UserControl (Nhấp đúp chuột vào nền giao diện để tự sinh ra hàm này)
-        private readonly ComboBox cboUploadEvent;
 
         private async Task LoadUploadEventsAsync()
         {

@@ -14,9 +14,6 @@ namespace EventManager.UI.Forms.SinhVien
         private readonly UserSession _session;
         private readonly PageHost _pages;
 
-        // Nút "Trang chủ" tạo bằng code (không sửa file Designer), giống kiểu các nút menu khác
-        private readonly Button btnHome = new Button();
-
         // Constructor nhận thông tin đăng nhập truyền sang từ LoginForm
         public SinhVienDashboard(UserSession session)
         {
@@ -27,10 +24,9 @@ namespace EventManager.UI.Forms.SinhVien
             // Ô tài khoản góc phải: hiện tên tài khoản (vd: hocsinh01)
             lblWelcome.Text = !string.IsNullOrWhiteSpace(_session?.Username) ? _session.Username : "Sinh viên";
 
-            // Icon menu giống sidebar Admin (font Segoe MDL2 Assets)
-            AddHomeButton();
             // Tên mục thống nhất với màn hình "Sự kiện của tôi"
             btnMyRegistrations.Text = "Sự kiện của tôi";
+            // Icon menu giống sidebar Admin (font Segoe MDL2 Assets)
             SetMenuIcon(btnHome, "");          // Nhà
             SetMenuIcon(btnEvents, "");          // Tìm kiếm
             SetMenuIcon(btnMyRegistrations, ""); // Lịch
@@ -43,31 +39,9 @@ namespace EventManager.UI.Forms.SinhVien
             ShowHome();
         }
 
-
-
         private void ShowPage(Button menuButton, UserControl page) => _pages.Show(menuButton, page);
 
-        private void AddHomeButton()
-        {
-            // Chép kiểu dáng từ nút Tra cứu sự kiện rồi đặt lên đầu menu
-            btnHome.Name = "btnHome";
-            btnHome.Text = "Trang chủ";
-            btnHome.BackColor = btnEvents.BackColor;
-            btnHome.Cursor = Cursors.Hand;
-            btnHome.FlatStyle = FlatStyle.Flat;
-            btnHome.FlatAppearance.BorderSize = 0;
-            btnHome.FlatAppearance.MouseOverBackColor = btnEvents.FlatAppearance.MouseOverBackColor;
-            btnHome.Font = btnEvents.Font;
-            btnHome.ForeColor = btnEvents.ForeColor;
-            btnHome.Margin = btnEvents.Margin;
-            btnHome.Padding = btnEvents.Padding;
-            btnHome.Size = btnEvents.Size;
-            btnHome.TextAlign = btnEvents.TextAlign;
-            btnHome.UseVisualStyleBackColor = false;
-            btnHome.Click += (s, e) => ShowHome();
-            pnlMenu.Controls.Add(btnHome);
-            pnlMenu.Controls.SetChildIndex(btnHome, 0);
-        }
+        private void btnHome_Click(object sender, EventArgs e) => ShowHome();
 
         private void ShowHome()
         {

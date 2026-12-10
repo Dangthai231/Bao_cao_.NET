@@ -50,6 +50,10 @@ namespace EventManager.UI.UserControls.CanBo
             dtpEnd = new DateTimePicker();
             lblBudget = new Label();
             nudBudget = new NumericUpDown();
+            lblMaxParticipants = new Label();
+            nudMaxParticipants = new NumericUpDown();
+            components = new System.ComponentModel.Container();
+            toolTip = new ToolTip(components);
             lblDescription = new Label();
             txtDescription = new TextBox();
             pnlFormButtons = new FlowLayoutPanel();
@@ -74,6 +78,7 @@ namespace EventManager.UI.UserControls.CanBo
             pnlForm.SuspendLayout();
             tlpForm.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)nudBudget).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)nudMaxParticipants).BeginInit();
             pnlFormButtons.SuspendLayout();
             pnlList.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvPlans).BeginInit();
@@ -144,6 +149,8 @@ namespace EventManager.UI.UserControls.CanBo
             tlpForm.Controls.Add(dtpEnd, 1, 7);
             tlpForm.Controls.Add(lblBudget, 0, 8);
             tlpForm.Controls.Add(nudBudget, 0, 9);
+            tlpForm.Controls.Add(lblMaxParticipants, 1, 8);
+            tlpForm.Controls.Add(nudMaxParticipants, 1, 9);
             tlpForm.Controls.Add(lblDescription, 0, 10);
             tlpForm.Controls.Add(txtDescription, 0, 11);
             tlpForm.Controls.Add(pnlFormButtons, 0, 12);
@@ -171,7 +178,6 @@ namespace EventManager.UI.UserControls.CanBo
             tlpForm.SetColumnSpan(txtObjective, 2);
             tlpForm.SetColumnSpan(lblLocation, 2);
             tlpForm.SetColumnSpan(txtLocation, 2);
-            tlpForm.SetColumnSpan(lblBudget, 2);
             tlpForm.SetColumnSpan(lblDescription, 2);
             tlpForm.SetColumnSpan(txtDescription, 2);
             tlpForm.SetColumnSpan(pnlFormButtons, 2);
@@ -271,7 +277,7 @@ namespace EventManager.UI.UserControls.CanBo
             lblBudget.ForeColor = Color.FromArgb(65, 88, 116);
             lblBudget.Name = "lblBudget";
             lblBudget.TabIndex = 10;
-            lblBudget.Text = "Kinh phí dự kiến (VNĐ)";
+            lblBudget.Text = "Kinh phí (VNĐ)";
             lblBudget.TextAlign = ContentAlignment.BottomLeft;
             //
             // nudBudget
@@ -283,6 +289,25 @@ namespace EventManager.UI.UserControls.CanBo
             nudBudget.Name = "nudBudget";
             nudBudget.TabIndex = 11;
             nudBudget.ThousandsSeparator = true;
+            //
+            // lblMaxParticipants
+            //
+            lblMaxParticipants.Dock = DockStyle.Fill;
+            lblMaxParticipants.ForeColor = Color.FromArgb(65, 88, 116);
+            lblMaxParticipants.Name = "lblMaxParticipants";
+            lblMaxParticipants.TabIndex = 20;
+            lblMaxParticipants.Text = "Số chỗ";
+            lblMaxParticipants.TextAlign = ContentAlignment.BottomLeft;
+            //
+            // nudMaxParticipants
+            //
+            nudMaxParticipants.Dock = DockStyle.Top;
+            nudMaxParticipants.Increment = new decimal(new int[] { 10, 0, 0, 0 });
+            nudMaxParticipants.Margin = new Padding(0, 4, 8, 0);
+            nudMaxParticipants.Maximum = new decimal(new int[] { 100000, 0, 0, 0 });
+            nudMaxParticipants.Name = "nudMaxParticipants";
+            nudMaxParticipants.TabIndex = 21;
+            toolTip.SetToolTip(nudMaxParticipants, "0 = không giới hạn số người đăng ký");
             //
             // lblDescription
             //
@@ -542,6 +567,7 @@ namespace EventManager.UI.UserControls.CanBo
             tlpForm.ResumeLayout(false);
             tlpForm.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)nudBudget).EndInit();
+            ((System.ComponentModel.ISupportInitialize)nudMaxParticipants).EndInit();
             pnlFormButtons.ResumeLayout(false);
             pnlList.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)dgvPlans).EndInit();
@@ -568,6 +594,9 @@ namespace EventManager.UI.UserControls.CanBo
         private DateTimePicker dtpEnd;
         private Label lblBudget;
         private NumericUpDown nudBudget;
+        private Label lblMaxParticipants;
+        private NumericUpDown nudMaxParticipants;
+        private ToolTip toolTip;
         private Label lblDescription;
         private TextBox txtDescription;
         private FlowLayoutPanel pnlFormButtons;
