@@ -34,22 +34,18 @@ namespace EventManager.UI.UserControls.CanBo
             DataGridViewCellStyle dateStyle = new DataGridViewCellStyle();
             DataGridViewCellStyle moneyStyle = new DataGridViewCellStyle();
             lblTitle = new Label();
-            lblSubtitle = new Label();
             tlpBody = new TableLayoutPanel();
             pnlForm = new Panel();
             tlpForm = new TableLayoutPanel();
+            lblEvent = new Label();
+            cboEvent = new ComboBox();
             lblPlanName = new Label();
             txtPlanName = new TextBox();
             lblObjective = new Label();
             txtObjective = new TextBox();
-            lblLocation = new Label();
-            txtLocation = new TextBox();
-            lblStart = new Label();
-            lblEnd = new Label();
-            dtpStart = new DateTimePicker();
-            dtpEnd = new DateTimePicker();
             lblBudget = new Label();
             nudBudget = new NumericUpDown();
+            components = new System.ComponentModel.Container();
             lblDescription = new Label();
             txtDescription = new TextBox();
             pnlFormButtons = new FlowLayoutPanel();
@@ -66,7 +62,6 @@ namespace EventManager.UI.UserControls.CanBo
             colStatus = new DataGridViewTextBoxColumn();
             colNote = new DataGridViewTextBoxColumn();
             colEvent = new DataGridViewTextBoxColumn();
-            lblHint = new Label();
             pnlListHeader = new Panel();
             lblListTitle = new Label();
             btnRefresh = new Button();
@@ -89,16 +84,6 @@ namespace EventManager.UI.UserControls.CanBo
             lblTitle.Size = new Size(1002, 44);
             lblTitle.TabIndex = 0;
             lblTitle.Text = "Kế hoạch sự kiện";
-            //
-            // lblSubtitle
-            //
-            lblSubtitle.Dock = DockStyle.Top;
-            lblSubtitle.ForeColor = Color.FromArgb(75, 94, 119);
-            lblSubtitle.Location = new Point(24, 64);
-            lblSubtitle.Name = "lblSubtitle";
-            lblSubtitle.Size = new Size(1002, 30);
-            lblSubtitle.TabIndex = 1;
-            lblSubtitle.Text = "Lập kế hoạch tổ chức sự kiện và gửi Admin duyệt. Kế hoạch được duyệt sẽ tạo sự kiện do bạn phụ trách.";
             //
             // tlpBody
             //
@@ -132,26 +117,24 @@ namespace EventManager.UI.UserControls.CanBo
             tlpForm.ColumnCount = 2;
             tlpForm.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
             tlpForm.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
-            tlpForm.Controls.Add(lblPlanName, 0, 0);
-            tlpForm.Controls.Add(txtPlanName, 0, 1);
-            tlpForm.Controls.Add(lblObjective, 0, 2);
-            tlpForm.Controls.Add(txtObjective, 0, 3);
-            tlpForm.Controls.Add(lblLocation, 0, 4);
-            tlpForm.Controls.Add(txtLocation, 0, 5);
-            tlpForm.Controls.Add(lblStart, 0, 6);
-            tlpForm.Controls.Add(lblEnd, 1, 6);
-            tlpForm.Controls.Add(dtpStart, 0, 7);
-            tlpForm.Controls.Add(dtpEnd, 1, 7);
-            tlpForm.Controls.Add(lblBudget, 0, 8);
-            tlpForm.Controls.Add(nudBudget, 0, 9);
-            tlpForm.Controls.Add(lblDescription, 0, 10);
-            tlpForm.Controls.Add(txtDescription, 0, 11);
-            tlpForm.Controls.Add(pnlFormButtons, 0, 12);
+            tlpForm.Controls.Add(lblEvent, 0, 0);
+            tlpForm.Controls.Add(cboEvent, 0, 1);
+            tlpForm.Controls.Add(lblPlanName, 0, 2);
+            tlpForm.Controls.Add(txtPlanName, 0, 3);
+            tlpForm.Controls.Add(lblObjective, 0, 4);
+            tlpForm.Controls.Add(txtObjective, 0, 5);
+            tlpForm.Controls.Add(lblBudget, 0, 6);
+            tlpForm.SetColumnSpan(lblBudget, 2);
+            tlpForm.SetColumnSpan(nudBudget, 2);
+            tlpForm.Controls.Add(nudBudget, 0, 7);
+            tlpForm.Controls.Add(lblDescription, 0, 8);
+            tlpForm.Controls.Add(txtDescription, 0, 9);
+            tlpForm.Controls.Add(pnlFormButtons, 0, 10);
             tlpForm.Dock = DockStyle.Top;
             tlpForm.AutoSize = true;
             tlpForm.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             tlpForm.Name = "tlpForm";
-            tlpForm.RowCount = 13;
+            tlpForm.RowCount = 11;
             tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 24F));
             tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
             tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 24F));
@@ -161,21 +144,35 @@ namespace EventManager.UI.UserControls.CanBo
             tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 24F));
             tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
             tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 24F));
-            tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
-            tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 24F));
-            tlpForm.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 160F));
             tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 50F));
+            tlpForm.SetColumnSpan(lblEvent, 2);
+            tlpForm.SetColumnSpan(cboEvent, 2);
             tlpForm.SetColumnSpan(lblPlanName, 2);
             tlpForm.SetColumnSpan(txtPlanName, 2);
             tlpForm.SetColumnSpan(lblObjective, 2);
             tlpForm.SetColumnSpan(txtObjective, 2);
-            tlpForm.SetColumnSpan(lblLocation, 2);
-            tlpForm.SetColumnSpan(txtLocation, 2);
-            tlpForm.SetColumnSpan(lblBudget, 2);
             tlpForm.SetColumnSpan(lblDescription, 2);
             tlpForm.SetColumnSpan(txtDescription, 2);
             tlpForm.SetColumnSpan(pnlFormButtons, 2);
             tlpForm.TabIndex = 1;
+            //
+            // lblEvent
+            //
+            lblEvent.Dock = DockStyle.Fill;
+            lblEvent.ForeColor = Color.FromArgb(65, 88, 116);
+            lblEvent.Name = "lblEvent";
+            lblEvent.TabIndex = 22;
+            lblEvent.Text = "Sự kiện phụ trách (*)";
+            lblEvent.TextAlign = ContentAlignment.BottomLeft;
+            //
+            // cboEvent: chỉ liệt kê sự kiện Admin đã phân công cho cán bộ đang đăng nhập
+            //
+            cboEvent.Dock = DockStyle.Top;
+            cboEvent.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboEvent.Margin = new Padding(0, 4, 0, 0);
+            cboEvent.Name = "cboEvent";
+            cboEvent.TabIndex = 0;
             //
             // lblPlanName
             //
@@ -212,66 +209,13 @@ namespace EventManager.UI.UserControls.CanBo
             txtObjective.Name = "txtObjective";
             txtObjective.TabIndex = 3;
             //
-            // lblLocation
-            //
-            lblLocation.Dock = DockStyle.Fill;
-            lblLocation.ForeColor = Color.FromArgb(65, 88, 116);
-            lblLocation.Name = "lblLocation";
-            lblLocation.TabIndex = 4;
-            lblLocation.Text = "Địa điểm";
-            lblLocation.TextAlign = ContentAlignment.BottomLeft;
-            //
-            // txtLocation
-            //
-            txtLocation.BorderStyle = BorderStyle.FixedSingle;
-            txtLocation.Dock = DockStyle.Top;
-            txtLocation.Margin = new Padding(0, 4, 0, 0);
-            txtLocation.Name = "txtLocation";
-            txtLocation.TabIndex = 5;
-            //
-            // lblStart
-            //
-            lblStart.Dock = DockStyle.Fill;
-            lblStart.ForeColor = Color.FromArgb(65, 88, 116);
-            lblStart.Name = "lblStart";
-            lblStart.TabIndex = 6;
-            lblStart.Text = "Bắt đầu (*)";
-            lblStart.TextAlign = ContentAlignment.BottomLeft;
-            //
-            // lblEnd
-            //
-            lblEnd.Dock = DockStyle.Fill;
-            lblEnd.ForeColor = Color.FromArgb(65, 88, 116);
-            lblEnd.Name = "lblEnd";
-            lblEnd.TabIndex = 7;
-            lblEnd.Text = "Kết thúc";
-            lblEnd.TextAlign = ContentAlignment.BottomLeft;
-            //
-            // dtpStart
-            //
-            dtpStart.CustomFormat = "dd/MM/yyyy HH:mm";
-            dtpStart.Dock = DockStyle.Top;
-            dtpStart.Format = DateTimePickerFormat.Custom;
-            dtpStart.Margin = new Padding(0, 4, 8, 0);
-            dtpStart.Name = "dtpStart";
-            dtpStart.TabIndex = 8;
-            //
-            // dtpEnd
-            //
-            dtpEnd.CustomFormat = "dd/MM/yyyy HH:mm";
-            dtpEnd.Dock = DockStyle.Top;
-            dtpEnd.Format = DateTimePickerFormat.Custom;
-            dtpEnd.Margin = new Padding(0, 4, 0, 0);
-            dtpEnd.Name = "dtpEnd";
-            dtpEnd.TabIndex = 9;
-            //
             // lblBudget
             //
             lblBudget.Dock = DockStyle.Fill;
             lblBudget.ForeColor = Color.FromArgb(65, 88, 116);
             lblBudget.Name = "lblBudget";
             lblBudget.TabIndex = 10;
-            lblBudget.Text = "Kinh phí dự kiến (VNĐ)";
+            lblBudget.Text = "Kinh phí (VNĐ)";
             lblBudget.TextAlign = ContentAlignment.BottomLeft;
             //
             // nudBudget
@@ -373,7 +317,6 @@ namespace EventManager.UI.UserControls.CanBo
             //
             pnlList.BackColor = Color.White;
             pnlList.Controls.Add(dgvPlans);
-            pnlList.Controls.Add(lblHint);
             pnlList.Controls.Add(pnlListHeader);
             pnlList.Dock = DockStyle.Fill;
             pnlList.Margin = new Padding(0);
@@ -478,19 +421,9 @@ namespace EventManager.UI.UserControls.CanBo
             //
             colEvent.DataPropertyName = "EventTitle";
             colEvent.FillWeight = 120F;
-            colEvent.HeaderText = "Sự kiện đã tạo";
+            colEvent.HeaderText = "Sự kiện";
             colEvent.Name = "colEvent";
             colEvent.ReadOnly = true;
-            //
-            // lblHint
-            //
-            lblHint.Dock = DockStyle.Bottom;
-            lblHint.ForeColor = Color.FromArgb(75, 94, 119);
-            lblHint.Name = "lblHint";
-            lblHint.Size = new Size(600, 32);
-            lblHint.TabIndex = 1;
-            lblHint.Text = "Chọn kế hoạch \"Chờ duyệt\" hoặc \"Từ chối\" để sửa và gửi lại.";
-            lblHint.TextAlign = ContentAlignment.MiddleLeft;
             //
             // pnlListHeader
             //
@@ -530,7 +463,6 @@ namespace EventManager.UI.UserControls.CanBo
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(242, 246, 250);
             Controls.Add(tlpBody);
-            Controls.Add(lblSubtitle);
             Controls.Add(lblTitle);
             Font = new Font("Segoe UI", 10F);
             ForeColor = Color.FromArgb(28, 46, 70);
@@ -552,20 +484,15 @@ namespace EventManager.UI.UserControls.CanBo
         #endregion
 
         private Label lblTitle;
-        private Label lblSubtitle;
         private TableLayoutPanel tlpBody;
         private Panel pnlForm;
         private TableLayoutPanel tlpForm;
+        private Label lblEvent;
+        private ComboBox cboEvent;
         private Label lblPlanName;
         private TextBox txtPlanName;
         private Label lblObjective;
         private TextBox txtObjective;
-        private Label lblLocation;
-        private TextBox txtLocation;
-        private Label lblStart;
-        private Label lblEnd;
-        private DateTimePicker dtpStart;
-        private DateTimePicker dtpEnd;
         private Label lblBudget;
         private NumericUpDown nudBudget;
         private Label lblDescription;
@@ -584,7 +511,6 @@ namespace EventManager.UI.UserControls.CanBo
         private DataGridViewTextBoxColumn colStatus;
         private DataGridViewTextBoxColumn colNote;
         private DataGridViewTextBoxColumn colEvent;
-        private Label lblHint;
         private Panel pnlListHeader;
         private Label lblListTitle;
         private Button btnRefresh;

@@ -33,7 +33,6 @@ namespace EventManager.UI.UserControls.SinhVien
             DataGridViewCellStyle altStyle = new DataGridViewCellStyle();
             DataGridViewCellStyle dateStyle = new DataGridViewCellStyle();
             lblTitle = new Label();
-            lblSubtitle = new Label();
             tlpBody = new TableLayoutPanel();
             pnlList = new Panel();
             dgvNotifications = new DataGridView();
@@ -66,16 +65,6 @@ namespace EventManager.UI.UserControls.SinhVien
             lblTitle.Size = new Size(1002, 44);
             lblTitle.TabIndex = 0;
             lblTitle.Text = "Thông báo";
-            //
-            // lblSubtitle
-            //
-            lblSubtitle.Dock = DockStyle.Top;
-            lblSubtitle.ForeColor = Color.FromArgb(75, 94, 119);
-            lblSubtitle.Location = new Point(24, 64);
-            lblSubtitle.Name = "lblSubtitle";
-            lblSubtitle.Size = new Size(1002, 30);
-            lblSubtitle.TabIndex = 1;
-            lblSubtitle.Text = "Các thông báo về sự kiện đã được Ban Chấp hành duyệt và đăng";
             //
             // tlpBody
             //
@@ -268,7 +257,6 @@ namespace EventManager.UI.UserControls.SinhVien
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(242, 246, 250);
             Controls.Add(tlpBody);
-            Controls.Add(lblSubtitle);
             Controls.Add(lblTitle);
             Controls.Add(pnlFooter);
             Font = new Font("Segoe UI", 10F);
@@ -289,7 +277,6 @@ namespace EventManager.UI.UserControls.SinhVien
         #endregion
 
         private Label lblTitle;
-        private Label lblSubtitle;
         private TableLayoutPanel tlpBody;
         private Panel pnlList;
         private DataGridView dgvNotifications;

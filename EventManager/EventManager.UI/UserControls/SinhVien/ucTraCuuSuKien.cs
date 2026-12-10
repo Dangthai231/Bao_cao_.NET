@@ -27,10 +27,6 @@ namespace EventManager.UI.UserControls.SinhVien
             txtKeyword.Text = keyword ?? "";
 
             // Ô ngày có ô tick: chưa tick = không lọc theo ngày (giống bộ lọc bên Admin)
-            dtpFrom.Value = DateTime.Today;
-            dtpTo.Value = DateTime.Today.AddMonths(3);
-            AdminHelper.ConfigureOptionalDate(dtpFrom);
-            AdminHelper.ConfigureOptionalDate(dtpTo);
             SinhVienTheme.UseStatusBadges(dgvEvents, colStatus, colMyStatus);
 
             this.Load += async (s, e) => await LoadEventsAsync();
@@ -54,21 +50,13 @@ namespace EventManager.UI.UserControls.SinhVien
             };
         }
 
-        // 1. Xem danh sách + Tìm kiếm + Lọc theo ngày: gọi API với các tham số lọc
+        // 1. Xem danh sách + Tìm kiếm theo từ khóa: gọi API
         private async Task LoadEventsAsync()
         {
-            DateTime? from = dtpFrom.Checked ? dtpFrom.Value.Date : null;
-            DateTime? to = dtpTo.Checked ? dtpTo.Value.Date : null;
-            if (from != null && to != null && from > to)
-            {
-                MessageBox.Show("\"Từ ngày\" phải nhỏ hơn hoặc bằng \"Đến ngày\"!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-
             try
             {
                 Cursor = Cursors.WaitCursor;
-                _events = await _apiService.GetStudentEventsAsync(_session.UserId, txtKeyword.Text, from, to);
+                _events = await _apiService.GetStudentEventsAsync(_session.UserId, txtKeyword.Text, null, null);
 
                 dgvEvents.DataSource = null;
                 dgvEvents.DataSource = _events;
@@ -99,8 +87,6 @@ namespace EventManager.UI.UserControls.SinhVien
         private async void btnClear_Click(object sender, EventArgs e)
         {
             txtKeyword.Clear();
-            dtpFrom.Checked = false;
-            dtpTo.Checked = false;
             await LoadEventsAsync();
         }
 

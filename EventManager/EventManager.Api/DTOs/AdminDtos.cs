@@ -130,6 +130,7 @@ namespace EventManager.Api.DTOs
         public string Status { get; set; } = string.Empty;
         public string? ReviewNote { get; set; }
         public int? EventId { get; set; }
+        public string EventTitle { get; set; } = string.Empty;
     }
 
     public class AdminNotificationDto

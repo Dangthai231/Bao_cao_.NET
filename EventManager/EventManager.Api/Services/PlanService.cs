@@ -9,7 +9,8 @@ namespace EventManager.Api.Services
 {
     /// <summary>
     /// Nghiệp vụ "Kế hoạch sự kiện" của Cán bộ.
-    /// Luồng: Cán bộ gửi (Chờ duyệt) → Admin duyệt / từ chối → bị từ chối thì Cán bộ sửa và gửi lại.
+    /// Luồng: Admin tạo sự kiện và phân công → Cán bộ lập kế hoạch cho sự kiện mình phụ trách (Chờ duyệt)
+    /// → Admin duyệt / từ chối (có lý do) → bị từ chối thì Cán bộ sửa và gửi lại.
     /// </summary>
     public class PlanService
     {
@@ -54,9 +55,10 @@ namespace EventManager.Api.Services
         public async Task<int> CreateAsync(PlanRequest request, int staffId)
         {
             CheckRequest(request);
+            var ev = await FindManagedEventAsync(request.EventId, staffId);
 
             var plan = new Plan { Status = PlanStatus.Pending, CreatedById = staffId };
-            CopyToPlan(request, plan);
+            CopyToPlan(request, ev, plan);
             _context.Plans.Add(plan);
             await _context.SaveChangesAsync();
             return plan.Id;
@@ -67,8 +69,9 @@ namespace EventManager.Api.Services
         {
             var plan = await FindEditablePlanAsync(id, staffId, "sửa");
             CheckRequest(request);
+            var ev = await FindManagedEventAsync(request.EventId, staffId);
 
-            CopyToPlan(request, plan);
+            CopyToPlan(request, ev, plan);
             plan.Status = PlanStatus.Pending;
             plan.ReviewNote = null;
             await SaveIfStillEditableAsync(plan, "sửa");
@@ -117,22 +120,32 @@ namespace EventManager.Api.Services
         private static void CheckRequest(PlanRequest r)
         {
             if (string.IsNullOrWhiteSpace(r.PlanName)) throw AppException.BadRequest("Tên kế hoạch không được để trống!");
-            if (r.StartDate == default) throw AppException.BadRequest("Vui lòng chọn thời gian bắt đầu!");
-            if (r.EndDate != default && r.EndDate < r.StartDate) throw AppException.BadRequest("Thời gian kết thúc phải sau thời gian bắt đầu!");
             if (r.Budget < 0) throw AppException.BadRequest("Kinh phí không được âm!");
-            if (r.MaxParticipants < 0) throw AppException.BadRequest("Số chỗ không được âm!");
         }
 
-        private static void CopyToPlan(PlanRequest r, Plan p)
+        /// <summary>
+        /// Kiểm tra ở backend (không tin giao diện): kế hoạch phải gắn với sự kiện chưa hủy
+        /// mà chính cán bộ này đang được phân công phụ trách.
+        /// </summary>
+        private async Task<Event> FindManagedEventAsync(int eventId, int staffId)
         {
+            return await _context.Events.AsNoTracking().FirstOrDefaultAsync(e =>
+                       e.Id == eventId && e.ManagerId == staffId && e.Status != EventStatus.Cancelled)
+                   ?? throw AppException.BadRequest("Vui lòng chọn sự kiện bạn đang được phân công phụ trách.");
+        }
+
+        /// <summary>Địa điểm, thời gian, số chỗ lấy từ sự kiện Admin đã tạo; cán bộ chỉ nhập phần kế hoạch.</summary>
+        private static void CopyToPlan(PlanRequest r, Event ev, Plan p)
+        {
+            p.EventId = r.EventId;
             p.PlanName = r.PlanName.Trim();
             p.Objective = r.Objective?.Trim() ?? "";
             p.Description = r.Description?.Trim() ?? "";
-            p.Location = r.Location?.Trim() ?? "";
-            p.StartDate = r.StartDate;
-            p.EndDate = r.EndDate == default ? r.StartDate : r.EndDate;
             p.Budget = r.Budget;
-            p.MaxParticipants = r.MaxParticipants;
+            p.Location = ev.Location ?? "";
+            p.StartDate = ev.StartDate;
+            p.EndDate = ev.EndDate ?? ev.StartDate;
+            p.MaxParticipants = ev.MaxParticipants;
         }
     }
 }

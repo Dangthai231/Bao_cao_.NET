@@ -30,6 +30,7 @@ namespace EventManager.UI.Forms.SinhVien
         {
             pnlSidebar = new Panel();
             pnlMenu = new FlowLayoutPanel();
+            btnHome = new Button();
             btnEvents = new Button();
             btnMyRegistrations = new Button();
             btnNotifications = new Button();
@@ -72,6 +73,7 @@ namespace EventManager.UI.Forms.SinhVien
             // pnlMenu
             //
             pnlMenu.AutoScroll = true;
+            pnlMenu.Controls.Add(btnHome);
             pnlMenu.Controls.Add(btnEvents);
             pnlMenu.Controls.Add(btnMyRegistrations);
             pnlMenu.Controls.Add(btnNotifications);
@@ -84,6 +86,26 @@ namespace EventManager.UI.Forms.SinhVien
             pnlMenu.Size = new Size(232, 560);
             pnlMenu.TabIndex = 0;
             pnlMenu.WrapContents = false;
+            //
+            // btnHome
+            //
+            btnHome.BackColor = Color.FromArgb(20, 40, 72);
+            btnHome.Cursor = Cursors.Hand;
+            btnHome.FlatAppearance.BorderSize = 0;
+            btnHome.FlatAppearance.MouseOverBackColor = Color.FromArgb(35, 60, 97);
+            btnHome.FlatStyle = FlatStyle.Flat;
+            btnHome.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            btnHome.ForeColor = Color.White;
+            btnHome.Location = new Point(0, 6);
+            btnHome.Margin = new Padding(0, 0, 0, 4);
+            btnHome.Name = "btnHome";
+            btnHome.Padding = new Padding(12, 0, 0, 0);
+            btnHome.Size = new Size(216, 46);
+            btnHome.TabIndex = 0;
+            btnHome.Text = "Trang chủ";
+            btnHome.TextAlign = ContentAlignment.MiddleLeft;
+            btnHome.UseVisualStyleBackColor = false;
+            btnHome.Click += btnHome_Click;
             //
             // btnEvents
             //
@@ -371,6 +393,7 @@ namespace EventManager.UI.Forms.SinhVien
 
         private Panel pnlSidebar;
         private FlowLayoutPanel pnlMenu;
+        private Button btnHome;
         private Button btnEvents;
         private Button btnMyRegistrations;
         private Button btnNotifications;

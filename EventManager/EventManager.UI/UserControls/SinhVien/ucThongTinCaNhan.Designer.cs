@@ -29,7 +29,6 @@ namespace EventManager.UI.UserControls.SinhVien
         private void InitializeComponent()
         {
             lblTitle = new Label();
-            lblSubtitle = new Label();
             tlpCards = new TableLayoutPanel();
             lblCardAccount = new SinhVienMetricLabel();
             lblCardCode = new SinhVienMetricLabel();
@@ -60,7 +59,6 @@ namespace EventManager.UI.UserControls.SinhVien
             btnSave = new Button();
             btnCancelEdit = new Button();
             grpPassword = new Panel();
-            lblPasswordHint = new Label();
             tlpPassword = new TableLayoutPanel();
             lblCurrentPassword = new Label();
             txtCurrentPassword = new TextBox();
@@ -87,16 +85,6 @@ namespace EventManager.UI.UserControls.SinhVien
             lblTitle.Size = new Size(1002, 44);
             lblTitle.TabIndex = 0;
             lblTitle.Text = "Thông tin cá nhân";
-            //
-            // lblSubtitle
-            //
-            lblSubtitle.Dock = DockStyle.Top;
-            lblSubtitle.ForeColor = Color.FromArgb(75, 94, 119);
-            lblSubtitle.Location = new Point(24, 64);
-            lblSubtitle.Name = "lblSubtitle";
-            lblSubtitle.Size = new Size(1002, 26);
-            lblSubtitle.TabIndex = 1;
-            lblSubtitle.Text = "Xem và cập nhật thông tin cá nhân, đổi mật khẩu đăng nhập";
             //
             // tlpCards
             //
@@ -437,7 +425,6 @@ namespace EventManager.UI.UserControls.SinhVien
             // grpPassword
             //
             grpPassword.BackColor = Color.White;
-            grpPassword.Controls.Add(lblPasswordHint);
             grpPassword.Controls.Add(tlpPassword);
             grpPassword.Controls.Add(lblPasswordTitle);
             grpPassword.Dock = DockStyle.Fill;
@@ -445,16 +432,6 @@ namespace EventManager.UI.UserControls.SinhVien
             grpPassword.Name = "grpPassword";
             grpPassword.Padding = new Padding(14);
             grpPassword.TabIndex = 1;
-            //
-            // lblPasswordHint
-            //
-            lblPasswordHint.Dock = DockStyle.Top;
-            lblPasswordHint.ForeColor = Color.FromArgb(75, 94, 119);
-            lblPasswordHint.Name = "lblPasswordHint";
-            lblPasswordHint.Padding = new Padding(0, 8, 0, 0);
-            lblPasswordHint.Size = new Size(360, 52);
-            lblPasswordHint.TabIndex = 2;
-            lblPasswordHint.Text = "Không bắt buộc - để trống nếu không muốn đổi. Bấm \"Cập nhật thông tin\" để nhập.";
             //
             // tlpPassword
             //
@@ -550,7 +527,6 @@ namespace EventManager.UI.UserControls.SinhVien
             BackColor = Color.FromArgb(242, 246, 250);
             Controls.Add(tlpBody);
             Controls.Add(tlpCards);
-            Controls.Add(lblSubtitle);
             Controls.Add(lblTitle);
             Font = new Font("Segoe UI", 10F);
             ForeColor = Color.FromArgb(28, 46, 70);
@@ -573,7 +549,6 @@ namespace EventManager.UI.UserControls.SinhVien
         #endregion
 
         private Label lblTitle;
-        private Label lblSubtitle;
         private TableLayoutPanel tlpCards;
         private SinhVienMetricLabel lblCardAccount;
         private SinhVienMetricLabel lblCardCode;
@@ -604,7 +579,6 @@ namespace EventManager.UI.UserControls.SinhVien
         private Button btnSave;
         private Button btnCancelEdit;
         private Panel grpPassword;
-        private Label lblPasswordHint;
         private TableLayoutPanel tlpPassword;
         private Label lblCurrentPassword;
         private TextBox txtCurrentPassword;

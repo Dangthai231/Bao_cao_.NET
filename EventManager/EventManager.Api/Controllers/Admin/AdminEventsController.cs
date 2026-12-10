@@ -29,6 +29,14 @@ namespace EventManager.Api.Controllers.Admin
         public async Task<IActionResult> GetEvent(int id)
             => Ok(await _events.GetAsync(id));
 
+        // POST: api/admin/events - Tạo sự kiện mới
+        [HttpPost]
+        public async Task<IActionResult> Create([FromBody] AdminEventRequest request)
+        {
+            int id = await _events.CreateAsync(request, User.GetUserId());
+            return Ok(new { message = "Tạo sự kiện thành công!", id });
+        }
+
         // PUT: api/admin/events/5
         [HttpPut("{id:int}")]
         public async Task<IActionResult> Update(int id, [FromBody] AdminEventRequest request)
@@ -59,8 +67,8 @@ namespace EventManager.Api.Controllers.Admin
         [HttpPut("plans/{id:int}")]
         public async Task<IActionResult> ReviewPlan(int id, [FromBody] AdminReviewRequest request)
         {
-            await _events.ReviewPlanAsync(id, request, User.GetUserId());
-            return Ok(new { message = request.Approved ? "Đã duyệt kế hoạch và tạo sự kiện." : "Đã từ chối kế hoạch." });
+            await _events.ReviewPlanAsync(id, request);
+            return Ok(new { message = request.Approved ? "Đã duyệt kế hoạch." : "Đã từ chối kế hoạch." });
         }
     }
 }
