@@ -91,7 +91,15 @@ namespace EventManager.UI.UserControls
                 MessageBox.Show(message, "Không tải được", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
-            File.WriteAllBytes(sfd.FileName, data);
+            try
+            {
+                File.WriteAllBytes(sfd.FileName, data);
+            }
+            catch (IOException)
+            {
+                MessageBox.Show("Không ghi được file. Hãy đóng file đang mở cùng tên rồi thử lại.", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
             MessageBox.Show("Đã tải tài liệu về: " + sfd.FileName, "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
@@ -116,6 +124,21 @@ namespace EventManager.UI.UserControls
                     ? $"{(sizeBytes / 1024f / 1024f):0.##} MB"
                     : $"{(sizeBytes / 1024f):0} KB";
 
+                // Đọc nội dung file; FileShare.ReadWrite: vẫn đọc được khi file đang mở bằng Excel/Word
+                byte[] content;
+                try
+                {
+                    using var fs = new FileStream(ofd.FileName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+                    using var ms = new MemoryStream();
+                    fs.CopyTo(ms);
+                    content = ms.ToArray();
+                }
+                catch (IOException)
+                {
+                    MessageBox.Show("Không đọc được file. Hãy đóng file (Excel, Word...) rồi thử lại.", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
                 // Gói thành DTO gửi lên DB
                 var newDoc = new DocumentDto
                 {
@@ -124,7 +147,7 @@ namespace EventManager.UI.UserControls
                     FileSize = sizeStr,
                     EventId = (cboUploadEvent.SelectedItem as DocumentEventOption)?.Id ?? 0,
                     // Gửi kèm nội dung file để máy chủ lưu, sau này tải về được
-                    FileContentBase64 = Convert.ToBase64String(File.ReadAllBytes(ofd.FileName))
+                    FileContentBase64 = Convert.ToBase64String(content)
                 };
 
                 // Gọi API lưu DB

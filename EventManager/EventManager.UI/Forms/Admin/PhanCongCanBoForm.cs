@@ -19,9 +19,10 @@ namespace EventManager.UI.Forms.Admin
         {
             Text = "Phân công cán bộ - " + ev.Title;
 
-            cboCanBo.DisplayMember = "FullName";
+            // Hiện "Họ tên (tên đăng nhập)" để phân biệt cán bộ trùng tên
+            cboCanBo.DisplayMember = "Text";
             cboCanBo.ValueMember = "Id";
-            cboCanBo.DataSource = staff;
+            cboCanBo.DataSource = staff.Select(s => new { s.Id, Text = $"{s.FullName} ({s.Username})" }).ToList();
 
             if (ev.ManagerId.HasValue)
                 cboCanBo.SelectedValue = ev.ManagerId.Value;
